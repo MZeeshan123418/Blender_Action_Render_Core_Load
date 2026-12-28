@@ -174,13 +174,13 @@ def build_S16(sh):
     mira = heroes.mira(sh.ch, 'adult'); yuna = heroes.yuna(sh.ch); tama = heroes.tama(sh.ch)
     cr = A['crates'][7]
     nf = sh.nf
-    yp = (cr[0] + 0.2, cr[1] - 0.55); yyaw = 0.0
+    yp = (cr[0] + 0.2, cr[1] - 0.55, 0.0); yyaw = 0.0
     f_reach0, f_reach1, f_on = 100, 160, 170
     tin_a = SR.props(sh.ch, sh.mt, 'tin'); tin_b = SR.props(sh.ch, sh.mt, 'tin')
     for ob, s0 in ((tin_a, 1.0), (tin_b, 0.0)):
         for f, sv in ((1, s0), (f_on - 1, s0), (f_on, 1.0 - s0)):
             ob.scale = (sv, sv, sv); ob.keyframe_insert('scale', frame=f)
-    mp = (cr[0] + 0.6, cr[1] - 0.6 - 0.55)
+    mp = (cr[0] + 0.6, cr[1] - 0.6 - 0.55, 0.0)
     for f in range(1, nf + 1, 1):
         t = (f - 1) / 24.0
         press = anim.ramp(f, 30, 44) * (1 - anim.ramp(f, 46, 60))

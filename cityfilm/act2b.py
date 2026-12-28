@@ -18,7 +18,7 @@ def build_S09a(sh):
             yaw = D2R * 90 * (-1 if x < 0 else 1)
             H = rng.uniform(1.5, 1.8) if tier == 0 else rng.uniform(1.0, 1.35)
             seat = z + 0.12
-            def fn(f, t, seat=seat, H=H, seed=i):
+            def fn(t, _idle, seat=seat, H=H, seed=i):
                 a = anim.sit(t, H, seat_h=seat)
                 a['head'] = (0.15 + 0.05 * math.sin(t * 0.7 + seed), 0.1 * math.sin(t * 0.3 + seed), 0)
                 a['hands'] = {'L': (-0.07, 0.2, seat + 0.09), 'R': (0.07, 0.2, seat + 0.09)}
@@ -58,7 +58,7 @@ def build_S09b(sh):
     seat = bz + 0.12
     yaw = D2R * 90
     nana = heroes.nana(sh.ch); mira = heroes.mira(sh.ch, 'teen')
-    npos = (bx - s * 0.2, by); mpos = (bx - s * 0.2, by + 1.25)
+    npos = (bx - s * 0.2, by, 0.0); mpos = (bx - s * 0.2, by + 1.25, 0.0)
     tr_a = SR.props(sh.ch, sh.mt, 'trowel'); tr_b = SR.props(sh.ch, sh.mt, 'trowel')
     f_take = 150
     for ob, s0 in ((tr_a, 1.0), (tr_b, 0.0)):
