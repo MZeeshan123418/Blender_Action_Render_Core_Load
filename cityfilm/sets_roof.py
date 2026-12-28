@@ -9,7 +9,7 @@ D2R = math.pi / 180
 
 def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=520, seed=21, skyline=True, lush=1.0):
     sx, sy = size
-    A = dict(crates=[], hatch=(7.5, -6.0), lamps=[], line=None, scarecrow=(-5.0, 6.5), bench=(4.5, 7.0), edges=dict(n=(0, sy / 2 - 0.6), s=(0, -sy / 2 + 0.6), e=(sx / 2 - 0.6, 0), w=(-sx / 2 + 0.6, 0)))
+    RA = dict(crates=[], hatch=(7.5, -6.0), lamps=[], line=None, scarecrow=(-5.0, 6.5), bench=(4.5, 7.0), edges=dict(n=(0, sy / 2 - 0.6), s=(0, -sy / 2 + 0.6), e=(sx / 2 - 0.6, 0), w=(-sx / 2 + 0.6, 0)))
     zc = -130.0   # the roof sits 130 m above the street
     # deck + parapet
     deck = (mt['wood'] if state != 'restored' else (A.pbr('wood_green', 'brown_planks_03', uv_scale=2.6, tint=(0.62, 0.82, 0.55)) or mt['wood']))
@@ -19,10 +19,10 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
     # the building below
     geom.box('below', (sx, sy, 126), (0, 0, -127.6), mat=mt['facade'] if state != 'ruin' else mt['facade_dark'], coll=coll)
     # hatch / stair house
-    hx, hy = A['hatch']
+    hx, hy = RA['hatch']
     geom.box('stairhouse', (2.6, 2.6, 2.5), (hx, hy, 0), mat=mt['concrete_lt'], coll=coll, bevel=0.04)
     geom.box('hatch_door', (0.08, 1.0, 2.0), (hx - 1.34, hy, 1.0), rot=(0, 0, 0), mat=mt['rust'], coll=coll, pivot='center')
-    A['door'] = (hx - 1.6, hy)
+    RA['door'] = (hx - 1.6, hy)
     # crates with plants (rows), a tarp canopy on poles, clothesline, scarecrow, water tank, bench, stool
     if state == 'alive':
         for row in range(2):
@@ -32,12 +32,12 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
                 geom.box('soil', (1.3, 1.0, 0.06), (x, y, 0.52), mat=M.organic('dirt', 0x2a1d12, 0x3a2a18, scale=9.0), coll=coll)
                 for k in range(3):
                     nature.tomato(coll, mt, rng, x + rng.uniform(-0.45, 0.45), y + rng.uniform(-0.3, 0.3), 0.55, h=0.75)
-                A['crates'].append((x, y, 0.55))
+                RA['crates'].append((x, y, 0.55))
         for i in range(3):
             x, y = -3.0 + i * 1.6, 5.5
             geom.box('crate', (1.4, 1.1, 0.5), (x, y, 0), mat=mt['wood'], coll=coll, bevel=0.02)
             nature.grow_tray(coll, mt, x, y, 0.5, w=1.3, d=0.9, n=14)
-            A['crates'].append((x, y, 0.5))
+            RA['crates'].append((x, y, 0.5))
     elif state == 'burnt':
         for i in range(9):
             x, y = rng.uniform(-9.5, -1.5), rng.uniform(0.2, 3.0)
@@ -49,7 +49,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
             geom.box('soil', (1.25, 0.95, 0.08), (x, y, 0.4), mat=M.organic('dirt_wet', 0x1e150e, 0x2c2014, scale=9.0), coll=coll)
             if rng.random() < 0.5:
                 nature.bush(coll, rng, x, y, 0.45, r=0.35, leaf='b', n=2)
-        A['crates'] = [(-4.2, 1.9, 0.45), (-5.8, 1.0, 0.45), (-2.6, 2.8, 0.45)]
+        RA['crates'] = [(-4.2, 1.9, 0.45), (-5.8, 1.0, 0.45), (-2.6, 2.8, 0.45)]
     else:  # restored
         for row in range(3):
             for i in range(6):
@@ -58,7 +58,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
                 geom.box('soil', (1.6, 1.4, 0.06), (x, y, 0.5), mat=M.organic('dirt', 0x2a1d12, 0x3a2a18, scale=9.0), coll=coll)
                 for k in range(rng.randint(2, 4)):
                     nature.tomato(coll, mt, rng, x + rng.uniform(-0.6, 0.6), y + rng.uniform(-0.5, 0.5), 0.55, h=rng.uniform(0.8, 1.3))
-                A['crates'].append((x, y, 0.55))
+                RA['crates'].append((x, y, 0.55))
         for (x, y, h, sp) in ((-11.5, 7.5, 5.5, 2.8), (10.5, 6.5, 6.5, 3.2), (-11.0, -7.5, 4.5, 2.4), (11.0, -6.0, 5.0, 2.6)):
             nature.tree(coll, rng, x, y, 0.0, height=h, spread=sp, kind='round', leaf=rng.choice(['a', 'b', 'd']), trunk_r=0.18)
         for (x, y) in ((-12.0, 1.0), (12.0, 2.0), (-1.0, 9.0), (1.5, -8.5), (-6.5, -7.5)):
@@ -80,9 +80,9 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
         for i in range(5):
             x = p0[0] + 0.6 + i * 1.1
             geom.box('cloth', (0.5, 0.03, 0.7), (x, 5.5, 1.62), rot=(0, 0, rng.uniform(-0.1, 0.1)), mat=M.flat(f'cloth_{cols[i]:06x}', cols[i], 0.9), coll=coll, pivot='center')
-        A['line'] = (p0, p1)
+        RA['line'] = (p0, p1)
     # scarecrow
-    sx0, sy0 = A['scarecrow']
+    sx0, sy0 = RA['scarecrow']
     if state != 'ruin':
         geom.cyl('sc_pole', 0.05, 2.1, 6, loc=(sx0, sy0, 0), mat=mt['wood'], coll=coll)
         geom.box('sc_arm', (1.6, 0.06, 0.06), (sx0, sy0, 1.55), mat=mt['wood'], coll=coll, pivot='center')
@@ -94,7 +94,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
     for a in (0, 2.1, 4.2):
         geom.cyl('tank_leg', 0.08, 1.6, 5, loc=(11.0 + 0.9 * math.cos(a), -8.5 + 0.9 * math.sin(a), 0), mat=mt['metal'], coll=coll)
     if state != 'burnt':
-        city.bench(coll, mt, A['bench'][0], A['bench'][1], rot=0.0)
+        city.bench(coll, mt, RA['bench'][0], RA['bench'][1], rot=0.0)
     if state == 'alive' or state == 'restored':
         geom.cyl('stool', 0.18, 0.45, 8, loc=(-6.2, 0.2, 0), mat=mt['wood'], coll=coll)
     # grow lamps: warm bulbs on low poles between crates; string lights on the parapet (alive/restored)
@@ -105,7 +105,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
             geom.box('lampbar', (0.6, 0.12, 0.08), (x, y, 2.15), mat=mt['lamp_warm'], coll=coll)
             L = bc.point_light('grow_l', lights, (x, y, 1.9), (1.0, 0.72, 0.42), 220, 0.3)
             L.data.use_shadow = (i == 1)
-            A['lamps'].append((x, y))
+            RA['lamps'].append((x, y))
         # string lights along the north parapet
         for i in range(14):
             x = -11 + i * 1.7
@@ -140,7 +140,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
                 fc = f.driver_add('location', axis)
                 fc.driver.type = 'SCRIPTED'
                 fc.driver.expression = f'{base[axis]:.1f} + {d[axis]:.4f} * (fmod(frame*{sp:.6f} + {ph:.3f}, 1.0) * 500 - 250)'
-    return A
+    return RA
 
 
 def props(coll, mt, kind):
