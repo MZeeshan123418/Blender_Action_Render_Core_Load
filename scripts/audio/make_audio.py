@@ -47,6 +47,7 @@ def music(bus, rows):
         t = start
         end = start + dur
         while t < end - 0.05:
+            chord_i[act] = chord_i.get(act, 0)
             root, k = m['prog'][chord_i[act] % len(m['prog'])]
             chord_i[act] += 1
             L = min(bar, end - t)
@@ -62,7 +63,7 @@ def music(bus, rows):
             nbeats = int(L / beat)
             if m['arp'] == 'sparse':
                 for b in range(nbeats):
-                    if (b + chord_i[act]) % 2 == 0:
+                    if (b + chord_i.get(act, 0)) % 2 == 0:
                         f = notes[(b * 2) % len(notes)] * 2
                         bus.put(t + b * beat, S.pluck(f, 1.8, amp=0.22), pan=0.25 * ((-1) ** b), wet=0.45)
             elif m['arp'] == 'pulse':
