@@ -24,10 +24,10 @@ def aerial(sc, coll, lights, rng, mt, variant='night', n=420, radius=900, center
             geom.box(f'edge{i}', (w + 0.3, d + 0.3, 0.6), (x, y, z0 + h - 0.7), mat=em, coll=coll)
         if variant == 'green' and green > 0 and rng.random() < green:
             # rooftop forest + hanging gardens
-            for k in range(rng.randint(2, 6)):
-                nature.tree(coll, rng, x + rng.uniform(-0.35, 0.35) * w, y + rng.uniform(-0.35, 0.35) * d, z0 + h, height=rng.uniform(5, 11), spread=rng.uniform(2.5, 4.5),
-                            kind='round', leaf=rng.choice(['a', 'b', 'd']), trunk_r=0.25, detail=0)
-            gm = M.organic('green_wall', 0x1E4D2B, 0x3A7D3A, scale=0.02, rough=0.9)
+            for k in range(rng.randint(3, 7)):
+                nature.tree(coll, rng, x + rng.uniform(-0.38, 0.38) * w, y + rng.uniform(-0.38, 0.38) * d, z0 + h, height=rng.uniform(9, 20), spread=rng.uniform(5.5, 10.0),
+                            kind='round', leaf=rng.choice(['a', 'b', 'd']), trunk_r=0.45, detail=0)
+            gm = M.organic('green_wall', 0x1E6A2B, 0x4AA04A, scale=0.02, rough=0.9)
             for k in range(rng.randint(1, 4)):
                 zz = z0 + h * rng.uniform(0.3, 0.9)
                 geom.box(f'terr{i}_{k}', (w * rng.uniform(0.5, 0.95), d * rng.uniform(0.5, 0.95), 1.2), (x, y, zz), mat=gm, coll=coll)

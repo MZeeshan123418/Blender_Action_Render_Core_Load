@@ -8,7 +8,7 @@ D2R = math.pi / 180
 
 
 def _dusk_look(sh, exposure=0.0, fog_amount=0.3, mist=(10, 500), res=(1280, 536), spp=4, glare=(1.0, 7, 0.2)):
-    look.day(sh.sc, sh.lights, sun_dir=(0.5, 0.5, -0.3), sun_color=(1.0, 0.68, 0.42), power=2.6, zenith=(0.16, 0.26, 0.6), horizon=(1.0, 0.55, 0.35), strength=0.8)
+    look.day(sh.sc, sh.lights, sun_dir=(0.5, 0.5, -0.3), sun_color=(1.0, 0.82, 0.62), power=2.8, zenith=(0.14, 0.3, 0.55), horizon=(0.95, 0.62, 0.42), strength=0.85)
     sh.look(res=res, spp=spp, glare=glare, fog=((0.5, 0.28, 0.2), fog_amount), mist=mist, exposure=exposure)
 
 
@@ -239,8 +239,8 @@ def build_S17(sh):
     for i in range(40):
         V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(10, 80), sh.rng.uniform(-60, 60), size=sh.rng.uniform(0.6, 1.2), rise=sh.rng.uniform(0.05, 0.12), ph=sh.rng.random())
     fx.drift(sh.fxc, sh.mt, 'fly', 60, (-12, -9, 0.3, 12, 10, 4.0), size=(0.012, 0.02), speed=0.002, seed=14, mat=M.emissive('firefly', 0xD8FF70, 12), sway=0.6)
-    look.night(sc, sh.lights, key_power=0.9, accents=[((-14, -8, 10), (1.0, 0.25, 0.6), 600, 10), ((14, 6, 8), (0.2, 0.8, 1.0), 500, 9)])
-    sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.03, 0.035, 0.06), 0.35), mist=(10, 900), exposure=0.1)
+    look.night(sc, sh.lights, key_power=1.6, accents=[((-14, -8, 10), (1.0, 0.25, 0.6), 1400, 10), ((14, 6, 8), (0.2, 0.8, 1.0), 1200, 9)])
+    sh.look(res=(1280, 536), spp=4, glare=(0.9, 8, 0.35), fog=((0.03, 0.035, 0.06), 0.3), mist=(10, 900), exposure=0.6)
     cam = sh.cam(lens=35)
     C.move(cam, [((-2.5, -14.5, 1.6), (0.6, -8.5, 1.3)), ((-1.0, -12.5, 2.2), (0.5, -8.5, 1.4)), ((6.0, -6.0, 10.0), (0.5, -6.0, 3.0)), ((14.0, 30.0, 70.0), (0.0, 60.0, 120.0))],
             1, nf, ease=anim.smoother, shake=0.0, seed=141, lens_keys=[40, 38, 32, 28])

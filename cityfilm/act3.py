@@ -181,7 +181,7 @@ def build_S11c(sh):
             foxes[2 + i].rig.key(f)
     _fog_look(sh, exposure=0.2, fog_amount=0.14, mist=(6, 200))
     cam = sh.cam(lens=45, fstop=2.8)
-    C.move(cam, [((-3.5, -7.6, 1.1), (1.4, 1.2, 0.5)), ((-2.8, -7.2, 1.05), (1.6, 1.4, 0.5))], 1, sh.nf, ease=anim.smoother, shake=0.004, freq=0.5, seed=72)
+    C.move(cam, [((-4.2, -8.4, 1.15), (1.2, 1.0, 0.5)), ((-2.0, -6.6, 1.0), (1.9, 1.6, 0.55))], 1, sh.nf, ease=anim.smoother, shake=0.004, freq=0.5, seed=72)
     return sh
 
 

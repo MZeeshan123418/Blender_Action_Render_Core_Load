@@ -260,8 +260,8 @@ def build_S08b(sh):
     for i in range(3):
         d = V.drone(sh.fxc, sh.mt, 0, 0, 0, size=1.4, color=sh.mt['neon_red'])
         V.move(d, anim.Path([(-20, -30 + i * 20, 18 + i * 4), (20, -30 + i * 20, 18 + i * 4)]), 9.0, 1, sh.nf, offset=i * 7, step=2)
-    sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.03), 0.4), mist=(10, 140), exposure=0.0)
-    look.night(sc, sh.lights, key_power=0.5, accents=[])
+    sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.03), 0.35), mist=(10, 140), exposure=0.8)
+    look.night(sc, sh.lights, key_power=0.7, accents=[((hx, hy - 2, 4), (0.4, 1.0, 0.6), 900, 7)])
     cam = sh.cam(lens=30)
     C.move(cam, [((hx - 9.0, hy - 9.0, 27.0), (hx - 1.0, hy - 2.0, 0.5)), ((hx - 7.5, hy - 7.0, 24.0), (hx - 1.0, hy - 1.0, 0.8))], 1, sh.nf, ease=anim.smoother, shake=0.03, freq=0.8, seed=13)
     return sh
