@@ -119,8 +119,10 @@ def thud(dur=0.5, amp=0.6, f0=90, f1=35):
 def impact(dur=3.0, amp=0.9):
     n = int(dur * SR)
     out = lowpass(noise(dur, 'brown'), 400) * np.exp(-2.5 * np.arange(n) / SR) * 3
-    out += thud(dur * 0.6, amp=0.8, f0=70, f1=25)
-    out += lowpass(noise(dur, 'white'), 3000) * np.exp(-12 * np.arange(n) / SR) * 0.6
+    th = thud(min(dur * 0.6, dur), amp=0.8, f0=70, f1=25)
+    buf = np.zeros(n); buf[:len(th)] += th
+    out = out + buf
+    out = out + lowpass(noise(dur, 'white'), 3000) * np.exp(-12 * np.arange(n) / SR) * 0.6
     return out * amp
 
 
