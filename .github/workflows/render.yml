@@ -78,10 +78,6 @@ jobs:
         run: |
           python3 kit/fetch_kit.py --out assets
           du -sh assets
-      - name: Optimize kit models to film scale
-        run: |
-          xvfb-run -a -s "-screen 0 1280x540x24" /home/runner/.cache/blender-4.5.18-linux-x64/blender --background --factory-startup --python-exit-code 1 --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
-          find assets/models -name "*_lite.glb" | wc -l
       - name: Machine info
         run: |
           nproc; free -g | head -2; df -h / | tail -1; lscpu | grep -E "Model name" | head -1
@@ -110,6 +106,10 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 ffmpeg >/dev/null
           glxinfo -B | head -8 || true
+      - name: Optimize kit models to film scale
+        run: |
+          xvfb-run -a -s "-screen 0 1280x540x24" /home/runner/.cache/blender-4.5.18-linux-x64/blender --background --factory-startup --python-exit-code 1 --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
+          find assets/models -name "*_lite.glb" | wc -l
       - name: Parse chunk
         id: c
         run: |
