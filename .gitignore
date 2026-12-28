@@ -6,5 +6,6 @@ build/
 *.mp4
 *.wav
 !film/**/*.pdf
-assets/
 core
+assets/*
+!assets/fonts/
