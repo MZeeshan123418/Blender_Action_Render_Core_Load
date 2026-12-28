@@ -16,6 +16,19 @@ jobs:
       BLENDER_DIR: /home/runner/.cache/blender-4.5.18-linux-x64
     steps:
       - uses: actions/checkout@v4
+      - name: Cache asset kit (CC0)
+        uses: actions/cache@v4
+        with:
+          path: assets
+          key: kit-${{ hashFiles('kit/manifest.json') }}
+      - name: Fetch asset kit (CC0, Poly Haven)
+        run: |
+          python3 kit/fetch_kit.py --out assets
+          du -sh assets
+      - name: Optimize kit models to film scale
+        run: |
+          xvfb-run -a -s "-screen 0 1280x540x24" /home/runner/.cache/blender-4.5.18-linux-x64/blender --background --factory-startup --python-exit-code 1 --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
+          find assets/models -name "*_lite.glb" | wc -l
       - name: Machine info
         run: |
           nproc; free -g | head -2; df -h / | tail -1; lscpu | grep -E "Model name|Thread|Core" | head -4; cat /proc/cpuinfo | grep -m1 "model name"
@@ -45,6 +58,8 @@ jobs:
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 ffmpeg >/dev/null
           glxinfo -B | head -12 || true
       - name: Build + render benchmark (EEVEE animation mode, 6 frames)
+        env:
+          CITYFILM_ASSETS: ${{ github.workspace }}/assets
         run: |
           $BLENDER_DIR/blender --version | head -2
           $BLENDER_DIR/blender --background --factory-startup --python-exit-code 1 --python scripts/build_shot.py -- S02a --out build
