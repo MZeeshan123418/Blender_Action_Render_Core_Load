@@ -79,9 +79,9 @@ def build_S02b(sh):
     cook = crowd.stander(sh.ch, rng, 1, sh.nf, sx - side * 0.95, sy + 0.1, D2R * 90 * side + math.pi, H=1.72)
     cust1 = crowd.stander(sh.ch, rng, 1, sh.nf, sx - 2.0, sy - 0.6, D2R * 90 * side, H=1.66)
     cust2 = crowd.stander(sh.ch, rng, 1, sh.nf, sx - 2.1, sy + 0.9, D2R * 90 * side + 0.3, H=1.58)
-    sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.03, 0.035, 0.06), 0.5), mist=(8, 150), exposure=-0.05)
+    sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.03, 0.035, 0.06), 0.5), mist=(8, 150), exposure=-0.45)
     cam = sh.cam(lens=40, fstop=2.8)
-    cp = (sx - side * 3.4, sy - 2.6, 1.25)
+    cp = (sx - side * 4.6, sy - 3.4, 1.05)
     C.move(cam, [(cp, (sx, sy + 0.3, 1.05)), ((sx - side * 3.0, sy - 2.0, 1.35), (sx, sy + 0.2, 1.15)), (cp, (side * 6.2, sy + 7.0, 21.0))],
             1, sh.nf, ease=anim.smoother, shake=0.01, freq=0.6, seed=4, lens_keys=[40, 40, 32])
     return sh

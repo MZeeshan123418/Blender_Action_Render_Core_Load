@@ -19,7 +19,7 @@ def build_S10(sh):
     for f, ang in ((1, 0.0), (30, 0.0), (70, D2R * 105)):
         door.rotation_euler = (0, 0, ang); door.keyframe_insert('rotation_euler', frame=f)
     door.location = (0, -8.3, 4.3)
-    shaft = bc.area_light('shaft', sh.lights, (0, -9.5, 5.6), 3.0, (1.0, 0.85, 0.65), 3000, (0, -3, 2.5), shape='RECTANGLE', size_y=3.0)
+    shaft = bc.area_light('shaft', sh.lights, (0, -9.5, 5.6), 3.0, (1.0, 0.85, 0.65), 900, (0, -3, 2.5), shape='RECTANGLE', size_y=3.0)
     shaft.data.use_shadow = True
     mira = heroes.mira(sh.ch, 'adult'); pico = heroes.pico(sh.ch, old=True)
     path = SHS.stairs_path()
@@ -34,7 +34,7 @@ def build_S10(sh):
         s = min(ppath.total, 0.95 * t + 0.2)
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, p.z), yaw, quad.gait(t, 0.5, 0.95, 1.0, lift=0.03, x=0.07)); pico.rig.key(f)
-    _fog_look(sh, exposure=0.2, fog_amount=0.5, mist=(2, 40), res=(1280, 536))
+    _fog_look(sh, exposure=0.0, fog_amount=0.5, mist=(2, 40), res=(1280, 536))
     cam = sh.cam(lens=28)
     C.move(cam, [((0.9, -7.4, 5.3), (-0.1, -3.2, 1.6)), ((0.8, -7.2, 5.2), (0.0, -3.6, 1.8))], 1, sh.nf, ease=anim.smoother, shake=0.006, freq=0.5, seed=51)
     return sh
@@ -80,7 +80,7 @@ def build_S11a(sh):
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, 0), yaw, quad.gait(t, 0.55, 0.9, 1.0, lift=0.025, x=0.07)); pico.rig.key(f)
     fx.drift(sh.fxc, sh.mt, 'ash', 90, (-12, A['y0'] - 6, 0.5, 12, A['y0'] + 50, 5.0), size=(0.012, 0.03), speed=0.003, seed=10, mat=M.flat('ash_m', 0xDDDDDD, 0.9), sway=0.25)
-    _fog_look(sh, exposure=0.1, fog_amount=0.5, mist=(10, 160))
+    _fog_look(sh, exposure=0.1, fog_amount=0.32, mist=(10, 160))
     cam = sh.cam(lens=32)
     C.move(cam, [((-2.0, A['y0'] - 1.0, 1.7), (-1.0, A['y0'] + 26, 3.0)), ((-1.2, A['y0'] + 5.0, 1.65), (-0.8, A['y0'] + 38, 2.4))], 1, sh.nf, ease=anim.smoother, shake=0.01, freq=0.5, seed=61)
     return sh
@@ -133,8 +133,8 @@ def build_S11b(sh):
         d2.pose((3.2, 3.0, 0), 2.9, dict(head=(0, 0.3, -0.8 + 0.02 * math.sin(t * 0.7)), neck=(0, 0.25, -0.7), tail_lift=0.2 * math.sin(t * 1.7 + 1)))
         d2.rig.key(f)
     fx.drift(sh.fxc, sh.mt, 'dust', 60, (-10, -8, 0.3, 10, 8, 4.5), size=(0.01, 0.025), speed=0.0012, seed=12, mat=M.flat('dust_m', 0xFFFFF0, 0.9), sway=0.3)
-    _fog_look(sh, exposure=-0.2, fog_amount=0.2, mist=(8, 300))
-    look.foggy(sh.sc, sh.lights, sun_dir=(0.35, 0.75, -0.5), color=(1.0, 0.85, 0.7), power=3.0, strength=0.45)
+    _fog_look(sh, exposure=-0.1, fog_amount=0.14, mist=(8, 300))
+    look.foggy(sh.sc, sh.lights, sun_dir=(0.35, 0.75, -0.5), color=(1.0, 0.85, 0.7), power=5.5, strength=0.5)
     cam = sh.cam(lens=40)
     C.move(cam, [((-8.5, -10.5, 1.2), (0.5, 1.0, 1.4)), ((-7.0, -9.0, 1.15), (0.5, 1.5, 1.4))], 1, sh.nf, ease=anim.smoother, shake=0.006, freq=0.5, seed=71)
     return sh
@@ -142,6 +142,8 @@ def build_S11b(sh):
 
 def build_S11c(sh):
     coll = sh.coll
+    fill = bc.sun_light('fill', sh.lights, (0.3, -0.75, -0.6), (0.9, 0.95, 1.0), 2.6, 6.0)
+    fill.data.use_shadow = True
     floor = M.organic('carpet', 0x2A3A3A, 0x3A4A4A, scale=2.0, rough=0.95)
     geom.box('floor', (16, 12, 0.4), (0, 0, -0.4), mat=floor, coll=coll)
     geom.box('ceil', (16, 12, 0.4), (0, 0, 3.4), mat=sh.mt['concrete'], coll=coll)
@@ -177,7 +179,7 @@ def build_S11c(sh):
         for i, (x, y, ph) in enumerate(((0.3, 2.2, 0.0), (1.8, 0.2, 1.5))):
             foxes[2 + i].pose((x, y, 0), 2.3 + 0.5 * math.sin(t * 0.9 + ph), dict(head=(0, 0.7, 0.1 * math.sin(t * 1.1 + ph)), wag=0.9, wag_t=t + ph, neck=(0, 0.5, 0.7)))
             foxes[2 + i].rig.key(f)
-    _fog_look(sh, exposure=0.15, fog_amount=0.2, mist=(6, 200))
+    _fog_look(sh, exposure=0.2, fog_amount=0.14, mist=(6, 200))
     cam = sh.cam(lens=45, fstop=2.8)
     C.move(cam, [((-3.5, -7.6, 1.1), (1.4, 1.2, 0.5)), ((-2.8, -7.2, 1.05), (1.6, 1.4, 0.5))], 1, sh.nf, ease=anim.smoother, shake=0.004, freq=0.5, seed=72)
     return sh
@@ -198,7 +200,7 @@ def build_S11d(sh):
         x0 = sh.rng.uniform(-1.2, 1.2)
         geom.bezier_tube('vine', [(x0, 5.5, 2.5), (x0 + 0.4, 5.8, 1.5), (x0 - 0.3, 6.0, 0.1)], 0.03, M.flat('vine', 0x2A4A2A, 0.9), coll)
     city.tower_field(coll, sh.mt, sh.rng, 80, 30, 200, 0, -60, 40, 140, mat=sh.mt['facade_dark'], tiers=False, crown=False)
-    _fog_look(sh, exposure=0.15, fog_amount=0.25, mist=(6, 220))
+    _fog_look(sh, exposure=0.15, fog_amount=0.18, mist=(6, 220))
     cam = sh.cam(lens=32)
     C.move(cam, [((-9.0, -13.0, 3.2), (0.3, 0.5, 4.2)), ((-7.5, -11.0, 3.0), (0.4, 0.5, 4.6))], 1, sh.nf, ease=anim.smoother, shake=0.004, freq=0.5, seed=73)
     return sh
