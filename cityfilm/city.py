@@ -2,6 +2,7 @@
 import bpy, math, os, random
 from mathutils import Vector, Matrix
 from . import bcommon as bc, geom
+from . import assets as A
 from . import materials as M
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -12,18 +13,18 @@ D2R = math.pi / 180
 # ---- shared material caches
 def mats():
     m = bpy.data.materials
-    return dict(
+    mt = dict(
         facade=M.facade('facade_night', lit=0.5, glow=3.6, base=0x101216),
         facade_b=M.facade('facade_night_b', cw=2.4, ch=1.3, lit=0.3, glow=3.0, warm=(1.0, 0.8, 0.55), cool=(0.5, 0.9, 1.0), base=0x0f1115),
         facade_far=M.facade('facade_far', cw=3.0, ch=1.6, lit=0.36, glow=1.5, win_frac=(0.6, 0.56), per_object=False, ground_floor=0.0),
         facade_dark=M.facade('facade_dark', lit=0.0, glow=0.0, base=0x0b0c0f),
-        asphalt=M.asphalt('asphalt_wet', wet=0.5),
-        concrete=M.organic('concrete', 0x2a2c30, 0x3a3c40, scale=0.5, rough=0.9),
-        concrete_lt=M.organic('concrete_lt', 0x4a4c50, 0x5c5e62, scale=0.4, rough=0.85),
-        metal=M.flat('metal_dark', 0x2a2c30, 0.45, 0.85),
+        asphalt=A.pbr('street_asphalt', 'asphalt_01', uv_scale=3.2, rough=0.62) or M.asphalt('asphalt_wet', wet=0.5),
+        concrete=A.pbr('conc_wall', 'concrete_block_wall_03', uv_scale=3.0) or M.organic('concrete', 0x2a2c30, 0x3a3c40, scale=0.5, rough=0.9),
+        concrete_lt=A.pbr('conc_lt', 'concrete_floor_02', uv_scale=2.5) or M.organic('concrete_lt', 0x4a4c50, 0x5c5e62, scale=0.4, rough=0.85),
+        metal=A.pbr('metal_kit', 'metal_plate_02', uv_scale=2.0, metallic=0.85, rough=0.9) or M.flat('metal_dark', 0x2a2c30, 0.45, 0.85),
         metal_lt=M.flat('metal_lt', 0x6a6c70, 0.35, 0.9),
-        rust=M.organic('rust', 0x4a2a18, 0x6a3a20, scale=3.0, rough=0.9),
-        wood=M.organic('wood', 0x4a3420, 0x5c4428, scale=6.0, rough=0.8),
+        rust=A.pbr('rust_kit', 'green_metal_rust', uv_scale=2.5) or M.organic('rust', 0x4a2a18, 0x6a3a20, scale=3.0, rough=0.9),
+        wood=A.pbr('wood_kit', 'brown_planks_03', uv_scale=2.6) or M.organic('wood', 0x4a3420, 0x5c4428, scale=6.0, rough=0.8),
         neon_pink=M.emissive('n_pink', 0xff2d95, 7), neon_cyan=M.emissive('n_cyan', 0x18e0ff, 7),
         neon_amber=M.emissive('n_amber', 0xffa828, 6), neon_lime=M.emissive('n_lime', 0x9dff3a, 5),
         neon_red=M.emissive('n_red', 0xff2020, 6), neon_white=M.emissive('n_white', 0xe8f0ff, 4),
@@ -32,8 +33,11 @@ def mats():
         screen_b=M.screen('screen_b', speed=0.6, c1=(1.0, 0.3, 0.1), c2=(1.0, 0.9, 0.2), strength=1.8),
         screen_red=M.screen('screen_red', speed=0.3, c1=(0.6, 0.02, 0.02), c2=(0.1, 0.0, 0.0), strength=1.6),
         glass=M.glass('glass'), shop=M.per_object('shop_win', [0xFF9A30, 0xFFC870, 0x40B0E0, 0xE06090, 0x80E0B0, 0xFFE0A0, 0x60A8FF], rough=0.3, emit_str=1.25), door=M.flat('door_dark', 0x0a0a0c, 0.6), awning=M.per_object('awning', [0x8a2a3a, 0x2a5a8a, 0x8a6a2a, 0x3a7a4a, 0x6a3a7a, 0x3a3a44], rough=0.7), tarp=M.per_object('tarp', [0x2a3a5a, 0x3a2a2a, 0x2a4a3a, 0x5a4a2a], rough=0.6),
-        rubble=M.organic('rubble', 0x3a3a3c, 0x555557, scale=0.8, rough=0.95),
+        rubble=A.pbr('rubble_kit', 'concrete_debris', uv_scale=2.0) or M.organic('rubble', 0x3a3a3c, 0x555557, scale=0.8, rough=0.95),
+        gravel=A.pbr('gravel_kit', 'gravel_floor_04', uv_scale=1.6) or M.organic('rubble', 0x3a3a3c, 0x555557, scale=0.8, rough=0.95),
+        tarp=A.pbr('tarp_kit', 'bi_stretch', uv_scale=1.2, rough=0.85, tint=(0.35, 0.45, 0.65)) or M.per_object('tarp', [0x2a3a5a, 0x3a2a2a, 0x2a4a3a, 0x5a4a2a], rough=0.6),
     )
+    return mt
 
 
 def _hexc(h):

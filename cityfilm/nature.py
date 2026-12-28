@@ -1,8 +1,34 @@
-"""nature — procedural trees, plants, terrain. Low-poly ellipsoid foliage (opaque, cheap for software GL)."""
+"""nature — trees, plants, terrain: natural kit models when assets are present, procedural otherwise."""
 import bpy, math, random
 from mathutils import Vector, noise
 from . import bcommon as bc, geom
 from . import materials as M
+from . import assets as A
+
+
+def tree_procedural(coll, rng, x, y, z=0.0, height=6.0, spread=3.0, kind='round', leaf='a', trunk_r=0.22, slim=1.0, detail=1):
+    """Natural kit tree when available; procedural fallback otherwise."""
+    if A.available():
+        t = A.tree(coll, rng, x, y, z, height=height, spread=spread, kind=kind, leaf=leaf, trunk_r=trunk_r, detail=detail)
+        if t is not None:
+            return t
+    return tree_procedural(coll, rng, x, y, z, height, spread, kind, leaf, trunk_r, slim, detail)
+
+
+def bush_procedural(coll, rng, x, y, z=0.0, r=0.6, leaf='b', n=None):
+    if A.available():
+        b = A.bush(coll, rng, x, y, z, r=r, leaf=None if leaf in ('a', 'b', 'c', 'd', 'dark', 'bloom') else leaf, n=n)
+        if b is not None:
+            return b
+    return bush_procedural(coll, rng, x, y, z, r, leaf, n)
+
+
+def rock(coll, rng, x, y, z=0.0, r=1.0):
+    if A.available():
+        rk = A.rock(coll, rng, x, y, z, r=r)
+        if rk is not None:
+            return rk
+    return geom.sphere('rock', r, 7, 5, (x, y, z), scale=(1, 1, 0.7), mat=M.organic('rock_m', 0x4a4a48, 0x6a6a68, scale=0.8), coll=coll)
 
 
 def leaf_mat(kind='a'):

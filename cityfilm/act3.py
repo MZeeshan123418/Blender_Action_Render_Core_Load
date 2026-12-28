@@ -45,6 +45,8 @@ def build_S11a(sh):
     A = SS.street(sc, sh.coll, sh.lights, sh.rng, sh.mt, 'ruin', length=160, density=0.3)
     nature.planar_probe(sc, sh.coll, (0, A['y0'] + 40, 0.01), (16, 120))
     # rubble mounds and weeds in the street
+    for k in range(6):
+        nature.rock(sh.coll, sh.rng, sh.rng.uniform(-5, 5), A['y0'] + sh.rng.uniform(5, 150), r=sh.rng.uniform(0.5, 1.6))
     for k in range(10):
         x, y = sh.rng.uniform(-5, 5), A['y0'] + sh.rng.uniform(5, 150)
         for j in range(4):
@@ -88,7 +90,7 @@ def build_S11a(sh):
 
 def lobby(sh):
     coll = sh.coll
-    conc = M.organic('lobby_floor', 0x3A3C3C, 0x4A4C4C, scale=0.3, rough=0.25)
+    conc = sh.mt['concrete_lt'] if 'concrete_lt' in sh.mt else M.organic('lobby_floor', 0x3A3C3C, 0x4A4C4C, scale=0.3, rough=0.25)
     geom.box('floor', (22, 16, 0.4), (0, 0, -0.4), mat=conc, coll=coll)
     for i in range(3):
         for j in range(2):

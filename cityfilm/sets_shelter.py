@@ -10,7 +10,8 @@ def shelter(sc, coll, lights, rng, mt, length=40.0, width=4.6, h=3.0, stair=True
     A = dict(bunks=[], shelves=[], tubes=[])
     conc = M.organic('shelter_conc', 0x3A3C3A, 0x4C4E4A, scale=0.6, rough=0.9)
     conc_d = M.organic('shelter_conc_d', 0x24262A, 0x33353A, scale=0.5, rough=0.9)
-    geom.box('floor', (width, length + 6, 0.4), (0, length / 2 - 3, -0.4), mat=conc, coll=coll)
+    floor_m = mt['concrete_lt'] if 'concrete_lt' in mt else conc
+    geom.box('floor', (width, length + 6, 0.4), (0, length / 2 - 3, -0.4), mat=floor_m, coll=coll)
     for s in (-1, 1):
         geom.box('wall', (0.4, length + 6, h + 0.6), (s * (width / 2 + 0.2), length / 2 - 3, -0.3), mat=conc_d, coll=coll)
     geom.box('ceil', (width, length + 6, 0.4), (0, length / 2 - 3, h), mat=conc_d, coll=coll)
@@ -68,7 +69,7 @@ def shelter(sc, coll, lights, rng, mt, length=40.0, width=4.6, h=3.0, stair=True
     if stair:
         # stairwell at y<0: steps rising to z=4.2 toward a hatch door at the top (y=-6), daylight beyond
         for i in range(24):
-            geom.box('step', (2.6, 0.32, 0.175), (0, -0.6 - i * 0.32, 0.175 + i * 0.175 - 0.175), mat=conc, coll=coll)
+            geom.box('step', (2.6, 0.32, 0.175), (0, -0.6 - i * 0.32, 0.175 + i * 0.175 - 0.175), mat=floor_m, coll=coll)
         geom.box('swall', (0.3, 8.5, 7.0), (-1.45, -4.0, -0.3), mat=conc_d, coll=coll)
         geom.box('swall', (0.3, 8.5, 7.0), (1.45, -4.0, -0.3), mat=conc_d, coll=coll)
         geom.box('sceil', (3.2, 8.5, 0.3), (0, -4.0, 6.8), mat=conc_d, coll=coll)

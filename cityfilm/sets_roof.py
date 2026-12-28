@@ -3,6 +3,7 @@ Returns anchors: crates, hatch, lamp posts, clothesline, scarecrow, bench, edges
 import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, geom, city, materials as M, nature, vehicles as V, fx, anim
+from . import assets as A
 D2R = math.pi / 180
 
 
@@ -11,7 +12,7 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
     A = dict(crates=[], hatch=(7.5, -6.0), lamps=[], line=None, scarecrow=(-5.0, 6.5), bench=(4.5, 7.0), edges=dict(n=(0, sy / 2 - 0.6), s=(0, -sy / 2 + 0.6), e=(sx / 2 - 0.6, 0), w=(-sx / 2 + 0.6, 0)))
     zc = -130.0   # the roof sits 130 m above the street
     # deck + parapet
-    deck = M.organic('roof_deck', 0x2A2A2C, 0x3C3C3E, scale=0.5, rough=0.9) if state != 'restored' else M.organic('roof_deck_green', 0x2A3A22, 0x3C4A30, scale=0.5, rough=0.9)
+    deck = (mt['wood'] if state != 'restored' else (A.pbr('wood_green', 'brown_planks_03', uv_scale=2.6, tint=(0.62, 0.82, 0.55)) or mt['wood']))
     geom.box('deck', (sx, sy, 0.6), (0, 0, -0.6), mat=deck, coll=coll)
     for (cx, cy, w, d) in ((0, sy / 2 - 0.2, sx, 0.4), (0, -sy / 2 + 0.2, sx, 0.4), (sx / 2 - 0.2, 0, 0.4, sy), (-sx / 2 + 0.2, 0, 0.4, sy)):
         geom.box('parapet', (w, d, 1.1), (cx, cy, 0), mat=mt['concrete'], coll=coll, bevel=0.03)
