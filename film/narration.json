@@ -1,0 +1,128 @@
+{
+ "n01": {
+  "text": "They built the city upward, because everything downward was already dead.",
+  "file": "../build/audio/narration/n01.wav",
+  "dur": 4.183,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n02a": {
+  "text": "Three hundred million people, and not one of them had touched soil.",
+  "file": "../build/audio/narration/n02a.wav",
+  "dur": 6.721,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n02b": {
+  "text": "Food came from a factory. Rain came from a pipe. Green was a colour you could rent by the hour.",
+  "file": "../build/audio/narration/n02b.wav",
+  "dur": 9.347,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n03": {
+  "text": "Except us. Up on roof forty-one, Nana grew real tomatoes, illegally, in dirt she'd carried up one bucket at a time. And me? I grew up thinking the whole city smelled of basil.",
+  "file": "../build/audio/narration/n03.wav",
+  "dur": 16.581,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n04": {
+  "text": "I thought she meant tomatoes. I was thirteen. What did I know about keeping anything alive?",
+  "file": "../build/audio/narration/n04.wav",
+  "dur": 7.957,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n05": {
+  "text": "Nobody declared the Silent War. It just arrived, the way weather does.",
+  "file": "../build/audio/narration/n05.wav",
+  "dur": 6.583,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n06": {
+  "text": "They told us it would be over by spring. It lasted seven years.",
+  "file": "../build/audio/narration/n06.wav",
+  "dur": 5.884,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n07": {
+  "text": "Seven years under the street. We grew lettuce in plastic trays and called it a garden. Pico learned to sleep through the shelling. Nana never did.",
+  "file": "../build/audio/narration/n07.wav",
+  "dur": 12.545,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n08": {
+  "text": "She left me the tomatoes, the trowel, and the tin. I used the trowel. I kept the tin.",
+  "file": "../build/audio/narration/n08.wav",
+  "dur": 11.828,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n09": {
+  "text": "It ended the way it started. Nothing won. Nothing surrendered. It just stopped, and everyone came up to see what was left.",
+  "file": "../build/audio/narration/n09.wav",
+  "dur": 8.447,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n10": {
+  "text": "It was beautiful, the way a forest fire is beautiful. And under the ash, something nobody had planted was already growing.",
+  "file": "../build/audio/narration/n10.wav",
+  "dur": 10.55,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n11": {
+  "text": "I planted every seed she ever saved on the roof where she'd grown her tomatoes. It felt like a bet I didn't expect to win.",
+  "file": "../build/audio/narration/n11.wav",
+  "dur": 9.879,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n12": {
+  "text": "Spring. Snow. Spring. I stopped counting years, and started counting rooftops.",
+  "file": "../build/audio/narration/n12.wav",
+  "dur": 12.588,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n13": {
+  "text": "We didn't leave the city. We just let it grow back. Neon and leaf. Circuit and root. Both. That's the whole trick.",
+  "file": "../build/audio/narration/n13.wav",
+  "dur": 13.563,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n14": {
+  "text": "The market came back. Same woman. Real peaches now, sort of. And the children, who never knew the war, call the old engine the big cow, because the moss on it is soft.",
+  "file": "../build/audio/narration/n14.wav",
+  "dur": 13.875,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n15": {
+  "text": "Seeds. From before the cities. Keep them alive, and they'll keep you alive.",
+  "file": "../build/audio/narration/n15.wav",
+  "dur": 8.19,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n16a": {
+  "text": "I thought she meant tomatoes.",
+  "file": "../build/audio/narration/n16a.wav",
+  "dur": 2.429,
+  "voice": "tongtong",
+  "speed": 0.9
+ },
+ "n16b": {
+  "text": "She meant all of it.",
+  "file": "../build/audio/narration/n16b.wav",
+  "dur": 1.925,
+  "voice": "tongtong",
+  "speed": 0.9
+ }
+}

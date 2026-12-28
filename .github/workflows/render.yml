@@ -1,0 +1,122 @@
+name: render
+
+# Renders the film shot by shot: a plan job splits the requested shots into frame chunks, then one job per chunk
+# builds the shot scene from source, renders it with Blender EEVEE on a virtual display, encodes and uploads it.
+on:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: Comma-separated shot ids (S01,S02a,...) or 'all'
+        default: 'all'
+      chunk:
+        description: Frames per job
+        default: '120'
+      spp:
+        description: EEVEE samples per pixel
+        default: '4'
+      pct:
+        description: Resolution percentage (100 = 1280x536)
+        default: '100'
+      ref:
+        description: Git ref to render
+        default: main
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref }}
+      - id: plan
+        run: |
+          python3 - <<'EOF' > matrix.json
+          import json, sys, math
+          sys.path.insert(0, '.')
+          from film import timeline
+          shots = "${{ github.event.inputs.shots }}"
+          chunk = int("${{ github.event.inputs.chunk }}")
+          ids = [s[0] for s in timeline.SHOTS] if shots.strip() == 'all' else [x.strip() for x in shots.split(',') if x.strip()]
+          out = []
+          for sid in ids:
+              nf = int(round(timeline.dur(sid)[4] * timeline.FPS))
+              f = 1
+              while f <= nf:
+                  f1 = min(f + chunk - 1, nf)
+                  out.append(f'{sid}:{f}:{f1}')
+                  f = f1 + 1
+          print(json.dumps({'include': [{'chunk': c} for c in out]}))
+          EOF
+          echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
+          echo "chunks: $(cat matrix.json | tr -d '\n' | head -c 400)"
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    max-parallel: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      BLENDER_DIR: /home/runner/.cache/blender-4.5.18-linux-x64
+      CHUNK: ${{ matrix.chunk }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.ref }}
+      - name: Machine info
+        run: |
+          nproc; free -g | head -2; df -h / | tail -1; lscpu | grep -E "Model name" | head -1
+      - name: Cache Blender
+        id: cache-blender
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/.cache/blender-4.5.18-linux-x64
+          key: blender-4.5.18
+      - name: Install Blender
+        if: steps.cache-blender.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /home/runner/.cache && cd /home/runner/.cache
+          curl -sSL -o blender.tar.xz https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz
+          tar -xf blender.tar.xz && rm blender.tar.xz
+      - name: Install display and GL (software rendering)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 mesa-utils >/dev/null
+          glxinfo -B | head -8 || true
+      - name: Parse chunk
+        id: c
+        run: |
+          S=$(echo $CHUNK | cut -d: -f1); F0=$(echo $CHUNK | cut -d: -f2); F1=$(echo $CHUNK | cut -d: -f3)
+          echo "shot=$S f0=$F0 f1=$F1" >> "$GITHUB_OUTPUT"
+          echo "$S $F0 $F1"
+      - name: Build shot scene
+        run: |
+          $BLENDER_DIR/blender --background --factory-startup --python-exit-code 1 --python scripts/build_shot.py -- "${{ steps.c.outputs.shot }}" --out build
+          ls -la build/shots
+      - name: Render chunk
+        run: |
+          xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
+            $BLENDER_DIR/blender --background build/shots/${{ steps.c.outputs.shot }}.blend --python-exit-code 1 --python scripts/render_chunk.py -- \
+            build/frames ${{ steps.c.outputs.f0 }} ${{ steps.c.outputs.f1 }} --spp ${{ github.event.inputs.spp }} --pct ${{ github.event.inputs.pct }}
+          ls build/frames | wc -l
+      - name: Encode chunk
+        run: |
+          mkdir -p build/chunks
+          S=${{ steps.c.outputs.shot }}; F0=${{ steps.c.outputs.f0 }}; F1=${{ steps.c.outputs.f1 }}
+          ffmpeg -y -v error -framerate 24 -start_number $F0 -i build/frames/${S}_f%04d.png -frames:v $((F1-F0+1)) \
+            -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -g 24 -keyint_min 24 -sc_threshold 0 \
+            -x264-params "open-gop=0" build/chunks/${S}_${F0}_${F1}.mp4
+          ffprobe -v error -show_entries stream=nb_frames,width,height -of csv=p=0 build/chunks/${S}_${F0}_${F1}.mp4
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ steps.c.outputs.shot }}-${{ steps.c.outputs.f0 }}-${{ steps.c.outputs.f1 }}
+          path: build/chunks/*.mp4
+          retention-days: 3
+          if-no-files-found: error
