@@ -22,7 +22,8 @@ build/                          ignored working outputs
 
 The planner and chunk verifier import the module named by `timeline_module` in `production/project.json`. A conforming module exposes:
 
-- `FPS`: integer frame rate.
+- `FPS`: integer numerator used by Blender RenderSettings.
+- `FPS_BASE`: positive numeric Blender frame-rate base, default `1.0`. Effective playback rate is `FPS / FPS_BASE` (for example, `24 / 1.001 = 24000/1001`). The project manifest declares both `frame_rate` and `frame_rate_base`.
 - `UNITS`: preferred ordered list of render-unit records whose first item is a unique, safe unit ID. For legacy narrative projects, `SHOTS` is accepted as an alias.
 - `layout()`: ordered rows shaped as `(id, kind, start_seconds, duration_seconds, cues, group, description)`.
 
@@ -42,6 +43,7 @@ The folder name is a compatibility convention for the existing farm; it does not
 
 The current assembler consumes the common `layout()` contract, encoded unit chunks and project metadata:
 - `master.width`, `master.height` and `master.fit` define the final canvas and contain/cover behavior;
+- `master.grading` optionally declares contrast, saturation, brightness and grain. The default is neutral; the assembler must not impose a cinematic grade, vignette or grain on projects that did not request it;
 - `title_subtitle` and `credits` customize title/credit cards;
 - `narration_manifest` points to an optional project-relative narration JSON;
 - `build/audio/mix.wav` is included when present.

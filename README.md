@@ -2,7 +2,7 @@
 
 *The public render engine and an example animated-film project.*
 
-This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is a real project and regression example; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
+This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is an initial project and regression example only—not a creative template or quality ceiling; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
 
 ## System architecture
 
@@ -15,14 +15,14 @@ This repository currently contains **Seeds of Ash**, a procedural animated short
 
 ## Current film
 
-- Runtime target: approximately 5 minutes.
-- Render frame: 1280×536, 24 fps, approximately 2.39:1.
+- Runtime target: approximately 5 minutes 23 seconds including credits.
+- Render frame: 1280×536, 24/1 fps (fractional Blender rates are also supported), approximately 2.39:1.
 - Scene toolkit: Blender EEVEE and the cityfilm procedural environment/character/rig/vehicle/FX modules.
 - Timeline: film/timeline.py is the declared project timeline and the authoritative shot layout.
 - Public natural assets: kit/ fetches a public-safe Poly Haven profile; cityfilm/assets.py adapts natural models, HDRIs and PBR textures with procedural fallback.
 - Render farm: validate the declared project, build one scene per selected unit, parallelize frame chunks, verify coverage and assemble a picture master.
 
-The existing film's contract is declared in production/project.json. New projects select their own timeline and builder; see docs/production/PROJECT_CONTRACT.md.
+The existing film's contract is declared in production/project.json. New projects select their own timeline, builder, creative records, visual language, simulation plan and acceptance tests; see docs/production/PROJECT_CONTRACT.md. Never treat this film as a default art direction.
 
 ## Repository map
 

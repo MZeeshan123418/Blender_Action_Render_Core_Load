@@ -6,6 +6,12 @@ This repository is the public rendering/pipeline engine and may also contain exp
 
 Read the root README, this file, `docs/architecture/ASSET_BOUNDARIES.md`, `docs/pipeline/RENDER_FARM.md`, `docs/production/PROJECT_CONTRACT.md` and `docs/qa/VALIDATION.md`. For the existing film, also read `film/screenplay.md`, `film/timeline.py`, `cityfilm/` and its current build/render scripts before changing anything.
 
+## Project independence
+
+Seeds of Ash is an initial project and regression example, not the default creative brief, design language or quality target. Never copy its characters, story, shot IDs, palettes, environments, assets or motion choices into a new project unless explicitly commissioned. Start with the new project's audience promise, evidence/source register, project type, domain rules, format, performance budget and acceptance tests.
+
+The renderer is shared unit-build/chunk-render/verify/assemble infrastructure. The current film and cityfilm directories are project-specific. A new project supplies its own timeline, builder, creative records, asset adapters, simulation/cache plan and tests. Do not call an extension generic until it has a schema, tests and a demonstrated second project. Scientific work validates its numerical model; educational work validates claims and learning outcomes; real-time work validates in its target engine; data work preserves provenance and uncertainty.
+
 ## Working method
 
 1. Inspect repository history, current tree, scripts, workflows, issues and prior run logs.
