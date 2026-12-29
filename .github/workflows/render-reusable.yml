@@ -214,7 +214,7 @@ jobs:
           ref: ${{ inputs.asset_ref }}
           token: ${{ github.token }}
           path: source-meta
-          sparse-checkout: assets/manifest.json
+          sparse-checkout: ${{ inputs.asset_path }}/manifest.json
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Compute immutable prepared-asset cache key
@@ -227,7 +227,7 @@ jobs:
           if [[ "$ASSET_MODE" == "private_store" ]]; then
             SOURCE_COMMIT="$(git -C source-meta rev-parse HEAD)"
             SOURCE_ASSET_TREE="$(git -C source-meta rev-parse "HEAD:$ASSET_PATH")"
-            MANIFEST_SHA="$(sha256sum source-meta/assets/manifest.json | cut -d' ' -f1)"
+            MANIFEST_SHA="$(sha256sum "source-meta/$ASSET_PATH/manifest.json" | cut -d' ' -f1)"
             PREFIX="private-assets-${{ github.repository_id }}"
             echo "source_commit=$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           else
