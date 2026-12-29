@@ -23,3 +23,5 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Validate project manifest
         run: python3 scripts/pipeline/validate_project.py --project-root .
+      - name: Validate creative contract, shot cards and continuity
+        run: python3 scripts/pipeline/validate_creative.py --project-root .
