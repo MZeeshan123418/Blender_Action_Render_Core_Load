@@ -25,3 +25,5 @@ jobs:
         run: python3 scripts/pipeline/validate_project.py --project-root .
       - name: Validate creative contract, shot cards and continuity
         run: python3 scripts/pipeline/validate_creative.py --project-root .
+      - name: Validate motion domains, boundaries and physics contract
+        run: python3 scripts/pipeline/validate_motion.py --project-root .

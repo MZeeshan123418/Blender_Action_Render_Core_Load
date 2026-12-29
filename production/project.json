@@ -63,6 +63,7 @@
   "production_documents": {
     "creative_contract": "production/creative_contract.json",
     "shot_cards": "production/shot_cards.json",
-    "continuity_ledger": "production/continuity.json"
+    "continuity_ledger": "production/continuity.json",
+    "motion_physics_contract": "production/motion_physics_contract.json"
   }
 }

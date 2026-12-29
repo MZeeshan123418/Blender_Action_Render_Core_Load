@@ -197,7 +197,8 @@
       "required": [
         "creative_contract",
         "shot_cards",
-        "continuity_ledger"
+        "continuity_ledger",
+        "motion_physics_contract"
       ],
       "properties": {
         "creative_contract": {
@@ -209,6 +210,10 @@
           "minLength": 1
         },
         "continuity_ledger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motion_physics_contract": {
           "type": "string",
           "minLength": 1
         }

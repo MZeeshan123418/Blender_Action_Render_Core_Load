@@ -69,3 +69,7 @@ A successful render job is not proof of visual quality. Follow docs/production/P
 The project remains `development_prototype` until a fresh preview is reviewed. Authored records are `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json`. Run `python3 scripts/pipeline/validate_creative.py` to verify consistency with the timeline, narration and scene builders. Structural validation is not visual approval.
 
 The manual `creative-review-preview` workflow builds selected shots using the pinned Blender version and uploads a contact sheet and QA stills. Review composition, acting, contact, continuity, edit and sound at playback size before seeking picture approval.
+
+
+## Motion, physics and phenomena
+The renderer carries `production/motion_physics_contract.json` and validates it with `python3 scripts/pipeline/validate_motion.py`. It distinguishes authored kinematic work from true rigid-body, cloth and fluid simulation. The manual `creative-review-preview` workflow runs an isolated baked rigid-body probe and produces per-shot measured motion/bounds reports. Those reports are diagnostic evidence, not creative approval.
