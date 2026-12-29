@@ -18,23 +18,23 @@ KINDS = {
 }
 
 
-def gait(t, period, speed, s, duty=0.62, lift=0.03, trot=True, x=None, stance=1.0, ph=None):
+def gait(t, period, speed, s, duty=0.62, lift=0.03, trot=True, x=None, stance=1.0, ph=None, ankle_height=None):
     """Trot/diagonal or walk gait in LOCAL coords. Returns act dict (paws, body, neck, head, wag)."""
     u = (t / period) % 1.0
     s_len = speed * duty * period
     ph = ph or ({'bL': 0.0, 'fR': 0.0, 'fL': 0.5, 'bR': 0.5} if trot else {'bL': 0.0, 'fL': 0.25, 'bR': 0.5, 'fR': 0.75})
-    lx = (x if x is not None else 0.075 * s) * stance
+    ankle_height = (0.04 * s) if ankle_height is None else float(ankle_height)\n    lx = (x if x is not None else 0.075 * s) * stance
     paws = {}
     for lg, p0 in ph.items():
         tau = (u + p0) % 1.0
         y0 = -0.17 * s if lg[0] == 'b' else 0.17 * s
         if tau < duty:
             st = tau / duty
-            y = s_len * (0.5 - st); z = 0.04 * s
+            y = s_len * (0.5 - st); z = ankle_height
         else:
             sw = (tau - duty) / (1 - duty)
             y = -s_len * 0.5 + smoother(sw) * s_len
-            z = 0.04 * s + lift * s * math.sin(math.pi * sw)
+            z = ankle_height + lift * s * math.sin(math.pi * sw)
         paws[lg] = ((-1 if lg[1] == 'L' else 1) * lx, y0 + y, z)
     return dict(paws=paws, body=(0, 0, 0.006 * s * math.cos(TAU * 2 * u)), neck=(0, 0.6, 0.8), head=(0, 0.95, 0.0),
                 wag=0.5, wag_t=t, tail_lift=0.3, pitch=0.02 * math.sin(TAU * 2 * u))
@@ -52,7 +52,7 @@ class Quad:
         self.name, self.kind, self.mech = name, kind, mech
         hipz, lx = k['hipz'] * s, k['legx'] * s
         L = hipz * 0.5
-        ankle_z = 0.04 * s
+        ankle_z = 0.55 if self.mech else 0.04 * s
         lower = hipz - ankle_z - L
         by, fy = -0.17 * s, 0.17 * s
         self.J = {lg: Vector((sgn * lx, y, hipz)) for lg, y, sgn in (('bL', by, -1), ('bR', by, 1), ('fL', fy, -1), ('fR', fy, 1))}

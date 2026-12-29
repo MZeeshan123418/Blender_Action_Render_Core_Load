@@ -226,7 +226,7 @@ def build_S08(sh):
     for f in range(1, nf + 1, 1):
         t = sh.seconds(f)
         p, yaw = mpath.at(3.5 * t)
-        act = quad.gait(t, 3.2, 3.5, 42.0, duty=0.78, lift=0.04, x=0.14 * 42.0)
+        act = quad.gait(t, 3.2, 3.5, 42.0, duty=0.78, lift=0.04, x=0.14 * 42.0, ankle_height=0.55)
         act['neck'] = (0, 0.3, 0.0); act['head'] = (0, 1.0, -0.25)
         mech.pose((p.x, p.y, 0), math.pi, act); mech.rig.key(f)
     for k in range(2):

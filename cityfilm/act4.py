@@ -176,10 +176,7 @@ def build_S16(sh):
     nf = sh.nf
     yp = (cr[0] + 0.2, cr[1] - 0.55, 0.0); yyaw = 0.0
     f_reach0, f_reach1, f_on = 100, 160, 170
-    tin_a = SR.props(sh.ch, sh.mt, 'tin'); tin_b = SR.props(sh.ch, sh.mt, 'tin')
-    for ob, s0 in ((tin_a, 1.0), (tin_b, 0.0)):
-        for f, sv in ((1, s0), (f_on - 1, s0), (f_on, 1.0 - s0)):
-            ob.scale = (sv, sv, sv); ob.keyframe_insert('scale', frame=f)
+    tin = SR.props(sh.ch, sh.mt, 'tin')
     mp = (cr[0] + 0.6, cr[1] - 0.6 - 0.55, 0.0)
     for f in range(1, nf + 1, 1):
         t = sh.seconds(f)
@@ -187,8 +184,8 @@ def build_S16(sh):
         y = anim.crouch(t, yuna.H, depth=0.85)
         y['hands'] = {'R': (0.06, 0.34 + 0.08 * press, 0.58 - 0.05 * press), 'L': (0.22, 0.28, 0.66)}
         y['head'] = (0.55, 0.0, 0.0)
-        look = anim.ramp(f, f_on + 10, f_on + 50)
-        hold = anim.ramp(f, f_on + 40, f_on + 80)
+        look = anim.ramp(f, f_on - 10, f_on + 30)
+        hold = anim.ramp(f, f_on - 12, f_on + 8)
         y['hands'] = {'R': (0.06 + (0.05 - 0.06) * hold, 0.34 + (0.18 - 0.34) * hold, 0.58 + (0.95 - 0.58) * hold), 'L': (0.22 + (-0.05 - 0.22) * hold, 0.28 + (0.18 - 0.28) * hold, 0.66 + (0.95 - 0.66) * hold)}
         y['head'] = (0.55 * (1 - look) + 0.03, 0.0, 0.0)
         y['lean'] = 0.45 * (1 - hold) + 0.05 * hold
@@ -206,10 +203,10 @@ def build_S16(sh):
         tama.pose((cr[0] + 2.4, cr[1] - 0.4, 0), 2.4, dict(body=(0, 0, -0.08), neck=(0, 0.4, -0.2), head=(0, 0.6, -0.6), wag=0.8, wag_t=t,
                                                           paws={'fL': (-0.07, 0.1, 0.02), 'fR': (0.07, 0.1, 0.02 + 0.05 * max(0, math.sin(t * 6))), 'bL': (-0.07, -0.08, 0.02), 'bR': (0.07, -0.08, 0.02)}))
         tama.rig.key(f)
-    tt = (mira.rig.arm.matrix_world @ mira.rig.rest['hand.R'] @ Matrix.Translation((0, mira.rig.len['hand.R'] * 0.6, 0))).translation
-    tin_a.location = tt + Vector((0, -0.02, -0.02)); mira.rig.attach(tin_a, 'hand.R')
-    tc = (yuna.rig.arm.matrix_world @ yuna.rig.rest['chest']).translation
-    tin_b.location = Vector((tc.x, tc.y + 0.06, tc.z + 0.10)); yuna.rig.attach(tin_b, 'chest')
+        transfer = anim.ramp(f, f_on - 12, f_on + 12)
+        handoff_prop_frame(tin, mira.rig, 'hand.R', yuna.rig, 'chest', transfer, f,
+                           source_offset=(0, -0.02, -0.02), target_offset=(0, 0.06, 0.10),
+                           source_anchor='tail', target_anchor='origin')
     _dusk_look(sh, exposure=0.0, fog_amount=0.25, mist=(10, 420))
     cam = sh.cam(lens=45, fstop=2.8)
     C.move(cam, [((cr[0] + 2.4, cr[1] - 3.2, 1.3), (cr[0] + 0.4, cr[1] - 0.6, 0.9)), ((cr[0] + 1.9, cr[1] - 2.7, 1.25), (cr[0] + 0.4, cr[1] - 0.6, 1.0))], 1, nf, ease=anim.smoother, shake=0.005, freq=0.5, seed=131)

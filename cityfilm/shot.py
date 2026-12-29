@@ -88,6 +88,33 @@ def prop_attached(sh, kind, ch, bone, local_offset=(0, 0, 0)):
     rig.attach(ob, bone)
     return ob
 
+def handoff_prop_frame(ob, source_rig, source_bone, target_rig, target_bone,
+                       alpha, frame, source_offset=(0, 0, 0),
+                       target_offset=(0, 0, 0), source_anchor='tail',
+                       target_anchor='origin'):
+    """Key one prop moving continuously from a giver grip to a receiver anchor.
+
+    Rig matrices are world-space pose matrices. The same object is evaluated on
+    every frame; no scale-zero duplicate or visibility cross-fade is used.
+    Offsets are expressed in each bone's local orientation.
+    """
+    u = max(0.0, min(1.0, float(alpha)))
+    sm = source_rig.posed[source_bone]
+    tm = target_rig.posed[target_bone]
+    sq = sm.to_quaternion()
+    tq = tm.to_quaternion()
+    sp = source_rig.tail(source_bone) if source_anchor == 'tail' else sm.translation.copy()
+    tp = target_rig.tail(target_bone) if target_anchor == 'tail' else tm.translation.copy()
+    sp = sp + (sq @ Vector(source_offset))
+    tp = tp + (tq @ Vector(target_offset))
+    ob.parent = None
+    ob.location = sp.lerp(tp, u)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = sq.slerp(tq, u)
+    ob.keyframe_insert(data_path='location', frame=frame)
+    ob.keyframe_insert(data_path='rotation_quaternion', frame=frame)
+    return ob
+
 
 from mathutils import Matrix
 

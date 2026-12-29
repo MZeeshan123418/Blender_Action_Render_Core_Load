@@ -137,10 +137,7 @@ def build_S04(sh):
     mp, myaw = (-1.4, -0.9, 0.0), 0.0
     np_, nyaw = (-1.4, -0.35, 0.0), math.pi
     f_reach0, f_reach1, f_on = 14, 70, 84
-    tin_a = SR.props(sh.ch, sh.mt, 'tin'); tin_b = SR.props(sh.ch, sh.mt, 'tin')
-    for ob, scale0 in ((tin_a, 1.0), (tin_b, 0.0)):
-        for f, s in ((1, scale0), (f_on - 1, scale0), (f_on, 1.0 - scale0)):
-            ob.scale = (s, s, s); ob.keyframe_insert('scale', frame=f)
+    tin = SR.props(sh.ch, sh.mt, 'tin')
     for f in range(1, nf + 1, 1):
         t = sh.seconds(f)
         reach = anim.ramp(f, f_reach0, f_reach1)
@@ -162,11 +159,10 @@ def build_S04(sh):
         m['hands']['R'] = (0.05, 0.1 + 0.14 * hold, 0.9 + 0.02 * hold)
         m['head'] = (0.03 + 0.45 * look, 0, 0)
         mira.pose(mp, myaw, m); mira.rig.key(f)
-    # tin A in Nana's right hand until f_on, then tin B on Mira's chest
-    tt = (nana.rig.arm.matrix_world @ nana.rig.rest['hand.R'] @ Matrix.Translation((0, nana.rig.len['hand.R'] * 0.6, 0))).translation
-    tin_a.location = tt + Vector((0, -0.02, -0.02)); nana.rig.attach(tin_a, 'hand.R')
-    tc = (mira.rig.arm.matrix_world @ mira.rig.rest['chest']).translation
-    tin_b.location = Vector((tc.x, tc.y + 0.07, tc.z + 0.16)); mira.rig.attach(tin_b, 'chest')
+        transfer = anim.ramp(f, f_on - 10, f_on + 10)
+        handoff_prop_frame(tin, nana.rig, 'hand.R', mira.rig, 'chest', transfer, f,
+                           source_offset=(0, -0.02, -0.02), target_offset=(0, 0.07, 0.16),
+                           source_anchor='tail', target_anchor='origin')
     cam = sh.cam(lens=50, fstop=2.8)
     C.move(cam, [((2.6, -4.2, 1.45), (-1.4, -0.6, 1.2)), ((2.0, -3.3, 1.35), (-1.4, -0.6, 1.25))], 1, nf, ease=anim.smoother, shake=0.006, seed=2)
     return sh
