@@ -100,7 +100,7 @@ def build_S15(sh):
         t = sh.seconds(f)
         s = 0.95 * t
         if s < tpath.total:
-            p, yaw = tpath.at(s)
+            p, yaw = tpath.at(s, end_behavior='exit')
             tama.pose((p.x, p.y, 0), yaw, quad.gait(t, 0.36, 1.35, 0.62, lift=0.03, x=0.07)); tama.rig.key(f)
     _dusk_look(sh, exposure=0.0, fog_amount=0.2, mist=(8, 200))
     cam = sh.cam(lens=32)

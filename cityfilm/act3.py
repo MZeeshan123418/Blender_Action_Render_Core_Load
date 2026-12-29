@@ -32,7 +32,7 @@ def build_S10(sh):
     for f in range(1, sh.nf + 1, 1):
         t = sh.seconds(f)
         s = min(ppath.total, 0.95 * t + 0.2)
-        p, yaw = ppath.at(s)
+        p, yaw = ppath.at(s, end_behavior='exit')
         pico.pose((p.x, p.y, p.z), yaw, quad.gait(t, 0.5, 0.95, 1.0, lift=0.03, x=0.07)); pico.rig.key(f)
     _fog_look(sh, exposure=0.0, fog_amount=0.5, mist=(2, 40), res=(1280, 536))
     cam = sh.cam(lens=28)

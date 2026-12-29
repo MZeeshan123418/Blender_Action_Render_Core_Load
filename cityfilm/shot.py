@@ -57,7 +57,7 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
     for f in range(int(f0), int(f1) + 1, key_every):
         t = t0 + (f - f0) / float(timeline.FPS)
         s = start + speed * (f - f0) / float(timeline.FPS)
-        p, yaw = path.at(s)
+        p, yaw = path.at(s, end_behavior='error')
         act = anim.gait(t, period, speed, ch.H, width=ch.width, run=run, duty=0.38 if run else 0.62)
         if act_mod:
             act = act_mod(f, act, p, yaw)

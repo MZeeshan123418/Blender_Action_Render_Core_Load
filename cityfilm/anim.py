@@ -163,12 +163,11 @@ def crouch(t, H, depth=1.0):
 class Path:
     """Polyline with arclength sampling and an explicit endpoint policy.
 
-    end_behavior is hold (intentional mark), exit (continue on the first/last
-    tangent so the object leaves the path naturally), loop (wrap; use only
-    outside camera view), or error (fail on an out-of-domain sample).
+    end_behavior is error by default. Choose hold for a designed mark, exit to
+    continue along the endpoint tangent, or loop only when the reset is hidden.
     """
 
-    def __init__(self, pts, loop=False, end_behavior='hold'):
+    def __init__(self, pts, loop=False, end_behavior='error'):
         self.pts = [Vector(p) for p in pts]
         if len(self.pts) < 2:
             raise ValueError("Path requires at least two points")
@@ -190,7 +189,7 @@ class Path:
             raise ValueError("path distance must be finite")
         if policy == 'loop':
             s = s % self.total
-        elif s < 0.0 or s > self.total:
+        elif s < 0.0 or s >= self.total:
             if policy == 'error':
                 raise ValueError(f"path sample {s:.4f} outside 0..{self.total:.4f} m")
             if policy == 'exit':

@@ -137,8 +137,15 @@ def drift(coll, mt, name, n, box, size=(0.02,0.05), speed=0.3, seed=0, mat=None,
     mat = mat or M.flat('flake',0xEEEEEE,0.6)
     t = seconds_expr()
     obs = []
+    # Spawn only inside the domain's safe interior: maximum drift, sway and radius
+    # are reserved as margins so no particle exits the declared x/y bounds.
+    max_size = max(float(size[0]),float(size[1]))
+    margin_x = abs(float(wind[0]))*life + abs(float(sway)) + max_size*1.5
+    margin_y = abs(float(wind[1]))*life + abs(float(sway))*0.7 + max_size*1.5
+    if margin_x*2 >= (x1-x0) or margin_y*2 >= (y1-y0):
+        raise ValueError("particle wind/lifetime/sway exceed the declared x/y domain")
     for _ in range(int(n)):
-        x,y = rng.uniform(x0,x1),rng.uniform(y0,y1)
+        x,y = rng.uniform(x0+margin_x,x1-margin_x),rng.uniform(y0+margin_y,y1-margin_y)
         ph = rng.random()
         size_m = rng.uniform(*size)
         local_speed = speed*rng.uniform(0.78,1.22)
