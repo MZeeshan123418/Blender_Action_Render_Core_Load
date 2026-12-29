@@ -1,0 +1,77 @@
+{
+  "schema_version": "1.0",
+  "project_id": "seeds-of-ash",
+  "status": "development_prototype",
+  "intent": "A young seed keeper carries a small inheritance through the destruction of a city and passes that responsibility to a new generation.",
+  "audience": "General audience; a quiet, character-led animated science-fiction drama with no specialist prerequisites.",
+  "audience_outcome": "Feel the weight of memory and understand that renewal comes from deliberate care carried across generations, not a magical reset.",
+  "central_question": "Can a small act of care survive a system built to erase living things?",
+  "logline": "In a vertical neon city where soil is rare, Mira inherits a tin of seeds from her grandmother; after seven years underground she returns to the ruins, plants again and eventually gives the tin to Yuna.",
+  "theme": "Care is an action carried forward; memory becomes meaningful when it is practiced and passed on.",
+  "story_spine": [
+    "Act I establishes the vertical city, manufactured food and Mira’s secret rooftop garden; Nana entrusts the tin to her.",
+    "Act II destroys the garden; family evacuates; seven years in shelter end with Nana’s death and the trowel passing to Mira.",
+    "Act III shows Mira return, discover natural recovery and deliberately plant the saved seeds on Roof 41; growth spreads through time.",
+    "Act IV reveals the same city transformed, community life restored and Mira passing the tin to Yuna; the final line reinterprets the opening motif."
+  ],
+  "world_rules": [
+    "Roof 41 remains one location with recognizable hatch, crate positions, edge and skyline landmarks in living/ruined/restored states.",
+    "The seed tin is unique and cannot duplicate, teleport or change owner off-screen.",
+    "The Silent War lasts seven years; shelter imagery and character states visibly support elapsed time.",
+    "New Veyra is transformed, not replaced; recognizable towers and transit persist.",
+    "Natural recovery progresses over time from established growth points, not an instantaneous city-wide switch."
+  ],
+  "character_arcs": {
+    "Mira": "13 and curious under Nana’s protection; 20 and marked by loss but chooses to plant; 38 and a keeper who gives responsibility to Yuna.",
+    "Nana": "Grows real food as quiet resistance; gives Mira the tin, then the trowel, and dies during shelter years.",
+    "Pico": "Mira’s companion; ages through shelter period and is old when they return.",
+    "Yuna": "Eight-year-old apprentice; carries a paper pot, plants and receives the tin.",
+    "Tama": "A puppy representing ordinary life returning."
+  },
+  "visual_thesis": "The film moves from vertical artificial spectacle to intimate acts of touch, then from ash-grey stillness to a living city. Act I uses hard architecture, cold rain and commodified green; war compresses the palette into red, black and ash; return uses quiet fog and restrained natural detail; the final city keeps its infrastructure but makes foliage, warm public light and human scale dominant. The tin, hands and Roof 41 are the visual spine.",
+  "visual_grammar": {
+    "shape": "Act I tall hard architecture against small organic forms; Act II sharp diagonals and heavy machine masses; Act III broken lines softened by growth; Act IV engineered rails integrated with organic canopies.",
+    "palette": [
+      "Act I cyan/magenta over wet near-black with one warm garden pocket.",
+      "Act II alert red, hard white, black and ash.",
+      "Act III restrained ash-grey, fog-green, damp earth and dawn warmth.",
+      "Act IV emerald, amber and muted residual neon; skin and produce remain natural."
+    ],
+    "value": "Hero faces, hands, props and contact must separate from background at delivery size; grayscale hierarchy must work.",
+    "camera": "Act I controlled vertical and human-height movement; Act II urgent but spatially legible; Act III locked or slow observation; Act IV gentle character tracking and intimate-to-aerial finale.",
+    "lighting": "Motivated practicals, readable form, restrained bloom and distance-dependent atmosphere.",
+    "materials": "Wet city coatings, tactile soil/metal/cloth and distinct plant/fabric/skin/metal response; wear follows exposure and contact.",
+    "motion": "Story actions use anticipation/contact/consequence/recovery/hold; one-time actions never loop."
+  },
+  "anti_patterns": [
+    "Uniform lit-window grids as main city design",
+    "Random signage, emissive noise or particles competing with subject",
+    "Default primitives as finished hero characters or story props",
+    "Static mannequin posing instead of observable acting",
+    "Modulo-driven repetition of one-time story actions",
+    "Unmotivated camera shake, bloom, fog or shallow depth of field",
+    "Narration describing an event not shown in image",
+    "Prop duplication, teleportation or unexplained transfers",
+    "Time jumps without visible elapsed-time evidence",
+    "Decorative inserts changing no story, information, mood or geography"
+  ],
+  "sequence_rules": [
+    "Each shot has one principal subject/action and no more than two supporting reads.",
+    "Hero subjects remain legible at thumbnail size and intended delivery dimensions.",
+    "Background density decreases with camera distance; far architecture is value/silhouette mass.",
+    "Cuts preserve or intentionally reset axis, screen direction, eyelines, state and prop ownership.",
+    "Recurring motifs transform in meaning rather than merely repeat."
+  ],
+  "approvals": [
+    "story_structure",
+    "visual_bible",
+    "animatic",
+    "vertical_slice",
+    "asset_rights",
+    "shot_review",
+    "picture_lock",
+    "sound_lock",
+    "final_master",
+    "release_clearance"
+  ]
+}

@@ -1,0 +1,2223 @@
+{
+  "schema_version": "1.0",
+  "cards": [
+    {
+      "unit_id": "S01",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [
+        "n01"
+      ],
+      "dramatic_function": "Establish New Veyra’s vertical scale and artificial geography.",
+      "story_goal": "Establish New Veyra’s vertical scale and artificial geography.",
+      "obstacle": "A window-grid carpet may communicate density without place, scale or focal hierarchy.",
+      "meaningful_change": "Market canyon becomes the next human-scale destination.",
+      "subject": "Cloud deck, tower canyon, traffic and holo-whale",
+      "action": "Descend through cloud; reveal tower tiers; let one whale cross a clear sky corridor.",
+      "visual_hook": "The cloud threshold becomes a navigable inhabited canyon.",
+      "visual_hierarchy": [
+        "Cloud threshold and tower canyon",
+        "Holo-whale silhouette",
+        "Traffic depth"
+      ],
+      "staging": {
+        "foreground": "Cloud edge",
+        "midground": "One hero tower cluster and whale",
+        "background": "Far towers in mist",
+        "negative_space": "Clear sky corridor around whale"
+      },
+      "camera": {
+        "shot_scale": "extreme wide aerial",
+        "focal_length_mm": 24,
+        "movement": "Descending crane/dive with calm settle",
+        "motivation": "The cloud threshold becomes a navigable inhabited canyon.",
+        "focus_target": "Cloud threshold and tower canyon",
+        "entry_frame": "No character geography established yet.",
+        "exit_frame": "Market canyon becomes the next human-scale destination."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "T",
+          "visible_result": "o"
+        },
+        {
+          "at": 1,
+          "action": "W",
+          "visible_result": "h"
+        }
+      ],
+      "lighting": "Blue-black wet city; sparse cyan/magenta practicals; restrained bloom.",
+      "sound": [
+        "Rain wash",
+        "Distant traffic",
+        "Faint advertising vocal texture"
+      ],
+      "props": [
+        "Cloud deck",
+        "Tower canyon",
+        "Traffic",
+        "Holo-whale"
+      ],
+      "continuity_in": "No character geography established yet.",
+      "continuity_out": "Market canyon becomes the next human-scale destination.",
+      "anti_patterns": [
+        "Uniform window grids",
+        "Random light noise"
+      ],
+      "acceptance": [
+        "Readable cloud-to-city transition",
+        "Whale silhouette reads at thumbnail size"
+      ]
+    },
+    {
+      "unit_id": "S02a",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [
+        "n02a"
+      ],
+      "dramatic_function": "Introduce Mira as a purposeful child inside the crowded market.",
+      "story_goal": "Introduce Mira as a purposeful child inside the crowded market.",
+      "obstacle": "Crowd, steam and signage may swallow Mira and obscure her purpose.",
+      "meaningful_change": "Mira approaches the stall and synthetic fruit display.",
+      "subject": "Mira in yellow raincoat moving through Kagura market",
+      "action": "Track Mira through a controlled pedestrian lane; seed catalogue and watering can distinguish her.",
+      "visual_hook": "Yellow coat cuts through wet market traffic.",
+      "visual_hierarchy": [
+        "Mira and yellow coat",
+        "Crowd direction",
+        "Wet market depth"
+      ],
+      "staging": {
+        "foreground": "Awnings and umbrella",
+        "midground": "Mira and vendors",
+        "background": "Steam and signs",
+        "negative_space": "Clear travel space ahead"
+      },
+      "camera": {
+        "shot_scale": "tracking medium-wide",
+        "focal_length_mm": 35,
+        "movement": "Forward/lateral track matching Mira, then settle",
+        "motivation": "Yellow coat cuts through wet market traffic.",
+        "focus_target": "Mira and yellow coat",
+        "entry_frame": "Aerial scale narrows to human height.",
+        "exit_frame": "Mira approaches the stall and synthetic fruit display."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "r"
+        },
+        {
+          "at": 0.5,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "S",
+          "visible_result": "h"
+        }
+      ],
+      "lighting": "Cold cyan fill, one warm practical; coat and skin remain distinct.",
+      "sound": [
+        "Wet footsteps",
+        "Umbrellas",
+        "Market murmur",
+        "Stall hiss"
+      ],
+      "props": [
+        "Mira child",
+        "Yellow raincoat",
+        "Backpack",
+        "Seed catalogue",
+        "Watering can"
+      ],
+      "continuity_in": "Aerial scale narrows to human height.",
+      "continuity_out": "Mira approaches the stall and synthetic fruit display.",
+      "anti_patterns": [
+        "Extras obscuring Mira",
+        "Signage crossing silhouette"
+      ],
+      "acceptance": [
+        "Mira first read at thumbnail",
+        "Travel direction remains clear"
+      ]
+    },
+    {
+      "unit_id": "S02b",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [
+        "n02b"
+      ],
+      "dramatic_function": "Make the artificial food economy tangible through one stall and message.",
+      "story_goal": "Make the artificial food economy tangible through one stall and message.",
+      "obstacle": "A fruit insert without a legible system connection becomes decorative product imagery.",
+      "meaningful_change": "The contrast between commodified green and Nana’s garden is established.",
+      "subject": "Synthetic peaches and GREEN+ billboard",
+      "action": "Frame the artificial fruit, then tilt to the billboard selling green as a service.",
+      "visual_hook": "Product close-up reveals a corporate promise overhead.",
+      "visual_hierarchy": [
+        "Artificial peach",
+        "GREEN+ billboard",
+        "Market context"
+      ],
+      "staging": {
+        "foreground": "Stall counter and vendor hands",
+        "midground": "Fruit display",
+        "background": "Billboard over lane",
+        "negative_space": "Uncluttered vertical tilt path"
+      },
+      "camera": {
+        "shot_scale": "close insert / tilt",
+        "focal_length_mm": 50,
+        "movement": "Slow tilt from fruit to billboard",
+        "motivation": "Product close-up reveals a corporate promise overhead.",
+        "focus_target": "Artificial peach",
+        "entry_frame": "Mira enters the market lane.",
+        "exit_frame": "The contrast between commodified green and Nana’s garden is established."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "F",
+          "visible_result": "r"
+        },
+        {
+          "at": 0.5,
+          "action": "C",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "G",
+          "visible_result": "R"
+        }
+      ],
+      "lighting": "Magenta awning and cyan bounce; synthetic specular is controlled.",
+      "sound": [
+        "Vendor murmur",
+        "Refrigeration hum",
+        "Rain on awning"
+      ],
+      "props": [
+        "Synthetic peaches",
+        "Stall counter",
+        "GREEN+ billboard"
+      ],
+      "continuity_in": "Mira enters the market lane.",
+      "continuity_out": "The contrast between commodified green and Nana’s garden is established.",
+      "anti_patterns": [
+        "Pseudo-text",
+        "Competing random signs"
+      ],
+      "acceptance": [
+        "Fruit texture readable",
+        "Billboard legible at output size"
+      ]
+    },
+    {
+      "unit_id": "S03",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [
+        "n03"
+      ],
+      "dramatic_function": "Reveal Roof 41 as an intimate counter-world and establish family bond.",
+      "story_goal": "Reveal Roof 41 as an intimate counter-world and establish family bond.",
+      "obstacle": "The skyline can overpower the small personal action.",
+      "meaningful_change": "The audience understands this roof is the one real garden.",
+      "subject": "Mira, Nana, Pico and the rooftop garden",
+      "action": "Pico greets Mira; she responds; Nana tends vines in a warm garden pocket.",
+      "visual_hook": "Physical welcome against warm soil and cold city.",
+      "visual_hierarchy": [
+        "Pico greeting Mira",
+        "Nana tending plants",
+        "City beyond roof"
+      ],
+      "staging": {
+        "foreground": "Hatch, leaves and laundry",
+        "midground": "Mira, Pico and Nana",
+        "background": "Distant city kept quiet",
+        "negative_space": "Separate all three silhouettes"
+      },
+      "camera": {
+        "shot_scale": "medium-wide ensemble",
+        "focal_length_mm": 40,
+        "movement": "Gentle push-in, nearly locked after greeting",
+        "motivation": "Physical welcome against warm soil and cold city.",
+        "focus_target": "Pico greeting Mira",
+        "entry_frame": "Market and synthetic food economy are established.",
+        "exit_frame": "The audience understands this roof is the one real garden."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 0.5,
+          "action": "P",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "H",
+          "visible_result": "o"
+        }
+      ],
+      "lighting": "Warm grow-lamp pool against cool rainy city.",
+      "sound": [
+        "Hatch clank",
+        "Pico bark",
+        "Laundry flap",
+        "Leaf rustle"
+      ],
+      "props": [
+        "Roof 41",
+        "Tomato crates",
+        "Clothesline",
+        "Mira child",
+        "Nana",
+        "Pico"
+      ],
+      "continuity_in": "Market and synthetic food economy are established.",
+      "continuity_out": "The audience understands this roof is the one real garden.",
+      "anti_patterns": [
+        "Tiny characters in oversized set",
+        "Skyline overpowering faces"
+      ],
+      "acceptance": [
+        "Readable greeting at playback size",
+        "Distinct warm/cool separation"
+      ]
+    },
+    {
+      "unit_id": "S04",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [
+        "n04"
+      ],
+      "dramatic_function": "Transfer the seed tin from Nana to Mira as a legible emotional handoff.",
+      "story_goal": "Transfer the seed tin from Nana to Mira as a legible emotional handoff.",
+      "obstacle": "A wide or duplicated planting action would make ownership unclear.",
+      "meaningful_change": "Ownership moves visibly to Mira; planting is reserved for S04b.",
+      "subject": "Nana offers tin; Mira receives it",
+      "action": "Nana takes tin from cardigan; Mira receives cord at chest height.",
+      "visual_hook": "Two hands and one object carry the beat.",
+      "visual_hierarchy": [
+        "Tin and Nana’s hand",
+        "Mira receiving",
+        "Their faces and gaze"
+      ],
+      "staging": {
+        "foreground": "Cardigan texture",
+        "midground": "Hands and faces",
+        "background": "Soft warm garden",
+        "negative_space": "Unobstructed central handoff"
+      },
+      "camera": {
+        "shot_scale": "medium close two-shot",
+        "focal_length_mm": 55,
+        "movement": "Subtle push-in ending on hands and tin",
+        "motivation": "Two hands and one object carry the beat.",
+        "focus_target": "Tin and Nana’s hand",
+        "entry_frame": "Nana and Mira are together in the garden; tin belongs to Nana.",
+        "exit_frame": "Ownership moves visibly to Mira; planting is reserved for S04b."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "N",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "N",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Warm practical key, soft fill, restrained metal highlight.",
+      "sound": [
+        "Cloth movement",
+        "Tin click",
+        "Quiet rooftop ambience"
+      ],
+      "props": [
+        "Unique seed tin",
+        "Nana cardigan",
+        "Mira"
+      ],
+      "continuity_in": "Nana and Mira are together in the garden; tin belongs to Nana.",
+      "continuity_out": "Ownership moves visibly to Mira; planting is reserved for S04b.",
+      "anti_patterns": [
+        "Duplicate seed press",
+        "Prop teleportation"
+      ],
+      "acceptance": [
+        "Visible handoff",
+        "One unique tin and clear owner"
+      ]
+    },
+    {
+      "unit_id": "S04b",
+      "act": 1,
+      "sequence": "ACT I",
+      "narration_ids": [],
+      "dramatic_function": "Isolate the seed-planting gesture as the tangible proof of Nana’s instruction.",
+      "story_goal": "Isolate the seed-planting gesture as the tangible proof of Nana’s instruction.",
+      "obstacle": "The seed may be too small, the hand may obscure contact, or growth may feel magical.",
+      "meaningful_change": "One seed is planted; the alert interrupts the quiet.",
+      "subject": "Mira’s fingertip, one seed, soil and sprout",
+      "action": "Press one seed into soil; hold a restrained grow-lamp time passage to first sprout.",
+      "visual_hook": "The smallest object creates the first visible change.",
+      "visual_hierarchy": [
+        "Seed and fingertip",
+        "Soil texture",
+        "Emerging sprout"
+      ],
+      "staging": {
+        "foreground": "Crate rim",
+        "midground": "Finger, seed, soil",
+        "background": "Grow-lamp bokeh",
+        "negative_space": "Clean focus plane around seed"
+      },
+      "camera": {
+        "shot_scale": "extreme macro insert",
+        "focal_length_mm": 75,
+        "movement": "Locked macro; focus and scale carry action",
+        "motivation": "The smallest object creates the first visible change.",
+        "focus_target": "Seed and fingertip",
+        "entry_frame": "Tin transfer is complete in S04.",
+        "exit_frame": "One seed is planted; the alert interrupts the quiet."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "S",
+          "visible_result": "e"
+        },
+        {
+          "at": 0.5,
+          "action": "F",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "S",
+          "visible_result": "m"
+        }
+      ],
+      "lighting": "Warm practical grow lamp; no magical burst.",
+      "sound": [
+        "Soil compression",
+        "Fingertip brush",
+        "Lamp hum"
+      ],
+      "props": [
+        "Seed",
+        "Soil",
+        "Crate",
+        "Mira hand"
+      ],
+      "continuity_in": "Tin transfer is complete in S04.",
+      "continuity_out": "One seed is planted; the alert interrupts the quiet.",
+      "anti_patterns": [
+        "Repeated planting",
+        "Oversized seed",
+        "Instant explosion"
+      ],
+      "acceptance": [
+        "One contact event",
+        "Believable scale and sprout progression"
+      ]
+    },
+    {
+      "unit_id": "S05",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [
+        "n05"
+      ],
+      "dramatic_function": "Trigger the war through one synchronized citywide warning.",
+      "story_goal": "Trigger the war through one synchronized citywide warning.",
+      "obstacle": "The signal can be lost among too many lights and drones.",
+      "meaningful_change": "Warning becomes human panic in S06.",
+      "subject": "Drones, moon corridor and SHELTER panels",
+      "action": "Reveal formation, then all displays switch to the same red warning glyph.",
+      "visual_hook": "Rain stops before the city speaks with one signal.",
+      "visual_hierarchy": [
+        "SHELTER glyph",
+        "Drone formation",
+        "Moon and canyon"
+      ],
+      "staging": {
+        "foreground": "Tower edges",
+        "midground": "Drones and panels",
+        "background": "Moon corridor",
+        "negative_space": "Open sky around formation"
+      },
+      "camera": {
+        "shot_scale": "wide low-angle canyon",
+        "focal_length_mm": 28,
+        "movement": "Slow upward tilt; stop on alert",
+        "motivation": "Rain stops before the city speaks with one signal.",
+        "focus_target": "SHELTER glyph",
+        "entry_frame": "Quiet seed insert ends; garden remains safe for a moment.",
+        "exit_frame": "Warning becomes human panic in S06."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "N",
+          "visible_result": "o"
+        },
+        {
+          "at": 0.5,
+          "action": "R",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "P",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Red practicals against cool night; sudden value shift.",
+      "sound": [
+        "Rain cuts out",
+        "Drone whine",
+        "Public alert tone"
+      ],
+      "props": [
+        "Alert panels",
+        "Drones",
+        "Moon",
+        "Tower canyon"
+      ],
+      "continuity_in": "Quiet seed insert ends; garden remains safe for a moment.",
+      "continuity_out": "Warning becomes human panic in S06.",
+      "anti_patterns": [
+        "Random blinking",
+        "Too many equal drones"
+      ],
+      "acceptance": [
+        "Alert readable",
+        "Cause-effect transition clear"
+      ]
+    },
+    {
+      "unit_id": "S06",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Turn the warning into personal evacuation and a distinct rescue beat.",
+      "story_goal": "Turn the warning into personal evacuation and a distinct rescue beat.",
+      "obstacle": "Crowd noise can hide family objective; an overwritten hand pose can erase the tin action.",
+      "meaningful_change": "Family moves toward shelter as destruction escalates.",
+      "subject": "Nana, Mira, Pico, volunteer and old woman",
+      "action": "Nana leads Mira; Mira protects tin; Pico keeps pace; volunteer supports old woman.",
+      "visual_hook": "The tin is protected while strangers are helped.",
+      "visual_hierarchy": [
+        "Nana/Mira link and tin",
+        "Volunteer helping old woman",
+        "Crowd flow"
+      ],
+      "staging": {
+        "foreground": "Stall edge",
+        "midground": "Family and rescue pair in separate depth",
+        "background": "Shelter lanes",
+        "negative_space": "Clear lane ahead"
+      },
+      "camera": {
+        "shot_scale": "moving medium-wide",
+        "focal_length_mm": 32,
+        "movement": "Forward track with restrained urgent handheld energy",
+        "motivation": "The tin is protected while strangers are helped.",
+        "focus_target": "Nana/Mira link and tin",
+        "entry_frame": "SHELTER warning active; family remains above ground.",
+        "exit_frame": "Family moves toward shelter as destruction escalates."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "r"
+        },
+        {
+          "at": 0.5,
+          "action": "F",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "R",
+          "visible_result": "e"
+        }
+      ],
+      "lighting": "Red warning bounce over rain-dark street.",
+      "sound": [
+        "Running feet",
+        "Stall crash",
+        "Crowd breath",
+        "Alarm tail"
+      ],
+      "props": [
+        "Nana",
+        "Mira",
+        "Pico",
+        "Seed tin",
+        "Yellow armband",
+        "Old woman"
+      ],
+      "continuity_in": "SHELTER warning active; family remains above ground.",
+      "continuity_out": "Family moves toward shelter as destruction escalates.",
+      "anti_patterns": [
+        "Overwritten hand pose",
+        "Floating tin",
+        "Crowd pile-up"
+      ],
+      "acceptance": [
+        "Family route and tin readable",
+        "Rescue action distinct"
+      ]
+    },
+    {
+      "unit_id": "S07",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Show irreversible city destruction and the loss of Roof 41.",
+      "story_goal": "Show irreversible city destruction and the loss of Roof 41.",
+      "obstacle": "Spectacle may obscure target and consequence.",
+      "meaningful_change": "Roof is lost; seed tin survives with Mira.",
+      "subject": "Orbital lance, tower failure, dust and burning roof",
+      "action": "One dominant strike destabilises tower; a separate roof plane reveals Roof 41 burning.",
+      "visual_hook": "Personal sanctuary is lost in a city-scale event.",
+      "visual_hierarchy": [
+        "Tower strike",
+        "Dust shockwave",
+        "Burning Roof 41"
+      ],
+      "staging": {
+        "foreground": "Near tower edge",
+        "midground": "Target tower and shockwave",
+        "background": "Roof fire plane",
+        "negative_space": "Clear space around impact"
+      },
+      "camera": {
+        "shot_scale": "extreme wide catastrophe",
+        "focal_length_mm": 24,
+        "movement": "Mostly locked with controlled shockwave response",
+        "motivation": "Personal sanctuary is lost in a city-scale event.",
+        "focus_target": "Tower strike",
+        "entry_frame": "Family evacuates; roof is still above city.",
+        "exit_frame": "Roof is lost; seed tin survives with Mira."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "T",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "L",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "R",
+          "visible_result": "o"
+        }
+      ],
+      "lighting": "White-hot lance, ash-grey city and restrained ember orange.",
+      "sound": [
+        "Orbital whine",
+        "Impact",
+        "Structural groan",
+        "Dust roll"
+      ],
+      "props": [
+        "Tower",
+        "Lance",
+        "Shockwave",
+        "Roof 41 fire"
+      ],
+      "continuity_in": "Family evacuates; roof is still above city.",
+      "continuity_out": "Roof is lost; seed tin survives with Mira.",
+      "anti_patterns": [
+        "Multiple equal explosions",
+        "Unmotivated shake"
+      ],
+      "acceptance": [
+        "Target/consequence readable",
+        "Roof landmarks identifiable"
+      ]
+    },
+    {
+      "unit_id": "S07b",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Show the coordinated threat continuing over a blacked-out city.",
+      "story_goal": "Show the coordinated threat continuing over a blacked-out city.",
+      "obstacle": "The swarm can become random dot noise.",
+      "meaningful_change": "Threat remains systemic; story returns to the garden’s loss.",
+      "subject": "Drone formation and dark tower masses",
+      "action": "A directed formation sweeps across towers with sparse residual signals.",
+      "visual_hook": "One flow line crosses a city reduced to value masses.",
+      "visual_hierarchy": [
+        "Swarm trajectory",
+        "Blackout towers",
+        "Residual signal"
+      ],
+      "staging": {
+        "foreground": "Near roof edge",
+        "midground": "Drone band",
+        "background": "Dark towers",
+        "negative_space": "Clear gap around swarm"
+      },
+      "camera": {
+        "shot_scale": "wide aerial",
+        "focal_length_mm": 30,
+        "movement": "Lateral drift following drone stream",
+        "motivation": "One flow line crosses a city reduced to value masses.",
+        "focus_target": "Swarm trajectory",
+        "entry_frame": "First orbital strike has begun; Roof 41 burns.",
+        "exit_frame": "Threat remains systemic; story returns to the garden’s loss."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "i"
+        },
+        {
+          "at": 0.5,
+          "action": "F",
+          "visible_result": "o"
+        },
+        {
+          "at": 1,
+          "action": "C",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Near-black architecture, sparse red indicators, low haze.",
+      "sound": [
+        "Rotor/jet whine",
+        "Distant structural rumble"
+      ],
+      "props": [
+        "Drone swarm",
+        "Blackout towers"
+      ],
+      "continuity_in": "First orbital strike has begun; Roof 41 burns.",
+      "continuity_out": "Threat remains systemic; story returns to the garden’s loss.",
+      "anti_patterns": [
+        "Random sparkle field",
+        "Equal-size dots"
+      ],
+      "acceptance": [
+        "Trajectory readable",
+        "Controlled remaining lights"
+      ]
+    },
+    {
+      "unit_id": "S07c",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Show the personal loss of the rooftop garden after city-scale destruction.",
+      "story_goal": "Show the personal loss of the rooftop garden after city-scale destruction.",
+      "obstacle": "Fire may become generic spectacle and obscure location.",
+      "meaningful_change": "Garden is destroyed; tin remains with Mira.",
+      "subject": "Scarecrow, burned crates, clothesline and tarp",
+      "action": "Known garden objects hold in silhouette through restrained fire.",
+      "visual_hook": "A familiar place is now recognisable through burned landmarks.",
+      "visual_hierarchy": [
+        "Scarecrow",
+        "Burning garden objects",
+        "City glow"
+      ],
+      "staging": {
+        "foreground": "Charred leaves",
+        "midground": "Crates and clothesline",
+        "background": "Low city band",
+        "negative_space": "Quiet pocket around scarecrow"
+      },
+      "camera": {
+        "shot_scale": "medium-wide rooftop",
+        "focal_length_mm": 45,
+        "movement": "Slow nearly locked push",
+        "motivation": "A familiar place is now recognisable through burned landmarks.",
+        "focus_target": "Scarecrow",
+        "entry_frame": "Roof 41 was established alive in S03/S04.",
+        "exit_frame": "Garden is destroyed; tin remains with Mira."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "B",
+          "visible_result": "u"
+        },
+        {
+          "at": 0.5,
+          "action": "C",
+          "visible_result": "l"
+        },
+        {
+          "at": 1,
+          "action": "S",
+          "visible_result": "c"
+        }
+      ],
+      "lighting": "Ember orange and black, little cyan.",
+      "sound": [
+        "Wind",
+        "Fire crackle",
+        "Cloth snap",
+        "Distant impact decay"
+      ],
+      "props": [
+        "Scarecrow",
+        "Crates",
+        "Clothesline",
+        "Tarp"
+      ],
+      "continuity_in": "Roof 41 was established alive in S03/S04.",
+      "continuity_out": "Garden is destroyed; tin remains with Mira.",
+      "anti_patterns": [
+        "Generic fire shot",
+        "Flames hiding landmarks"
+      ],
+      "acceptance": [
+        "Roof landmarks visible",
+        "Stillness contrasts S07"
+      ]
+    },
+    {
+      "unit_id": "S08",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Make the war’s ground threat physically legible through the siege engine.",
+      "story_goal": "Make the war’s ground threat physically legible through the siege engine.",
+      "obstacle": "Without contact and scale cues the engine becomes a toy monster.",
+      "meaningful_change": "Machine advances; crowd must reach shelter.",
+      "subject": "Four-legged siege engine in tower avenue",
+      "action": "Retreat with heavy steps; searchlight sweeps while people scatter.",
+      "visual_hook": "Leg plant and red eye define weight and scale.",
+      "visual_hierarchy": [
+        "Red eye and leg plant",
+        "People/towers for scale",
+        "Searchlight"
+      ],
+      "staging": {
+        "foreground": "Street debris",
+        "midground": "Engine and legs",
+        "background": "Tower canyon",
+        "negative_space": "Clear leg silhouettes"
+      },
+      "camera": {
+        "shot_scale": "wide low angle",
+        "focal_length_mm": 24,
+        "movement": "Slow retreat tied to machine gait",
+        "motivation": "Leg plant and red eye define weight and scale.",
+        "focus_target": "Red eye and leg plant",
+        "entry_frame": "Orbital destruction and garden loss established.",
+        "exit_frame": "Machine advances; crowd must reach shelter."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "E",
+          "visible_result": "n"
+        },
+        {
+          "at": 0.5,
+          "action": "F",
+          "visible_result": "r"
+        },
+        {
+          "at": 1,
+          "action": "M",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Hard searchlight, red eye and deep smoke.",
+      "sound": [
+        "Mechanical footfalls",
+        "Servo strain",
+        "Distant siren"
+      ],
+      "props": [
+        "Siege engine",
+        "Avenue",
+        "Searchlights",
+        "Civilians"
+      ],
+      "continuity_in": "Orbital destruction and garden loss established.",
+      "continuity_out": "Machine advances; crowd must reach shelter.",
+      "anti_patterns": [
+        "Floaty gait",
+        "Toy limbs without scale"
+      ],
+      "acceptance": [
+        "Leg contact convincing",
+        "Machine grounded in avenue"
+      ]
+    },
+    {
+      "unit_id": "S08b",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [],
+      "dramatic_function": "Complete evacuation geography by showing the shelter entrance.",
+      "story_goal": "Complete evacuation geography by showing the shelter entrance.",
+      "obstacle": "High-angle crowd flow can become an indistinct mass.",
+      "meaningful_change": "Evacuation reaches threshold; interior follows.",
+      "subject": "Shelter hatch, stairs and fleeing crowd",
+      "action": "Use one entrance as target and maintain dominant flow direction.",
+      "visual_hook": "The destination resolves the spatial question created by the chase.",
+      "visual_hierarchy": [
+        "Shelter entrance",
+        "Directional crowd",
+        "Distant threat"
+      ],
+      "staging": {
+        "foreground": "Rail leading line",
+        "midground": "Crowd funnel",
+        "background": "Street and searchlights",
+        "negative_space": "Clear path to doorway"
+      },
+      "camera": {
+        "shot_scale": "high-angle wide",
+        "focal_length_mm": 35,
+        "movement": "Controlled crane toward doorway",
+        "motivation": "The destination resolves the spatial question created by the chase.",
+        "focus_target": "Shelter entrance",
+        "entry_frame": "Family moves from street toward shelter.",
+        "exit_frame": "Evacuation reaches threshold; interior follows."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "r"
+        },
+        {
+          "at": 0.5,
+          "action": "D",
+          "visible_result": "o"
+        },
+        {
+          "at": 1,
+          "action": "C",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Cold concrete, white practical pools, red threat distant.",
+      "sound": [
+        "Running feet",
+        "Stair reverb",
+        "Alarm receding"
+      ],
+      "props": [
+        "Shelter hatch",
+        "Stairs",
+        "Crowd",
+        "Drones"
+      ],
+      "continuity_in": "Family moves from street toward shelter.",
+      "continuity_out": "Evacuation reaches threshold; interior follows.",
+      "anti_patterns": [
+        "Impossible crowd collisions",
+        "Ambiguous exits"
+      ],
+      "acceptance": [
+        "Entrance legible",
+        "Matches shelter interior geography"
+      ]
+    },
+    {
+      "unit_id": "S09a",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [
+        "n06",
+        "n07"
+      ],
+      "dramatic_function": "Make seven years underground feel lived and costly through routine and visible passage.",
+      "story_goal": "Make seven years underground feel lived and costly through routine and visible passage.",
+      "obstacle": "One static teen pose cannot represent seven years or Pico aging.",
+      "meaningful_change": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared.",
+      "subject": "Mira tending lettuce, Pico sleeping, shelter survivors",
+      "action": "Show daily cultivation and elapsed-time cues while narration describes the long shelter years.",
+      "visual_hook": "Makeshift trays repeat where the real garden is lost.",
+      "visual_hierarchy": [
+        "Mira’s tending hands",
+        "Pico asleep",
+        "Survivors and lamps"
+      ],
+      "staging": {
+        "foreground": "Bunk rails/trays",
+        "midground": "Mira, Pico, grow shelves",
+        "background": "Survivor bunks",
+        "negative_space": "One tray and faces kept clear"
+      },
+      "camera": {
+        "shot_scale": "wide-to-medium dolly",
+        "focal_length_mm": 32,
+        "movement": "Slow dolly along bunks, settle on Mira and Pico",
+        "motivation": "Makeshift trays repeat where the real garden is lost.",
+        "focus_target": "Mira’s tending hands",
+        "entry_frame": "Family entered shelter; tin remains with Mira; Nana alive at start.",
+        "exit_frame": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "S",
+          "visible_result": "h"
+        },
+        {
+          "at": 0.5,
+          "action": "L",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "M",
+          "visible_result": "i"
+        }
+      ],
+      "lighting": "Fluorescent green-blue; controlled flicker and visible time cues.",
+      "sound": [
+        "Ventilation",
+        "Lamp buzz",
+        "Distant shelling",
+        "Leaf handling"
+      ],
+      "props": [
+        "Mira age states",
+        "Pico age states",
+        "Lettuce trays",
+        "Grow lamps",
+        "Bunks"
+      ],
+      "continuity_in": "Family entered shelter; tin remains with Mira; Nana alive at start.",
+      "continuity_out": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared.",
+      "anti_patterns": [
+        "Static pose for seven years",
+        "n06 over siege-engine shot"
+      ],
+      "acceptance": [
+        "Visible elapsed-time evidence",
+        "Narration matches shelter imagery"
+      ]
+    },
+    {
+      "unit_id": "S09b",
+      "act": 2,
+      "sequence": "ACT II",
+      "narration_ids": [
+        "n08"
+      ],
+      "dramatic_function": "Complete Nana’s arc and transfer the trowel as separate inheritance.",
+      "story_goal": "Complete Nana’s arc and transfer the trowel as separate inheritance.",
+      "obstacle": "Prop exchange may feel mechanical or grief may be implied but unstaged.",
+      "meaningful_change": "Trowel passes to Mira; Nana is absent thereafter.",
+      "subject": "Nana, Mira age 20 and wooden trowel",
+      "action": "Mira takes trowel from Nana’s still hand; hold on Mira’s response.",
+      "visual_hook": "A familiar tool changes owner after Nana’s death.",
+      "visual_hierarchy": [
+        "Trowel and hands",
+        "Nana’s stillness",
+        "Mira response"
+      ],
+      "staging": {
+        "foreground": "Blanket/bed rail",
+        "midground": "Nana and Mira",
+        "background": "Soft shelter background",
+        "negative_space": "Space around hands and tool"
+      },
+      "camera": {
+        "shot_scale": "medium close-up",
+        "focal_length_mm": 50,
+        "movement": "Almost locked; restrained push at transfer",
+        "motivation": "A familiar tool changes owner after Nana’s death.",
+        "focus_target": "Trowel and hands",
+        "entry_frame": "Seven shelter years elapsed; tin remains Mira’s.",
+        "exit_frame": "Trowel passes to Mira; Nana is absent thereafter."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "N",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "M",
+          "visible_result": "i"
+        }
+      ],
+      "lighting": "Muted fluorescent soft top light.",
+      "sound": [
+        "Fabric",
+        "Ventilation",
+        "Quiet room tone",
+        "Silence"
+      ],
+      "props": [
+        "Nana",
+        "Mira age 20",
+        "Wooden trowel"
+      ],
+      "continuity_in": "Seven shelter years elapsed; tin remains Mira’s.",
+      "continuity_out": "Trowel passes to Mira; Nana is absent thereafter.",
+      "anti_patterns": [
+        "Prop teleport",
+        "Unearned melodrama"
+      ],
+      "acceptance": [
+        "Hand contact clear",
+        "Correct age/state",
+        "Restrained performance"
+      ]
+    },
+    {
+      "unit_id": "S10",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [
+        "n09"
+      ],
+      "dramatic_function": "Cross from underground survival into uncertain surface world.",
+      "story_goal": "Cross from underground survival into uncertain surface world.",
+      "obstacle": "A light reveal can become generic if the space transition is unclear.",
+      "meaningful_change": "They emerge into altered city; ruins follow.",
+      "subject": "Opening hatch, Mira and old Pico",
+      "action": "Hatch opens; dawn enters; Mira pauses then emerges with Pico into fog.",
+      "visual_hook": "A physical threshold from enclosure to open air.",
+      "visual_hierarchy": [
+        "Hatch and light",
+        "Mira/Pico silhouettes",
+        "Fogged exterior"
+      ],
+      "staging": {
+        "foreground": "Stair rail/dust",
+        "midground": "Mira and old Pico",
+        "background": "Surface world",
+        "negative_space": "Keep silhouette detail in light"
+      },
+      "camera": {
+        "shot_scale": "medium-wide threshold",
+        "focal_length_mm": 35,
+        "movement": "Slow upward crane following pair",
+        "motivation": "A physical threshold from enclosure to open air.",
+        "focus_target": "Hatch and light",
+        "entry_frame": "Nana died; Mira has trowel and tin; ceasefire ended war.",
+        "exit_frame": "They emerge into altered city; ruins follow."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "H",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "L",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "P",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Cool dawn with narrow warm shaft; avoid clipping.",
+      "sound": [
+        "Hatch groan",
+        "Radio crackle",
+        "Open-air wind",
+        "Pico breathing"
+      ],
+      "props": [
+        "Shelter hatch",
+        "Mira age 20",
+        "Old Pico"
+      ],
+      "continuity_in": "Nana died; Mira has trowel and tin; ceasefire ended war.",
+      "continuity_out": "They emerge into altered city; ruins follow.",
+      "anti_patterns": [
+        "Blinding light",
+        "Unmotivated landscape jump"
+      ],
+      "acceptance": [
+        "Threshold spatially clear",
+        "Correct age/costume/Pico state"
+      ]
+    },
+    {
+      "unit_id": "S11a",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [
+        "n10"
+      ],
+      "dramatic_function": "Let Mira discover natural recovery through one purposeful image.",
+      "story_goal": "Let Mira discover natural recovery through one purposeful image.",
+      "obstacle": "Ruin wallpaper without a specific point of attention is empty spectacle.",
+      "meaningful_change": "Mira sees growth that nobody planted.",
+      "subject": "Mira/Pico walking to dead engine with sapling",
+      "action": "Track the pair; reveal sapling; hold as their point of attention.",
+      "visual_hook": "Small sapling in dead machine’s hand.",
+      "visual_hierarchy": [
+        "Sapling",
+        "Mira/Pico",
+        "Ruined avenue"
+      ],
+      "staging": {
+        "foreground": "Ash/wet pavement",
+        "midground": "Pair and dead machine",
+        "background": "Fogged towers",
+        "negative_space": "Sapling in clear pocket"
+      },
+      "camera": {
+        "shot_scale": "wide tracking",
+        "focal_length_mm": 40,
+        "movement": "Slow parallel dolly; settle on discovery",
+        "motivation": "Small sapling in dead machine’s hand.",
+        "focus_target": "Sapling",
+        "entry_frame": "Surface is open after war; city damaged.",
+        "exit_frame": "Mira sees growth that nobody planted."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "P",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "E",
+          "visible_result": "n"
+        },
+        {
+          "at": 1,
+          "action": "M",
+          "visible_result": "i"
+        }
+      ],
+      "lighting": "Grey-green fog, ash, weak warm break.",
+      "sound": [
+        "Wet footsteps",
+        "Wind",
+        "First birds/leaf rustle"
+      ],
+      "props": [
+        "Dead siege engine",
+        "Sapling",
+        "Mira",
+        "Old Pico"
+      ],
+      "continuity_in": "Surface is open after war; city damaged.",
+      "continuity_out": "Mira sees growth that nobody planted.",
+      "anti_patterns": [
+        "Sapling hidden",
+        "Ruin wallpaper"
+      ],
+      "acceptance": [
+        "Sapling readable at delivery size",
+        "Reaction tied to discovery"
+      ]
+    },
+    {
+      "unit_id": "S11b",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [],
+      "dramatic_function": "Show wildlife reclaiming a former civic interior.",
+      "story_goal": "Show wildlife reclaiming a former civic interior.",
+      "obstacle": "A generic nature insert may feel disconnected from Mira’s discovery.",
+      "meaningful_change": "Wildlife has reclaimed civic space.",
+      "subject": "Deer grazing in flooded lobby",
+      "action": "Observe calm feeding with columns and water reflection establishing former use.",
+      "visual_hook": "Wildlife occupies an urban public room.",
+      "visual_hierarchy": [
+        "Deer/reflection",
+        "Lobby columns",
+        "Light shaft"
+      ],
+      "staging": {
+        "foreground": "Water reflection",
+        "midground": "Deer group",
+        "background": "Flooded lobby",
+        "negative_space": "Open pocket around animals"
+      },
+      "camera": {
+        "shot_scale": "wide observational",
+        "focal_length_mm": 50,
+        "movement": "Locked or tiny observational drift",
+        "motivation": "Wildlife occupies an urban public room.",
+        "focus_target": "Deer/reflection",
+        "entry_frame": "Mira saw unplanned growth in the avenue.",
+        "exit_frame": "Wildlife has reclaimed civic space."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "L",
+          "visible_result": "o"
+        },
+        {
+          "at": 0.5,
+          "action": "D",
+          "visible_result": "e"
+        },
+        {
+          "at": 1,
+          "action": "H",
+          "visible_result": "o"
+        }
+      ],
+      "lighting": "Soft cool shafts, muted green-grey.",
+      "sound": [
+        "Water drip",
+        "Soft hoof movement",
+        "Distant birds"
+      ],
+      "props": [
+        "Deer",
+        "Flooded lobby",
+        "Overgrowth"
+      ],
+      "continuity_in": "Mira saw unplanned growth in the avenue.",
+      "continuity_out": "Wildlife has reclaimed civic space.",
+      "anti_patterns": [
+        "Frozen animal pose",
+        "Overscaled deer"
+      ],
+      "acceptance": [
+        "Natural posture/motion",
+        "Lobby recognizable"
+      ]
+    },
+    {
+      "unit_id": "S11c",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [],
+      "dramatic_function": "Show a distinct species and habitat without repeating the deer composition.",
+      "story_goal": "Show a distinct species and habitat without repeating the deer composition.",
+      "obstacle": "A generic animal insert would repeat the montage without a new spatial idea.",
+      "meaningful_change": "Different species/habitat broadens the recovery story.",
+      "subject": "Fox family in overgrown office",
+      "action": "Reveal adult fox watching while kits explore the office threshold.",
+      "visual_hook": "Family discovered behind desk geometry.",
+      "visual_hierarchy": [
+        "Adult fox",
+        "Kit movement",
+        "Office structure"
+      ],
+      "staging": {
+        "foreground": "Desk partition/leaf growth",
+        "midground": "Fox family",
+        "background": "Broken glazing",
+        "negative_space": "Clear pocket around kits"
+      },
+      "camera": {
+        "shot_scale": "medium-wide",
+        "focal_length_mm": 65,
+        "movement": "Very slow lateral reveal from behind desk",
+        "motivation": "Family discovered behind desk geometry.",
+        "focus_target": "Adult fox",
+        "entry_frame": "Deer have shown wildlife in civic space.",
+        "exit_frame": "Different species/habitat broadens the recovery story."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "P",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "A",
+          "visible_result": "d"
+        },
+        {
+          "at": 1,
+          "action": "K",
+          "visible_result": "i"
+        }
+      ],
+      "lighting": "Diffuse green morning window key.",
+      "sound": [
+        "Leaf rustle",
+        "Claws on tile",
+        "Distant wind"
+      ],
+      "props": [
+        "Adult fox",
+        "Fox kits",
+        "Office desks"
+      ],
+      "continuity_in": "Deer have shown wildlife in civic space.",
+      "continuity_out": "Different species/habitat broadens the recovery story.",
+      "anti_patterns": [
+        "Anthropomorphic expression",
+        "Same staging as deer"
+      ],
+      "acceptance": [
+        "Fox silhouettes distinct",
+        "Natural behaviour and office legible"
+      ]
+    },
+    {
+      "unit_id": "S11d",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [],
+      "dramatic_function": "Close the ecology montage with nature physically altering infrastructure.",
+      "story_goal": "Close the ecology montage with nature physically altering infrastructure.",
+      "obstacle": "Foliage can obscure the meaningful machine/plant intersection.",
+      "meaningful_change": "Nature has transformed infrastructure; Mira returns to deliberate planting.",
+      "subject": "Tree growing through a bus roof",
+      "action": "Reveal recognisable bus body then tilt to trunk and canopy.",
+      "visual_hook": "A trunk physically opens the metal roof.",
+      "visual_hierarchy": [
+        "Trunk through roof",
+        "Bent bus body",
+        "Canopy"
+      ],
+      "staging": {
+        "foreground": "Wheel and torn roof",
+        "midground": "Trunk and metal fracture",
+        "background": "Canopy and street",
+        "negative_space": "Keep intersection unobstructed"
+      },
+      "camera": {
+        "shot_scale": "wide composed reveal",
+        "focal_length_mm": 35,
+        "movement": "Slow upward tilt from fracture to canopy",
+        "motivation": "A trunk physically opens the metal roof.",
+        "focus_target": "Trunk through roof",
+        "entry_frame": "Wildlife has reclaimed lobbies and offices.",
+        "exit_frame": "Nature has transformed infrastructure; Mira returns to deliberate planting."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "B",
+          "visible_result": "u"
+        },
+        {
+          "at": 0.5,
+          "action": "T",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "C",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Pale daylight, muted green and rust.",
+      "sound": [
+        "Wind in leaves",
+        "Metal creak",
+        "Birds"
+      ],
+      "props": [
+        "Bus shell",
+        "Tree trunk",
+        "Canopy"
+      ],
+      "continuity_in": "Wildlife has reclaimed lobbies and offices.",
+      "continuity_out": "Nature has transformed infrastructure; Mira returns to deliberate planting.",
+      "anti_patterns": [
+        "Generic vine-covered vehicle",
+        "Foliage obscuring fracture"
+      ],
+      "acceptance": [
+        "Bus anatomy recognizable",
+        "Tree contact and break legible"
+      ]
+    },
+    {
+      "unit_id": "S12",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [
+        "n11"
+      ],
+      "dramatic_function": "Show Mira deliberately renewing Nana’s garden with one seed action.",
+      "story_goal": "Show Mira deliberately renewing Nana’s garden with one seed action.",
+      "obstacle": "A modulo-driven gesture or hidden hand/soil contact makes the story action look robotic.",
+      "meaningful_change": "One seed is planted; rain begins; S13 follows same location.",
+      "subject": "Mira kneeling, tin, one seed and old Pico",
+      "action": "Open tin, choose seed, press once, cover, withdraw and hold as rain begins.",
+      "visual_hook": "One deliberate act replaces repetitive procedural movement.",
+      "visual_hierarchy": [
+        "Hand/seed contact",
+        "Tin",
+        "Pico witness"
+      ],
+      "staging": {
+        "foreground": "Tin and crate rim",
+        "midground": "Mira kneeling and Pico",
+        "background": "Ruined Roof 41",
+        "negative_space": "Hands and soil unobstructed"
+      },
+      "camera": {
+        "shot_scale": "medium close-up",
+        "focal_length_mm": 55,
+        "movement": "Slow push-in that settles before hand contact",
+        "motivation": "One deliberate act replaces repetitive procedural movement.",
+        "focus_target": "Hand/seed contact",
+        "entry_frame": "Mira returns to Roof 41 with tin and trowel.",
+        "exit_frame": "One seed is planted; rain begins; S13 follows same location."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 0.5,
+          "action": "P",
+          "visible_result": "r"
+        },
+        {
+          "at": 1,
+          "action": "H",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Ash-grey overcast, damp earth and clean rain onset.",
+      "sound": [
+        "Tin click",
+        "Soil compression",
+        "Rain onset",
+        "Pico breath"
+      ],
+      "props": [
+        "Seed tin",
+        "One seed",
+        "Scorched crate",
+        "Mira age 20",
+        "Old Pico"
+      ],
+      "continuity_in": "Mira returns to Roof 41 with tin and trowel.",
+      "continuity_out": "One seed is planted; rain begins; S13 follows same location.",
+      "anti_patterns": [
+        "Modulo planting loop",
+        "Floating hand/prop"
+      ],
+      "acceptance": [
+        "One-shot animation",
+        "Seed/soil contact and hold readable"
+      ]
+    },
+    {
+      "unit_id": "S13",
+      "act": 3,
+      "sequence": "ACT III",
+      "narration_ids": [
+        "n12"
+      ],
+      "dramatic_function": "Visualise patient time and outward growth from Roof 41.",
+      "story_goal": "Visualise patient time and outward growth from Roof 41.",
+      "obstacle": "Uniform instant growth or changing geography destroys time and place.",
+      "meaningful_change": "Growth spreads outward; Act IV reveals mature city.",
+      "subject": "Sprout, snow, spring and connected rooftops",
+      "action": "Hold geography while seasons change and greenery spreads from original roof.",
+      "visual_hook": "The unchanged camera makes time transform the same place.",
+      "visual_hierarchy": [
+        "Original sprout",
+        "Seasonal change",
+        "Connected green roofs"
+      ],
+      "staging": {
+        "foreground": "Roof edge/crate",
+        "midground": "Growth clusters",
+        "background": "Recognizable towers",
+        "negative_space": "Visible route of spread"
+      },
+      "camera": {
+        "shot_scale": "wide time-lapse",
+        "focal_length_mm": 32,
+        "movement": "Locked composition with staged seasonal progression",
+        "motivation": "The unchanged camera makes time transform the same place.",
+        "focus_target": "Original sprout",
+        "entry_frame": "One seed planted on ruined Roof 41.",
+        "exit_frame": "Growth spreads outward; Act IV reveals mature city."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "S",
+          "visible_result": "p"
+        },
+        {
+          "at": 0.5,
+          "action": "S",
+          "visible_result": "n"
+        },
+        {
+          "at": 1,
+          "action": "G",
+          "visible_result": "r"
+        }
+      ],
+      "lighting": "Grey-green to snow white to spring, exposure controlled.",
+      "sound": [
+        "Wind",
+        "Snow hush",
+        "Spring birds",
+        "Leaf bed"
+      ],
+      "props": [
+        "Roof 41",
+        "Seedling",
+        "Snow",
+        "Tower landmarks"
+      ],
+      "continuity_in": "One seed planted on ruined Roof 41.",
+      "continuity_out": "Growth spreads outward; Act IV reveals mature city.",
+      "anti_patterns": [
+        "Uniform scale-up",
+        "Lost landmarks"
+      ],
+      "acceptance": [
+        "Anchored geometry",
+        "Sequential growth and seasons clear"
+      ]
+    },
+    {
+      "unit_id": "S14",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [
+        "n13"
+      ],
+      "dramatic_function": "Reveal the transformed city as nature integrated with infrastructure.",
+      "story_goal": "Reveal the transformed city as nature integrated with infrastructure.",
+      "obstacle": "A high-density aerial can become another repeated window-grid wallpaper.",
+      "meaningful_change": "Same city remains, now green and functional.",
+      "subject": "Same New Veyra with forested towers, transit and holo-koi",
+      "action": "Recall S01 tower grammar but shift visual dominance to canopies, transit and public life.",
+      "visual_hook": "Same city, transformed value and material language.",
+      "visual_hierarchy": [
+        "Green tower crowns/transit",
+        "Recognizable skyline",
+        "Holo-koi accent"
+      ],
+      "staging": {
+        "foreground": "Canopy bridge",
+        "midground": "Restored towers and trams",
+        "background": "Warm dusk skyline",
+        "negative_space": "Architecture remains visible under greenery"
+      },
+      "camera": {
+        "shot_scale": "extreme wide aerial",
+        "focal_length_mm": 32,
+        "movement": "Forward aerial descent with gentle settle",
+        "motivation": "Same city, transformed value and material language.",
+        "focus_target": "Green tower crowns/transit",
+        "entry_frame": "Growth connected rooftops from Roof 41.",
+        "exit_frame": "Same city remains, now green and functional."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "O",
+          "visible_result": "l"
+        },
+        {
+          "at": 0.5,
+          "action": "C",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "C",
+          "visible_result": "a"
+        }
+      ],
+      "lighting": "Warm dusk amber and emerald; residual neon restrained.",
+      "sound": [
+        "Tram hum",
+        "Leaves",
+        "Birds",
+        "City ambience"
+      ],
+      "props": [
+        "Tower cluster",
+        "Canopy",
+        "Trams",
+        "Turbines",
+        "Solar sails",
+        "Holo-koi"
+      ],
+      "continuity_in": "Growth connected rooftops from Roof 41.",
+      "continuity_out": "Same city remains, now green and functional.",
+      "anti_patterns": [
+        "Uniform green blanket",
+        "Window-grid carpet"
+      ],
+      "acceptance": [
+        "Same-place recognition",
+        "Skyline hierarchy and transit visible"
+      ]
+    },
+    {
+      "unit_id": "S14b",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [],
+      "dramatic_function": "Prove the restored city works through integrated public transit.",
+      "story_goal": "Prove the restored city works through integrated public transit.",
+      "obstacle": "A moving train may look like a floating prop disconnected from track.",
+      "meaningful_change": "Transit is a functioning connected system.",
+      "subject": "Tram on rail over canopy bridge",
+      "action": "Show continuous rail, support piers and train moving through canopy.",
+      "visual_hook": "Rail and wheels connect engineered movement to living bridge.",
+      "visual_hierarchy": [
+        "Tram and rails",
+        "Bridge piers/canopy",
+        "Water/koi accent"
+      ],
+      "staging": {
+        "foreground": "Canopy edge",
+        "midground": "Train, rail and piers",
+        "background": "Green towers",
+        "negative_space": "Wheel/rail relation visible"
+      },
+      "camera": {
+        "shot_scale": "medium-wide tracking",
+        "focal_length_mm": 40,
+        "movement": "Parallel track matching tram then let it exit",
+        "motivation": "Rail and wheels connect engineered movement to living bridge.",
+        "focus_target": "Tram and rails",
+        "entry_frame": "Transformed city revealed in S14.",
+        "exit_frame": "Transit is a functioning connected system."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "R",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "T",
+          "visible_result": "r"
+        },
+        {
+          "at": 1,
+          "action": "T",
+          "visible_result": "r"
+        }
+      ],
+      "lighting": "Dusk amber, emerald foliage, practical train lights.",
+      "sound": [
+        "Rail hum",
+        "Wheel noise",
+        "Canopy wind"
+      ],
+      "props": [
+        "Tram",
+        "Elevated rail",
+        "Bridge piers",
+        "Canopy"
+      ],
+      "continuity_in": "Transformed city revealed in S14.",
+      "continuity_out": "Transit is a functioning connected system.",
+      "anti_patterns": [
+        "Hovering tram",
+        "Broken rail"
+      ],
+      "acceptance": [
+        "Visible rail contact",
+        "Stable path and supports"
+      ]
+    },
+    {
+      "unit_id": "S14c",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [],
+      "dramatic_function": "Offer a restrained lyrical accent in the transformed city.",
+      "story_goal": "Offer a restrained lyrical accent in the transformed city.",
+      "obstacle": "Multiple equal holograms and glow could turn the frame into noise.",
+      "meaningful_change": "Lyrical detail leads into community life.",
+      "subject": "One holo-koi among lanterns and leaves",
+      "action": "Follow one koi through a designed lantern/leaf corridor.",
+      "visual_hook": "Technology behaves like a calm motif, not a screensaver.",
+      "visual_hierarchy": [
+        "Single koi silhouette",
+        "Lantern light",
+        "Leaf framing"
+      ],
+      "staging": {
+        "foreground": "Leaf silhouettes",
+        "midground": "Koi and lanterns",
+        "background": "Soft canopy glow",
+        "negative_space": "Open space around koi"
+      },
+      "camera": {
+        "shot_scale": "medium insert",
+        "focal_length_mm": 50,
+        "movement": "Slow lateral drift following koi",
+        "motivation": "Technology behaves like a calm motif, not a screensaver.",
+        "focus_target": "Single koi silhouette",
+        "entry_frame": "Transit and green infrastructure established.",
+        "exit_frame": "Lyrical detail leads into community life."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "L",
+          "visible_result": "a"
+        },
+        {
+          "at": 0.5,
+          "action": "K",
+          "visible_result": "o"
+        },
+        {
+          "at": 1,
+          "action": "K",
+          "visible_result": "o"
+        }
+      ],
+      "lighting": "Deep dusk blue, amber lanterns and restrained cyan hologram.",
+      "sound": [
+        "Water-like shimmer",
+        "Leaf rustle",
+        "Distant tram"
+      ],
+      "props": [
+        "Holo-koi",
+        "Lanterns",
+        "Leaves"
+      ],
+      "continuity_in": "Transit and green infrastructure established.",
+      "continuity_out": "Lyrical detail leads into community life.",
+      "anti_patterns": [
+        "Hologram swarm",
+        "Screensaver motion"
+      ],
+      "acceptance": [
+        "One hero silhouette",
+        "Restrained glow and smooth arc"
+      ]
+    },
+    {
+      "unit_id": "S15",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [
+        "n14"
+      ],
+      "dramatic_function": "Show community restored through Mira and Yuna in the familiar market.",
+      "story_goal": "Show community restored through Mira and Yuna in the familiar market.",
+      "obstacle": "Façades, crowd or engine may overwhelm the central relationship; missing paper pot breaks screenplay continuity.",
+      "meaningful_change": "Community is lived again; public acts follow in S15b/c.",
+      "subject": "Mira age 38, Yuna age 8 and paper pot",
+      "action": "Track pair in foreground; produce, children and mossy engine support the relationship.",
+      "visual_hook": "The familiar market returns with real produce and a new child keeper.",
+      "visual_hierarchy": [
+        "Mira/Yuna with pot",
+        "Real produce",
+        "Mossy engine/community"
+      ],
+      "staging": {
+        "foreground": "Market counter/fruit",
+        "midground": "Mira and Yuna",
+        "background": "Pink awning and street",
+        "negative_space": "Protect faces and pot"
+      },
+      "camera": {
+        "shot_scale": "medium character track",
+        "focal_length_mm": 35,
+        "movement": "Gentle tracking with pair foreground, settle near engine",
+        "motivation": "The familiar market returns with real produce and a new child keeper.",
+        "focus_target": "Mira/Yuna with pot",
+        "entry_frame": "Same city is green and functional.",
+        "exit_frame": "Community is lived again; public acts follow in S15b/c."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "R",
+          "visible_result": "e"
+        },
+        {
+          "at": 0.5,
+          "action": "P",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "T",
+          "visible_result": "h"
+        }
+      ],
+      "lighting": "Warm dusk, natural skin, real produce hues.",
+      "sound": [
+        "Market chatter",
+        "Fruit handling",
+        "Footsteps",
+        "Children"
+      ],
+      "props": [
+        "Mira age 38",
+        "Yuna age 8",
+        "Paper pot",
+        "Mossy engine",
+        "Vendors"
+      ],
+      "continuity_in": "Same city is green and functional.",
+      "continuity_out": "Community is lived again; public acts follow in S15b/c.",
+      "anti_patterns": [
+        "Missing pot",
+        "Tiny heroes",
+        "Facade-dominated frame"
+      ],
+      "acceptance": [
+        "Yuna visibly carries pot",
+        "Pair leads frame",
+        "Market continuity clear"
+      ]
+    },
+    {
+      "unit_id": "S15b",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [],
+      "dramatic_function": "Show renewal through an ordinary act of generosity toward wildlife.",
+      "story_goal": "Show renewal through an ordinary act of generosity toward wildlife.",
+      "obstacle": "A seated extra and disconnected birds could fail to communicate the act.",
+      "meaningful_change": "Care is ordinary civic behaviour.",
+      "subject": "Veteran scattering seeds for sparrows",
+      "action": "Frame hand release, seeds landing and birds approaching.",
+      "visual_hook": "An everyday gesture connects human care with public nature.",
+      "visual_hierarchy": [
+        "Hand releasing seed",
+        "Sparrows",
+        "Bench/park"
+      ],
+      "staging": {
+        "foreground": "Bench arm/sleeve",
+        "midground": "Veteran and birds",
+        "background": "Trees and public green",
+        "negative_space": "Visible ground pocket"
+      },
+      "camera": {
+        "shot_scale": "medium close observational",
+        "focal_length_mm": 55,
+        "movement": "Locked with tiny push at release",
+        "motivation": "An everyday gesture connects human care with public nature.",
+        "focus_target": "Hand releasing seed",
+        "entry_frame": "Market community has returned.",
+        "exit_frame": "Care is ordinary civic behaviour."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "V",
+          "visible_result": "e"
+        },
+        {
+          "at": 0.5,
+          "action": "H",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "S",
+          "visible_result": "p"
+        }
+      ],
+      "lighting": "Soft late-day green and warm edge light.",
+      "sound": [
+        "Seed patter",
+        "Sparrow chirps",
+        "Fabric",
+        "Park ambience"
+      ],
+      "props": [
+        "Veteran",
+        "Bench",
+        "Sparrows",
+        "Seeds"
+      ],
+      "continuity_in": "Market community has returned.",
+      "continuity_out": "Care is ordinary civic behaviour.",
+      "anti_patterns": [
+        "Bird swarm",
+        "Floating seeds"
+      ],
+      "acceptance": [
+        "Ground contact clear",
+        "Plausible bird scale and motion"
+      ]
+    },
+    {
+      "unit_id": "S15c",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [],
+      "dramatic_function": "Show a new generation’s ease with animals in shared green space.",
+      "story_goal": "Show a new generation’s ease with animals in shared green space.",
+      "obstacle": "Intersecting hands, floating puppy or repetitive bounce makes the scene feel synthetic.",
+      "meaningful_change": "Generational play prepares Yuna’s role in S16.",
+      "subject": "Children and puppy Tama",
+      "action": "Children lower to puppy height; Tama responds; hands and paws stay grounded.",
+      "visual_hook": "Trust appears through a simple exchange, not a posed tableau.",
+      "visual_hierarchy": [
+        "Tama’s face/tail",
+        "Children’s hands/faces",
+        "Green bench/park"
+      ],
+      "staging": {
+        "foreground": "Grass and bench",
+        "midground": "Children and Tama",
+        "background": "Soft trees",
+        "negative_space": "Open ground around interaction"
+      },
+      "camera": {
+        "shot_scale": "child-height medium",
+        "focal_length_mm": 40,
+        "movement": "Low gentle arc then settle",
+        "motivation": "Trust appears through a simple exchange, not a posed tableau.",
+        "focus_target": "Tama’s face/tail",
+        "entry_frame": "Community is restored; children never knew the war.",
+        "exit_frame": "Generational play prepares Yuna’s role in S16."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "C",
+          "visible_result": "h"
+        },
+        {
+          "at": 0.5,
+          "action": "T",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "P",
+          "visible_result": "u"
+        }
+      ],
+      "lighting": "Warm park light, soft contrast, restrained clothing accents.",
+      "sound": [
+        "Puppy paws",
+        "Child giggles",
+        "Leaf ambience"
+      ],
+      "props": [
+        "Tama",
+        "Two children",
+        "Green bench",
+        "Trees"
+      ],
+      "continuity_in": "Community is restored; children never knew the war.",
+      "continuity_out": "Generational play prepares Yuna’s role in S16.",
+      "anti_patterns": [
+        "Intersecting hands",
+        "Floating puppy",
+        "Robotic bounce"
+      ],
+      "acceptance": [
+        "Grounded paw/hand contact",
+        "Readable response"
+      ]
+    },
+    {
+      "unit_id": "S16",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [
+        "n15"
+      ],
+      "dramatic_function": "Complete generational handoff: Yuna plants and receives the seed tin.",
+      "story_goal": "Complete generational handoff: Yuna plants and receives the seed tin.",
+      "obstacle": "Duplicate tin, hidden transfer or simultaneous unclear action destroys the payoff.",
+      "meaningful_change": "Yuna owns and wears tin; S17 preserves state.",
+      "subject": "Mira, Yuna, tin, restored crate and Tama",
+      "action": "Separate Yuna’s planting from Mira’s transfer; place cord around Yuna and hold result.",
+      "visual_hook": "S04 is repeated with roles reversed and meaning changed.",
+      "visual_hierarchy": [
+        "Tin transfer",
+        "Yuna planting",
+        "Tama and restored garden"
+      ],
+      "staging": {
+        "foreground": "Crate and soil",
+        "midground": "Mira and Yuna",
+        "background": "Restored roof/city",
+        "negative_space": "Hands and faces clear"
+      },
+      "camera": {
+        "shot_scale": "medium close rooftop",
+        "focal_length_mm": 45,
+        "movement": "Slow push to transfer; hold after contact",
+        "motivation": "S04 is repeated with roles reversed and meaning changed.",
+        "focus_target": "Tin transfer",
+        "entry_frame": "Mira owns tin; Yuna carried pot; garden is restored.",
+        "exit_frame": "Yuna owns and wears tin; S17 preserves state."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "Y",
+          "visible_result": "u"
+        },
+        {
+          "at": 0.5,
+          "action": "M",
+          "visible_result": "i"
+        },
+        {
+          "at": 1,
+          "action": "Y",
+          "visible_result": "u"
+        }
+      ],
+      "lighting": "Warm dusk, green leaves and amber sky.",
+      "sound": [
+        "Soil press",
+        "Tin click",
+        "Tama digging",
+        "Rooftop wind"
+      ],
+      "props": [
+        "Unique seed tin",
+        "Crate",
+        "Yuna",
+        "Mira",
+        "Tama"
+      ],
+      "continuity_in": "Mira owns tin; Yuna carried pot; garden is restored.",
+      "continuity_out": "Yuna owns and wears tin; S17 preserves state.",
+      "anti_patterns": [
+        "Duplicate tin",
+        "Hidden transfer",
+        "Repeated planting"
+      ],
+      "acceptance": [
+        "Visible cord placement",
+        "One seed action",
+        "Correct ages and ownership"
+      ]
+    },
+    {
+      "unit_id": "S17",
+      "act": 4,
+      "sequence": "ACT IV",
+      "narration_ids": [
+        "n16a",
+        "n16b"
+      ],
+      "dramatic_function": "Resolve the tomato motif through Mira/Yuna, then widen to stars.",
+      "story_goal": "Resolve the tomato motif through Mira/Yuna, then widen to stars.",
+      "obstacle": "A distant static tableau or premature rise erases the emotional beat.",
+      "meaningful_change": "Final line completes motif; title resolves against stars.",
+      "subject": "Mira and Yuna seated at roof edge; rising lanterns",
+      "action": "Hold intimate shared beat, then rise only after final line reinterprets the motif.",
+      "visual_hook": "Human relationship earns the city-scale ending.",
+      "visual_hierarchy": [
+        "Mira/Yuna together",
+        "Lanterns rising",
+        "City and stars"
+      ],
+      "staging": {
+        "foreground": "Roof ledge/leaves",
+        "midground": "Pair and lanterns",
+        "background": "Restored city/night sky",
+        "negative_space": "Keep lanterns off faces"
+      },
+      "camera": {
+        "shot_scale": "medium-wide to extreme wide",
+        "focal_length_mm": 40,
+        "movement": "Slow crane from roof edge into aerial",
+        "motivation": "Human relationship earns the city-scale ending.",
+        "focus_target": "Mira/Yuna together",
+        "entry_frame": "Yuna owns the tin; garden/city renewed.",
+        "exit_frame": "Final line completes motif; title resolves against stars."
+      },
+      "action_beats": [
+        {
+          "at": 0,
+          "action": "B",
+          "visible_result": "e"
+        },
+        {
+          "at": 0.5,
+          "action": "L",
+          "visible_result": "a"
+        },
+        {
+          "at": 1,
+          "action": "R",
+          "visible_result": "i"
+        }
+      ],
+      "lighting": "Deep blue night, warm lanterns, restrained fireflies.",
+      "sound": [
+        "Lantern paper",
+        "Wind",
+        "Fireflies/crickets",
+        "Music resolves"
+      ],
+      "props": [
+        "Mira age 38",
+        "Yuna age 8 wearing tin",
+        "Tama",
+        "Lanterns"
+      ],
+      "continuity_in": "Yuna owns the tin; garden/city renewed.",
+      "continuity_out": "Final line completes motif; title resolves against stars.",
+      "anti_patterns": [
+        "Distant static opening",
+        "Camera rises before line"
+      ],
+      "acceptance": [
+        "Pair readable first",
+        "Tin visible on Yuna",
+        "Title safe and final hold clean"
+      ]
+    }
+  ]
+}

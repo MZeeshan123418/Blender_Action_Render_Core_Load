@@ -1,0 +1,221 @@
+{
+  "schema_version": "1.0",
+  "project_id": "seeds-of-ash",
+  "characters": [
+    {
+      "id": "mira",
+      "states": [
+        {
+          "period": "Act I",
+          "age": "13",
+          "costume": "yellow raincoat, short black hair",
+          "state": "curious; lives with Nana and young Pico"
+        },
+        {
+          "period": "Act II",
+          "age": "13 to 20",
+          "costume": "survivor clothing; visible transition required",
+          "state": "survives shelter years; Nana dies"
+        },
+        {
+          "period": "Act III",
+          "age": "20",
+          "costume": "olive field coat",
+          "state": "returns with old grey-muzzled Pico"
+        },
+        {
+          "period": "Act IV",
+          "age": "38",
+          "costume": "moss-green keeper coat",
+          "state": "mentor to Yuna"
+        }
+      ]
+    },
+    {
+      "id": "nana",
+      "states": [
+        {
+          "period": "Act I",
+          "age": "70s",
+          "costume": "grey bun and knitted cardigan",
+          "state": "alive and tending Roof 41"
+        },
+        {
+          "period": "Act II",
+          "age": "late life",
+          "costume": "same identity, visibly weakened",
+          "state": "dies; trowel passes to Mira"
+        }
+      ]
+    },
+    {
+      "id": "pico",
+      "states": [
+        {
+          "period": "Act I",
+          "age": "young adult dog",
+          "look": "rust-brown, one ear raised"
+        },
+        {
+          "period": "Act II",
+          "age": "ages over seven years",
+          "look": "muzzle greys; movement slows"
+        },
+        {
+          "period": "Act III",
+          "age": "old dog",
+          "look": "grey muzzle and slower gait"
+        }
+      ]
+    },
+    {
+      "id": "yuna",
+      "states": [
+        {
+          "period": "Act IV",
+          "age": "8",
+          "look": "buzzcut; paper pot in S15; tin cord after S16"
+        }
+      ]
+    },
+    {
+      "id": "tama",
+      "states": [
+        {
+          "period": "Act IV",
+          "age": "puppy",
+          "look": "small energetic dog; paws grounded; Pico’s descendant"
+        }
+      ]
+    }
+  ],
+  "props": [
+    {
+      "id": "seed_tin",
+      "unique": true,
+      "states": [
+        {
+          "period": "Before S04",
+          "owner": "Nana",
+          "location": "cardigan pocket"
+        },
+        {
+          "period": "S04 through S15",
+          "owner": "Mira",
+          "location": "cord at neck or clearly held/used"
+        },
+        {
+          "period": "After S16",
+          "owner": "Yuna",
+          "location": "cord at neck; visible in S17"
+        }
+      ],
+      "transfers": [
+        "Nana to Mira in S04 with visible handoff",
+        "Mira to Yuna in S16 with visible removal and placement"
+      ]
+    },
+    {
+      "id": "trowel",
+      "unique": true,
+      "states": [
+        {
+          "period": "Act I",
+          "owner": "Nana",
+          "location": "Roof 41"
+        },
+        {
+          "period": "S09b onward",
+          "owner": "Mira",
+          "location": "received beside Nana’s bunk"
+        }
+      ],
+      "transfers": [
+        "Nana to Mira in S09b with hand contact"
+      ]
+    },
+    {
+      "id": "paper_pot",
+      "unique": false,
+      "states": [
+        {
+          "period": "S15",
+          "owner": "Yuna",
+          "location": "carried in hand while walking with Mira"
+        },
+        {
+          "period": "S16",
+          "owner": "Yuna",
+          "location": "near rooftop planting area"
+        }
+      ],
+      "transfers": []
+    },
+    {
+      "id": "seedling",
+      "unique": false,
+      "states": [
+        {
+          "period": "S04b",
+          "owner": "Mira",
+          "location": "living Roof 41 crate"
+        },
+        {
+          "period": "S12",
+          "owner": "Mira",
+          "location": "ruined Roof 41 soil"
+        },
+        {
+          "period": "S13",
+          "owner": "city",
+          "location": "growth spreads from Roof 41"
+        }
+      ],
+      "transfers": []
+    }
+  ],
+  "locations": [
+    {
+      "id": "roof_41",
+      "rule": "One layout; living, ruined and restored versions share hatch, crate positions, edge and skyline."
+    },
+    {
+      "id": "market_kagura",
+      "rule": "Same awning and street geography in Act I and IV; synthetic products become real produce."
+    },
+    {
+      "id": "shelter_41",
+      "rule": "Same interior over seven years; lamps, plants and survivor states show elapsed time; Nana’s bunk remains consistent."
+    },
+    {
+      "id": "new_veyra_skyline",
+      "rule": "Recognizable towers persist from S01 to S14; transformation is gradual, not a different city."
+    }
+  ],
+  "motifs": [
+    {
+      "id": "seed_tin",
+      "start": "Nana transfers in S04",
+      "development": "Mira protects and uses seeds in S12",
+      "payoff": "Mira transfers to Yuna in S16; she wears it in S17"
+    },
+    {
+      "id": "tomatoes",
+      "start": "Nana’s real tomatoes contrast with synthetic city food",
+      "development": "Shelter lettuce is a poor substitute; Mira plants saved seeds",
+      "payoff": "Real market produce and final narration recast tomatoes as care"
+    },
+    {
+      "id": "roof_41",
+      "start": "Secret living garden",
+      "development": "Burned then revisited as ruins",
+      "payoff": "Restored garden becomes Yuna’s training ground"
+    },
+    {
+      "id": "vertical_city",
+      "start": "Hard towers conceal dead ground",
+      "development": "War and ash reveal fragility",
+      "payoff": "Same infrastructure becomes green public city"
+    }
+  ]
+}
