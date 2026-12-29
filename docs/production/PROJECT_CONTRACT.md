@@ -61,3 +61,14 @@ A new format should add:
 6. tests and visual validation for its own subject matter.
 
 Do not claim a generic plug-in system until it exists and has tests. Extend the contract through explicit, tested entry points rather than hidden assumptions.
+
+
+## Project-specific creative records
+The renderer contract is generic, but every creative project must declare its own authoring records. For narrative/visual work the recommended project-relative records are:
+- `creative_contract.json`: intent, audience/outcome, central question, premise, story/learning spine, world rules, character arcs, visual thesis/grammar, anti-patterns and approval gates.
+- `shot_cards.json`: exactly one authored card per render unit; purpose, audience question, change, hierarchy, staging, camera, action beats, continuity, craft, sound, acceptance evidence.
+- `continuity.json`: character states, hero prop ownership/transfers, location/environment states and evolving motifs.
+
+The current Seeds of Ash records are one project example, not universal defaults for all films. New projects must author their own data instead of copying IDs, characters, runtime, palette or story logic.
+
+The sidecar records do not make an artistic approval automatic. They align intent and implementation and allow CI to reject missing or contradictory production instructions. Actual images, animation, sound and edit still require human review.

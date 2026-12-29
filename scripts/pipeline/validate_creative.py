@@ -236,7 +236,7 @@ def validate_data(
                 for field in ("action", "visible_result"):
                     if not isinstance(beat.get(field), str) or len(beat[field].strip()) < 8:
                         errors.append(f"{uid}: action beat {field} must state what is seen")
-            if at_values != sorted(at_values) or at_values[0] != 0.0 or at_values[-1] != 1.0:
+            if (at_values != sorted(at_values) or at_values[0] != 0.0 or at_values[-1] != 1.0\n                    or any(b <= a for a, b in zip(at_values, at_values[1:]))):
                 errors.append(f"{uid}: action beats must be ordered from 0.0 to 1.0")
         for key in ("sound", "props", "anti_patterns", "acceptance"):
             if not isinstance(card.get(key), list) or not card[key]:

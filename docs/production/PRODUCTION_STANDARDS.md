@@ -20,3 +20,17 @@ Effects support action and scale. Cache simulations reproducibly. Mix dialogue, 
 
 ## Scientific accuracy
 Record authoritative source(s), equations, units, input parameters, boundary conditions and validation data. Make assumptions and visual simplifications visible. Ensure animations communicate the physical concept without implying unsupported causal relationships.
+
+
+## Creative acceptance is separate from technical completion
+A valid scene file, a rendered image, or a successful CI job does not make a production ready. Every project defines its thesis, audience outcome, story/learning spine, visual grammar, anti-patterns, sequence transitions, shot-level purposes, continuity and review authority. For the Seeds of Ash example, the canonical authored records are `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json`.
+
+Every render unit has one card. Cards define the first/second/third visual read, screen-space staging, lens and camera motivation, action beats, light/sound intention, props, continuity in/out and observable acceptance checks. Cards must be reviewed against the actual edit; they are not permission to generate generic imagery.
+
+Art direction is judged at thumbnail, intended playback size and final pixels. Review subject hierarchy, silhouette, values, pose, contact, material scale, procedural repetition and editorial usefulness. The hero layer is authored; supporting and atmospheric detail is restrained by screen-space relevance. Remove any detail that competes with the story.
+
+## Performance and continuity requirements
+For story actions, block anticipation → intent/action → contact/event → consequence → recovery/hold. One-time events are state transitions, not endless loops. Define entry/exit state for every shot. Hero props have unique IDs, visible transfers and explicit owners. Character age/costume, location geometry, environmental change, time passage and motif development are tracked.
+
+## Visual approval evidence
+Review a vertical slice before scale-out. Review contact sheets, full-resolution stills, full-speed motion and adjacent-shot playback. Record defect severity, timecode, root cause, correction, owner and retest. A preview-review scorecard is authored by a human. Scientific and factual claims also require source and subject-matter review. Only the named approver can authorize picture/sound/final-master status.

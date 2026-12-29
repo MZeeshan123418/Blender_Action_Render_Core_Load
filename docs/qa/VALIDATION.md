@@ -39,3 +39,11 @@ The project must also pass `scripts/pipeline/validate_creative.py`. This checks 
 - character, prop, location and motif continuity records include the essential transfers and states.
 
 These checks prove documentation and data consistency; they do **not** prove that the images look good. The required visual ladder remains: Blender build, preview render, contact sheet, full-speed playback, adjacent-shot continuity review, human scorecard and signed approval. Status must remain `development_prototype` until the corresponding evidence exists.
+
+
+## Creative acceptance and production status
+Every render-unit ID must have exactly one card in timeline order. The card must contain a meaningful purpose, audience-facing goal, obstacle, visible change, three visual reads, foreground/midground/background/negative-space plan, motivated camera, at least three strictly increasing action beats, continuity in/out, light/sound/props, failure modes and acceptance checks.
+
+Creative validators can test the completeness and consistency of this data. They cannot evaluate whether the staging is moving, the design is original, a character is sympathetic, a shot feels appropriately paced, or the cut is emotionally earned. Those questions require actual image/playback review.
+
+Project status must remain `development_prototype` until an actual preview has been reviewed. `final_master_approved` is not an automated job state; it requires signed human picture, sound, factual, rights and technical approvals for the exact delivery file.
