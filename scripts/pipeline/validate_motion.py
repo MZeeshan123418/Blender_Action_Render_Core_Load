@@ -133,10 +133,12 @@ def validate_source(root: Path) -> list[str]:
     anim_path = cityfilm / "anim.py"
     if anim_path.is_file():
         anim_text = anim_path.read_text(encoding="utf-8")
-        if not re.search(r"def __init__\(self,\s*pts,\s*loop=False,\s*end_behavior=['\"]error['\"]\)", anim_text):
+        if "end_behavior='error'" not in anim_text:
             errors.append("anim.Path must default to end_behavior='error'; hold/exit/loop must be explicit")
-        if "if s < 0.0 or s >= self.total:" not in anim_text:
-            errors.append("anim.Path must reject or explicitly handle samples outside [0, total)")
+        if "s < 0.0 or s > self.total" not in anim_text:
+            errors.append("anim.Path must reject samples outside [0, total] while accepting the exact endpoint")
+    if "interpolation='centripetal'" not in anim_text or "self.n_segments = len(self.pts) if self.loop else len(self.pts) - 1" not in anim_text:
+        errors.append("anim.Path must arc-length sample smooth paths and include the closing segment for loops")
     fx_path = cityfilm / "fx.py"
     if fx_path.is_file():
         fx_text = fx_path.read_text(encoding="utf-8")

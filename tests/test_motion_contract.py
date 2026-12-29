@@ -53,6 +53,18 @@ class MotionContractTests(unittest.TestCase):
         errors = validate_motion.validate_source(ROOT)
         self.assertEqual(errors, [])
 
+    def test_path_sampler_declares_smooth_and_linear_modes(self):
+        source = (ROOT / "cityfilm/anim.py").read_text(encoding="utf-8")
+        self.assertIn("interpolation='centripetal'", source)
+        self.assertIn("interpolation must be centripetal or linear", source)
+        self.assertIn("self.n_segments = len(self.pts) if self.loop else len(self.pts) - 1", source)
+
+    def test_path_accepts_exact_final_endpoint(self):
+        source = (ROOT / "cityfilm/anim.py").read_text(encoding="utf-8")
+        self.assertIn("s < 0.0 or s > self.total", source)
+        self.assertIn("if not self.loop and s >= self.total", source)
+        self.assertNotIn("s < 0.0 or s >= self.total", source)
+
     def test_path_default_is_fail_fast(self):
         anim = (ROOT / "cityfilm/anim.py").read_text(encoding="utf-8")
         self.assertIn("end_behavior='error'", anim)
