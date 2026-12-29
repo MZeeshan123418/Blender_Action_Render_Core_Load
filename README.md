@@ -65,6 +65,9 @@ The production baseline is pinned to Blender 4.5.18. The official Blender build 
 A successful render job is not proof of visual quality. Follow docs/production/PRODUCTION_STANDARDS.md and docs/qa/VALIDATION.md: actual frame review, contact sheets, full-speed playback, rights verification and release clearance are required.
 
 
+## Render delivery status
+The current output path is an 8-bit PNG → H.264 chunk → H.264 MP4 review/editorial pipeline, not an archival mezzanine master. A high-bit-depth/color-managed finishing profile is specified in [Render Delivery and Color](docs/production/RENDER_DELIVERY_AND_COLOR.md) but is not yet implemented.
+
 ## Creative contract and review
 The project remains `development_prototype` until a fresh preview is reviewed. Authored records are `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json`. Run `python3 scripts/pipeline/validate_creative.py` to verify consistency with the timeline, narration and scene builders. Structural validation is not visual approval.
 

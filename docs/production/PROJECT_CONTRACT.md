@@ -78,3 +78,7 @@ The sidecar records do not make an artistic approval automatic. They align inten
 
 ## Visual review workflow
 The optional `creative-review-preview` workflow builds selected render units and creates a sample contact sheet using the pinned Blender build and public CC0 asset cache. It is a diagnostic workflow intended to expose design, staging, continuity and artifact problems early. Its stills are not a substitute for an assembled full-speed sequence, final sound mix, director review or release QA.
+
+
+## Finishing and delivery profile
+The current assembler produces an H.264 review/editorial master from raster frame chunks; it is not an archival high-bit-depth workflow. New projects must state the intended delivery profile and use a separate tested finalizer for OpenEXR/16-bit mezzanine, audio, color metadata, subtitles or non-video deliverables. See [Render Delivery and Color](RENDER_DELIVERY_AND_COLOR.md).
