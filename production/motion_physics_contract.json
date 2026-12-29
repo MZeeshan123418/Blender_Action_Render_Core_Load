@@ -1,0 +1,752 @@
+{
+  "schema_version": "1.0",
+  "project_id": "seeds-of-ash",
+  "status": "design_contract_not_physics_approved",
+  "units": {
+    "distance": "metre",
+    "time": "second",
+    "velocity": "metre_per_second",
+    "acceleration": "metre_per_second_squared",
+    "mass": "kilogram",
+    "frame_rate": "scene.render.fps / scene.render.fps_base"
+  },
+  "coordinate_system": {
+    "up": "+Z",
+    "forward": "+Y_at_yaw_zero",
+    "right": "+X_at_yaw_zero",
+    "gravity_m_per_s2": [
+      0,
+      0,
+      -9.81
+    ],
+    "world_scale": "1 Blender unit = 1 metre unless explicitly declared as scaled proxy"
+  },
+  "evidence_rules": [
+    "A kinematic path is controlled motion, not rigid-body simulation.",
+    "A driver or keyframe is not collision detection.",
+    "A physics-enabled object is not validated until its world collection, collision geometry, cache range and baked replay are checked.",
+    "Historical scenes primarily use authored keyframes/drivers; solver use must be explicit.",
+    "Static tests do not replace Blender playback and human review."
+  ],
+  "motion_modes": [
+    "authored_kinematic",
+    "path_kinematic",
+    "rigid_body_baked",
+    "cloth_baked",
+    "fluid_baked",
+    "particle_field_bounded",
+    "procedural_growth",
+    "camera_kinematic",
+    "hybrid"
+  ],
+  "domain_policy": {
+    "required_fields": [
+      "domain_id",
+      "world_bounds_m",
+      "active_interval_seconds",
+      "emission_or_entry",
+      "exit_or_death",
+      "boundary_behavior",
+      "allowed_interactions",
+      "forbidden_interactions",
+      "evidence"
+    ],
+    "boundary_behaviors": [
+      "collide",
+      "slide",
+      "bounce",
+      "stick",
+      "settle",
+      "fade_out",
+      "kill_at_exit",
+      "continue_tangent",
+      "hold_at_mark",
+      "loop_outside_camera_only",
+      "transfer_to_named_owner"
+    ],
+    "forbidden_defaults": [
+      "silent_clamp_inside_visible_frame",
+      "visible_teleport_or_wrap",
+      "unbounded_linear_rise",
+      "unbounded_fall",
+      "pass_through_solid",
+      "unexplained_owner_change",
+      "collider_without_declared_contact_pair"
+    ]
+  },
+  "physical_profiles": {
+    "rigid_debris": {
+      "mode": "rigid_body_baked",
+      "gravity_m_per_s2": [
+        0,
+        0,
+        -9.81
+      ],
+      "collision_shape": "Convex hull or simple compound",
+      "world_substeps_per_frame": 24,
+      "solver_iterations": 40,
+      "bake": "Sequentially cache complete event range before render chunks.",
+      "acceptance": [
+        "No start embedded or visible teleport",
+        "Contacts/penetration inspected",
+        "Fragments settle or exit by named rule"
+      ]
+    },
+    "mech": {
+      "mode": "authored_kinematic",
+      "foot_contact": "Explicit stance marks and world-space targets",
+      "swing_clearance_m": 0.2,
+      "acceptance": [
+        "Planted feet stable",
+        "Weight shifts over support polygon",
+        "Swing feet clear",
+        "Footfall response tied to contact"
+      ]
+    },
+    "rain": {
+      "mode": "particle_field_bounded",
+      "gravity_m_per_s2": [
+        0,
+        0,
+        -9.81
+      ],
+      "surface_interactions": [
+        "splash",
+        "wetness",
+        "runoff"
+      ],
+      "acceptance": [
+        "No drops through roofs",
+        "Impact localized",
+        "Recycle hidden beyond visible region"
+      ]
+    },
+    "smoke": {
+      "mode": "fluid_baked_or_bounded_field",
+      "buoyancy": "Temperature/density difference",
+      "domain": "Tight source volume with explicit borders",
+      "acceptance": [
+        "Expands from source",
+        "Rises with buoyancy/wind",
+        "Fades without domain pop"
+      ]
+    },
+    "cloth": {
+      "mode": "cloth_baked",
+      "gravity_m_per_s2": [
+        0,
+        0,
+        -9.81
+      ],
+      "anchors": "Named pinned vertices/edges",
+      "acceptance": [
+        "No self-intersection at output size",
+        "Remains attached",
+        "Wind/stiffness fit material"
+      ]
+    },
+    "particles": {
+      "mode": "particle_field_bounded",
+      "lifetime_seconds": "Finite",
+      "spawn": "Declared emitter and initial distribution",
+      "exit": "Fade/kill at edge or respawn outside view",
+      "acceptance": [
+        "No visible reset",
+        "Velocity has units",
+        "No pass-through solid"
+      ]
+    },
+    "lantern": {
+      "mode": "authored_kinematic",
+      "rise": "Buoyant terminal-rise model with exponential velocity response",
+      "wind": "Shared wind plus per-lantern variation",
+      "lifetime_seconds": 12,
+      "acceptance": [
+        "Spawn above roof",
+        "No below-ground starts",
+        "Smooth finite rise",
+        "Coherent wind"
+      ]
+    },
+    "characters": {
+      "mode": "authored_kinematic",
+      "locomotion": "Analytic gait plus world-space foot marks",
+      "contact": "Explicit hand/foot targets; physics for secondary objects/cloth",
+      "acceptance": [
+        "No stance foot slide",
+        "No hand/prop separation",
+        "No floor/wall penetration",
+        "Acceleration/deceleration motivated"
+      ]
+    },
+    "vehicles": {
+      "mode": "path_kinematic",
+      "route": "Spline/polyline with tangent and explicit endpoint policy",
+      "acceptance": [
+        "Route inside lane/rail domain",
+        "No accidental endpoint stop",
+        "Wheel/rail logic agrees",
+        "Clearance checked"
+      ]
+    }
+  },
+  "required_approvals": [
+    "motion_design",
+    "domain_and_boundary_review",
+    "contact_and_causality_review",
+    "solver_setup_review",
+    "cache_bake_verification",
+    "per_frame_domain_scan",
+    "playback_review",
+    "director_approval"
+  ],
+  "shots": [
+    {
+      "unit_id": "S01",
+      "motion_mode": "camera_kinematic",
+      "current_model": "Aerial camera is authored; flyers are kinematic; clouds are bounded atmosphere.",
+      "domain": "Cloud-to-tower corridor, traffic lanes and camera frustum.",
+      "boundary_policy": "Flyers enter/exit beyond view; no visible wrap; haze fades outside camera depth.",
+      "causal_chain": "Camera descent reveals cloud threshold; haze increases with depth; whale crosses a clear corridor.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S02a",
+      "motion_mode": "character_kinematic",
+      "current_model": "Mira and pedestrians use authored paths/gaits; rain is a bounded field.",
+      "domain": "Walkable street, stall footprints, awning clearance and camera corridor.",
+      "boundary_policy": "Pedestrians exit tangent beyond frame; feet grounded; rain meets awnings/road.",
+      "causal_chain": "Foot contact drives travel; crowd lanes respect stalls; Mira remains unobstructed.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S02b",
+      "motion_mode": "character_and_effect_kinematic",
+      "current_model": "Vendor idle is authored; steam is bounded buoyant particles.",
+      "domain": "Stall counter, pot mouths, billboard plane and camera tilt path.",
+      "boundary_policy": "Steam fades before awning; no emission inside pot walls; fruit stays on counter.",
+      "causal_chain": "Hot pots emit steam; plume rises, disperses and loses opacity.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S03",
+      "motion_mode": "character_kinematic",
+      "current_model": "Mira/Pico greeting and Nana tending are authored; paths use explicit marks.",
+      "domain": "Roof 41, hatch threshold, crate clearance and dog/human contact zones.",
+      "boundary_policy": "Feet remain on roof; no crossing crates; Pico stops intentionally at greeting mark.",
+      "causal_chain": "Hatch clears; Mira enters; Pico accelerates then settles into greeting.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S04",
+      "motion_mode": "single_object_kinematic_handoff",
+      "current_model": "One unique tin follows a continuous hand-to-hand transform.",
+      "domain": "Nana grip, Mira receiving grip and final neck/chest anchor.",
+      "boundary_policy": "One object stays in contact envelope; no duplicate fade/swap.",
+      "causal_chain": "Receiver contacts before giver releases; same tin becomes Mira's.",
+      "interactions": [
+        "hand→single seed tin",
+        "receiver→same seed tin"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S04b",
+      "motion_mode": "kinematic_contact_and_growth",
+      "current_model": "One seed is constrained to soil; hand press authored; sprout staged.",
+      "domain": "Crate soil, fingertip contact, burial depth and sprout volume.",
+      "boundary_policy": "Finger stops at soil; seed stays inside crate; sprout grows from seed.",
+      "causal_chain": "Finger compresses soil; seed disappears beneath surface; sprout emerges after time passage.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S05",
+      "motion_mode": "kinematic_formation_and_signal",
+      "current_model": "Drone formation kinematic; rain and alert are synchronized fields/state changes.",
+      "domain": "Aerial flight corridor, billboard faces and camera sky corridor.",
+      "boundary_policy": "Drones above roof clearance; glyphs on panels; rain impacts surfaces.",
+      "causal_chain": "Rain stops; drones form; panels switch together; tone/image onset align.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S06",
+      "motion_mode": "character_and_crowd_kinematic",
+      "current_model": "Evacuation paths authored; seed tin attached; rescue is a separate interaction.",
+      "domain": "Street ground, shelter route, stall exclusions and volunteer support zone.",
+      "boundary_policy": "No wall/stall penetration; feet grounded; support contact maintained.",
+      "causal_chain": "Alert causes turn; Nana guides Mira; Mira protects tin; Pico follows; volunteer supports old woman.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S07",
+      "motion_mode": "hybrid_rigid_debris_and_effects",
+      "current_model": "Strike timing authored; debris intended for baked rigid-body solve; dust/smoke local fields.",
+      "domain": "Impact zones, tower damage, ground catch, fire and camera envelope.",
+      "boundary_policy": "Debris collides or exits named bounds; shock expands/attenuates; smoke fades at ceiling.",
+      "causal_chain": "Lance impact precedes failure; debris inherits impact vector; dust follows shock; fire starts at affected surfaces.",
+      "interactions": [
+        "lance→tower",
+        "fragments→street/buildings",
+        "dust→air/camera domain",
+        "fire→fuel surface"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S07b",
+      "motion_mode": "kinematic_formation",
+      "current_model": "Drone swarm is coordinated path formation; blackout changes city-light state.",
+      "domain": "Tower canyon, drone lane and camera frustum.",
+      "boundary_policy": "Maintain roof clearance/separation; enter/exit beyond view.",
+      "causal_chain": "Power failure precedes swarm reveal; formation follows controlled vector field.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S07c",
+      "motion_mode": "authored_fire_and_bounded_particles",
+      "current_model": "Fire front art-directed; embers/smoke have source, wind and finite life; tarp anchored.",
+      "domain": "Roof 41 fuel, clothesline/tarp, ember and smoke volumes.",
+      "boundary_policy": "Fire stays at fuel; embers fade/land in catch zone; tarp stays attached.",
+      "causal_chain": "Fuel chars; wind affects flame/smoke; embers rise and decay.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S08",
+      "motion_mode": "kinematic_mech_with_ground_contact",
+      "current_model": "Mech performance kinematic; feet use explicit stance marks and swing clearance.",
+      "domain": "Street plane, building clearance, leg swing volumes and pedestrian exclusion.",
+      "boundary_policy": "Planted feet at ground tolerance; swing feet clear; limbs avoid buildings.",
+      "causal_chain": "Body shifts over support polygon; footfall drives dust/ground response; searchlights follow route.",
+      "interactions": [
+        "mech foot→street",
+        "body/leg→building clearance"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S08b",
+      "motion_mode": "crowd_kinematic",
+      "current_model": "Crowd funnels through one named entrance using one-way paths.",
+      "domain": "Street/stairs, doorway width, stairwell and shelter threshold.",
+      "boundary_policy": "No doorway overlap/wall penetration; paths end inside shelter.",
+      "causal_chain": "Crowd compresses into one route; alarm recedes after threshold crossing.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S09a",
+      "motion_mode": "time_transition_and_growth",
+      "current_model": "Seven-year span uses authored state transition, plant progression and shelter lighting.",
+      "domain": "Bunk lanes, grow shelves, actor marks, dog rest zone and lamp clearance.",
+      "boundary_policy": "No doubled performers; entities remain inside shelter; transition deliberate.",
+      "causal_chain": "Age, dog state, plants, wardrobe and shelter wear change together.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S09b",
+      "motion_mode": "single_object_kinematic_handoff",
+      "current_model": "One trowel transfers Nana to Mira; restrained acting authored.",
+      "domain": "Nana grip, Mira grip, bunk and floor envelope.",
+      "boundary_policy": "Same trowel transform; no clipping blanket/bed or ownership pop.",
+      "causal_chain": "Mira contacts handle before Nana releases; stillness follows.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S10",
+      "motion_mode": "character_and_hinge_kinematic",
+      "current_model": "Hatch is a hinge; Mira/Pico use stair path; dust is bounded.",
+      "domain": "Hatch sweep, stair treads, ceiling opening and outdoor threshold.",
+      "boundary_policy": "Door clears path; feet/paws meet treads; no ascent through closed hatch.",
+      "causal_chain": "Hinge moves first; opening clears; actors climb; daylight/wind follow threshold.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S11a",
+      "motion_mode": "character_kinematic_and_particles",
+      "current_model": "Mira/Pico walk ruins; sapling constrained; ash/dust bounded.",
+      "domain": "Street ground, wreck volume, sapling and camera corridor.",
+      "boundary_policy": "Feet grounded; no wreck penetration; sapling stays in machine hand.",
+      "causal_chain": "Footsteps disturb ash; Mira slows and orients to sapling.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S11b",
+      "motion_mode": "animal_kinematic_with_ground_contact",
+      "current_model": "Deer use quadruped gait and grazing poses; water response staged.",
+      "domain": "Lobby floor/water plane, columns and animal separation zones.",
+      "boundary_policy": "Hooves grounded; no column/animal overlap.",
+      "causal_chain": "Hooves plant; heads lower; ripples/reflection respond.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S11c",
+      "motion_mode": "animal_kinematic_with_ground_contact",
+      "current_model": "Fox family behavior authored within bounded territory.",
+      "domain": "Office floor, desks, threshold and adult/kit spacing.",
+      "boundary_policy": "Avoid desks/window edges; paws grounded; kits near adult.",
+      "causal_chain": "Adult notices first; kits explore; adult gaze follows.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S11d",
+      "motion_mode": "staged_growth_and_structural_contact",
+      "current_model": "Tree/bus transformation is staged through time.",
+      "domain": "Bus roof fracture, trunk path, canopy and street.",
+      "boundary_policy": "Trunk connected through breach; foliage does not hide contact.",
+      "causal_chain": "Crack precedes emergence; trunk widens from breach; canopy grows.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S12",
+      "motion_mode": "character_kinematic_with_contact",
+      "current_model": "Single seed action authored; seed/soil contact checked.",
+      "domain": "Tin, hand, seed, soil, crate interior and Mira support marks.",
+      "boundary_policy": "Finger stops at soil; seed in crate; tin attached; rain excluded under cover.",
+      "causal_chain": "Tin opens; seed selected; hand reaches, presses, covers and withdraws once; rain follows.",
+      "interactions": [
+        "finger→soil",
+        "seed→soil"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S13",
+      "motion_mode": "staged_growth_state_transition",
+      "current_model": "Seasons and city growth authored from fixed geography.",
+      "domain": "Roof 41 camera, skyline landmarks, rooftops and building envelopes.",
+      "boundary_policy": "Plants attach to surfaces; no growth through rails/windows/airways.",
+      "causal_chain": "Sprout grows; seasons change; growth spreads along viable rooftops.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S14",
+      "motion_mode": "kinematic_city_traffic_and_growth",
+      "current_model": "Traffic follows paths; vegetation staged; flying accents bounded.",
+      "domain": "Canopy crowns, transit routes, tower clearance and koi corridor.",
+      "boundary_policy": "Trams on rail; flying forms clear buildings; foliage outside transit envelope.",
+      "causal_chain": "Same skyline transforms; transit supported; wind affects foliage coherently.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S14b",
+      "motion_mode": "vehicle_kinematic_on_track",
+      "current_model": "Tram follows rail path; wheels/bogies aligned to track.",
+      "domain": "Rail curve, deck, piers, bridge and clearance envelope.",
+      "boundary_policy": "Vehicle body inside clearance; wheel/rail maintained; no unsupported travel.",
+      "causal_chain": "Speed continuous; tangent/orientation follows route; supports stay connected.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S14c",
+      "motion_mode": "hologram_kinematic",
+      "current_model": "Holo-koi are explicitly nonphysical holograms with authored tail phase.",
+      "domain": "Lantern corridor, foliage clearance and camera view.",
+      "boundary_policy": "Pass-through allowed only for hologram; fades at defined boundary.",
+      "causal_chain": "Tail motion drives body response; no random flicker.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S15",
+      "motion_mode": "character_kinematic_with_prop",
+      "current_model": "Mira/Yuna walk together; pot attached to Yuna; crowd secondary.",
+      "domain": "Walk lane, stalls, pot grip, mossy engine and camera corridor.",
+      "boundary_policy": "Pot stays in hand; pair avoids counters/engine; crowd avoids hero silhouettes.",
+      "causal_chain": "Yuna pace matches Mira; pot orientation follows grip.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S15b",
+      "motion_mode": "character_and_bird_kinematic",
+      "current_model": "Veteran seed scatter one hand action; sparrows approach/feed after release.",
+      "domain": "Hand arc, seed ballistic cone, ground patch, bench and bird clearance.",
+      "boundary_policy": "Seeds reach ground; birds approach after release; no floating seed.",
+      "causal_chain": "Hand opens; seeds fall; sparrows respond with delay and peck.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S15c",
+      "motion_mode": "character_animal_kinematic_with_contact",
+      "current_model": "Children and puppy interact through approach/reach/body response.",
+      "domain": "Grass plane, child reach envelopes, puppy paws and bench clearance.",
+      "boundary_policy": "Hands do not intersect puppy; paws grounded; no teleport through legs.",
+      "causal_chain": "Child initiates; puppy approaches; contact shifts posture; recovery follows.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S16",
+      "motion_mode": "character_kinematic_with_single_prop_handoff",
+      "current_model": "Yuna plants once; one tin transfers Mira to Yuna; Tama digs nearby.",
+      "domain": "Crate soil, seed, hand/chest anchors and dog paw region.",
+      "boundary_policy": "Tin unique/continuous; Yuna owns after; no paw/hand/soil penetration.",
+      "causal_chain": "Yuna plants; Mira places cord; same tin moves; Yuna acknowledges; Tama digs.",
+      "interactions": [
+        "hand→single seed tin",
+        "receiver→same seed tin"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    },
+    {
+      "unit_id": "S17",
+      "motion_mode": "character_kinematic_and_buoyant_particles",
+      "current_model": "Characters authored; lanterns buoyant bounded trajectories; fireflies finite; camera rise authored.",
+      "domain": "Roof edge, launch zone above roof, atmosphere ceiling, camera ascent and title safe area.",
+      "boundary_policy": "Lanterns above roof; never below ground; coherent wind; fade before ceiling; avoid faces/title.",
+      "causal_chain": "Shared look precedes launch; lanterns rise; camera widens after emotional beat.",
+      "interactions": [
+        "moving entity→declared world domain"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "sampled_world_bounds",
+        "contact_pair_review",
+        "full_speed_blender_playback"
+      ],
+      "status": "design_contract_added_visual_and_solver_verification_pending"
+    }
+  ]
+}

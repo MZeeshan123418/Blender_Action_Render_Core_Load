@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Motion and physics contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project_id",
+    "status",
+    "units",
+    "coordinate_system",
+    "motion_modes",
+    "domain_policy",
+    "physical_profiles",
+    "required_approvals",
+    "shots"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "project_id": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "units": {
+      "type": "object"
+    },
+    "coordinate_system": {
+      "type": "object"
+    },
+    "motion_modes": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "domain_policy": {
+      "type": "object"
+    },
+    "physical_profiles": {
+      "type": "object"
+    },
+    "required_approvals": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 30,
+      "maxItems": 30,
+      "items": {
+        "type": "object",
+        "required": [
+          "unit_id",
+          "motion_mode",
+          "current_model",
+          "domain",
+          "boundary_policy",
+          "causal_chain",
+          "interactions",
+          "validation_evidence",
+          "status"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string"
+          },
+          "motion_mode": {
+            "type": "string"
+          },
+          "current_model": {
+            "type": "string"
+          },
+          "domain": {
+            "type": "string"
+          },
+          "boundary_policy": {
+            "type": "string"
+          },
+          "causal_chain": {
+            "type": "string"
+          },
+          "interactions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "validation_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
