@@ -68,27 +68,56 @@ def status(a):
         print('running:', len(running), running[:20])
 
 
+def download_artifact(art_id, repo):
+    """Artifact zips redirect to signed Azure URLs that reject auth headers: follow manually."""
+    class NoRedirect(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, *args, **kw):
+            return None
+    req = urllib.request.Request(f'{API}/repos/{repo}/actions/artifacts/{art_id}/zip',
+                                 headers={'Authorization': f'Bearer {token()}', 'Accept': 'application/vnd.github+json'})
+    opener = urllib.request.build_opener(NoRedirect)
+    try:
+        opener.open(req, timeout=120)
+        raise RuntimeError('expected redirect')
+    except urllib.error.HTTPError as e:
+        if e.code != 302:
+            raise
+        loc = e.headers['Location']
+    with urllib.request.urlopen(urllib.request.Request(loc), timeout=600) as r:
+        return r.read()
+
+
 def fetch(a):
     repo = a.repo or repo_from_git()
     os.makedirs(a.dir, exist_ok=True)
     arts, page = [], 1
-    while True:
-        res = api('GET', f'/repos/{{repo}}/actions/artifacts?per_page=100&page={page}', repo)
-        arts += res.get('artifacts', [])
-        if len(res.get('artifacts', [])) < 100:
-            break
-        page += 1
+    if a.run:
+        while True:
+            res = api('GET', f'/repos/{{repo}}/actions/runs/{a.run}/artifacts?per_page=100&page={page}', repo)
+            arts += res.get('artifacts', [])
+            if len(res.get('artifacts', [])) < 100:
+                break
+            page += 1
+    else:
+        while True:
+            res = api('GET', f'/repos/{{repo}}/actions/artifacts?per_page=100&page={page}', repo)
+            arts += res.get('artifacts', [])
+            if len(res.get('artifacts', [])) < 100:
+                break
+            page += 1
     chunks = [x for x in arts if x['name'].startswith('chunk-') and not x['expired']]
     have = set(os.listdir(a.dir))
     n = 0
     for art in chunks:
-        name = art['name'][6:]
-        f0, f1 = name.split('_')[1:]
-        sid = name.split('_')[0]
+        name = art['name'][6:]           # chunk-S02a-1-24 -> S02a-1-24
+        parts = name.split('-')
+        if len(parts) < 3:
+            continue
+        sid, f0, f1 = parts[0], parts[1], parts[-1]
         target = f'{sid}_{f0}_{f1}.mp4'
         if target in have and os.path.getsize(os.path.join(a.dir, target)) > 10000:
             continue
-        data = api('GET', f"/repos/{{repo}}/actions/artifacts/{art['id']}/zip", repo, raw=True)
+        data = download_artifact(art['id'], repo)
         z = zipfile.ZipFile(io.BytesIO(data))
         for zf in z.namelist():
             if zf.endswith('.mp4'):
@@ -117,6 +146,7 @@ def main():
             p.add_argument('--spp', type=int, default=4); p.add_argument('--pct', type=int, default=100); p.add_argument('--ref', default='main')
         if name == 'fetch':
             p.add_argument('--dir', default='build/chunks_ci')
+            p.add_argument('--run', default=None, help='scope to one workflow run id')
         if name == 'run':
             p.add_argument('workflow', help='bench or stills')
     a = ap.parse_args()
