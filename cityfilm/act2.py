@@ -1,6 +1,7 @@
 """act2 — the Silent War: S05 signal, S06 panic, S07 lances, S07b drones, S07c roof burns, S08 siege engine, S08b high angle."""
 import bpy, math, random
 from mathutils import Vector
+from film import timeline
 from . import bcommon as bc, geom, city, look, sets_aerial as SA, sets_street as SS, sets_roof as SR, heroes, anim, fx, vehicles as V, nature, camera as C, crowd, quad
 from .shot import Shot, bake_walk, bake_still, to_local, prop_attached, backpack, armband
 from . import materials as M
@@ -179,7 +180,7 @@ def smoke_mat():
 
 def smoke_puff(coll, center, r=6.0, f=1.0, duration_seconds=2.5, dark=0.06):
     """Finite art-directed smoke puff: source, buoyant rise, expansion, dissipation."""
-    frames = max(3, int(round(float(duration_seconds) * float(sh.sc.render.fps))))
+    frames = max(3, int(round(float(duration_seconds) * float(timeline.FPS)))
     s = geom.sphere('smoke', 1, 7, 5, center, mat=smoke_mat(), coll=coll)
     s.visible_shadow = False
     for fr, scale_, rise in (
@@ -209,9 +210,15 @@ def build_S07b(sh):
         d = V.drone(sh.fxc, sh.mt, 0, 0, 0, size=2.6, color=sh.mt['neon_red'])
         lane_y = -120 + (i % 12) * 40
         z = 120 + (i // 12) * 25
-        sp = 0.0016 + (i % 3) * 0.0003
-        for axis, ex in ((0, f'-700 + 1400 * fmod(frame*{sp:.5f} + {i * 0.13:.3f}, 1.0)'), (1, f'{lane_y}'), (2, f'{z}')):
+        sp = 0.0016 + (i % 3) * 0.0003  # legacy cycles/frame converted to cycles/second
+        fps = float(sc.render.fps) / float(sc.render.fps_base)
+        cycles_per_second = sp * fps
+        phase = f'fmod(((frame-1)/{fps:.8f})*{cycles_per_second:.8f}+{i*0.13:.3f},1.0)'
+        for axis, ex in ((0, f'-700 + 1400 * ({phase})'), (1, f'{lane_y}'), (2, f'{z}')):
             fc = d.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
+        fade = f'max(0,min(1,({phase})/0.07,(1.0-({phase}))/0.07))'
+        for axis in range(3):
+            fc = d.driver_add('scale', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = fade
         d.rotation_euler = (0, 0, -D2R * 90)
     sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.04), 0.35), mist=(200, 1600), exposure=0.1)
     cam = sh.cam(lens=40)
