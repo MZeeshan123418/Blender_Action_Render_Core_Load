@@ -43,7 +43,7 @@ def car(coll, mt, x=0, y=0, z=0, yaw=0.0, color=None, kind='sedan', glow=False, 
 def spin_wheels(root, speed, f0, f1):
     for w in [c for c in root.children if c.name.startswith('wheel')]:
         for f in range(int(f0), int(f1) + 1, 4):
-            w.rotation_euler = (D2R * 90, -speed * ((f - f0) / float(timeline.FPS)) / 0.34, 0)
+            w.rotation_euler = (D2R * 90, -speed * ((f - f0) / timeline.effective_fps()) / 0.34, 0)
             w.keyframe_insert('rotation_euler', frame=f)
 
 
@@ -130,7 +130,7 @@ def holo_koi(coll, x=0, y=0, z=0, yaw=0.0, size=3.0, color=(0.4, 0.85, 1.0), str
         nt.t.links.new(mx.outputs[0], out.inputs[0])
         m.blend_method = 'BLEND'
     tail = geom.sphere('koi_t', 1, 8, 5, (0, -1.25 * size, 0), scale=(0.5 * size, 0.6 * size, 0.08 * size), mat=m, coll=coll)
-    fx.drv(tail, 'rotation_euler', f'0.35*sin(((frame-1)/{float(timeline.FPS):.6f})*4.32 + {ph:.2f})', 2)
+    fx.drv(tail, 'rotation_euler', f'0.35*sin(((frame-1)/{timeline.effective_fps():.6f})*4.32 + {ph:.2f})', 2)
     tail.visible_shadow = False
     P = [geom.sphere('koi', 1, 10, 7, (0, 0, 0), scale=(0.35 * size, 1.0 * size, 0.22 * size), mat=m, coll=coll), tail]
     for s in (-1, 1):
@@ -154,7 +154,7 @@ def lantern(coll, x, y, z, color=None, size=0.4, rise=1.5, ph=None,
     ob = geom.box('lantern', (size, size, size * 1.2), (x, y, z), mat=m, coll=coll, pivot='center')
     ob.visible_shadow = False
     ph = random.random() if ph is None else ph
-    fps = float(timeline.FPS)
+    fps = timeline.effective_fps()
     life = max(0.25, float(duration))
     fade = min(1.5, life * 0.18)
     tau = max(0.05, float(response_time))
@@ -183,7 +183,7 @@ def lantern(coll, x, y, z, color=None, size=0.4, rise=1.5, ph=None,
 def move(root, path, speed, f0, f1, offset=0.0, step=1, bank=0.0, pitch=0.0):
     """Keyframe root along path at speed (m/s) with per-frame keys."""
     for f in range(int(f0), int(f1) + 1, step):
-        t = (f - f0) / float(timeline.FPS)
+        t = (f - f0) / timeline.effective_fps()
         s = offset + speed * t
         p, yaw = path.at(s, end_behavior='exit')
         root.location = p
@@ -194,4 +194,4 @@ def move(root, path, speed, f0, f1, offset=0.0, step=1, bank=0.0, pitch=0.0):
 
 def bob(root, x, y, z, amp=0.3, w=0.48, ph=0.0):
     from . import fx
-    fx.drv(root, 'location', f'{x:.2f} + {amp:.2f}*sin(((frame-1)/{float(timeline.FPS):.6f})*{w:.4f} + {ph:.2f})', 2)
+    fx.drv(root, 'location', f'{x:.2f} + {amp:.2f}*sin(((frame-1)/{timeline.effective_fps():.6f})*{w:.4f} + {ph:.2f})', 2)

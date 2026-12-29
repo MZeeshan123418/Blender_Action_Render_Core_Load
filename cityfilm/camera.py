@@ -49,7 +49,7 @@ def move(cam, keys, f0, f1, ease=anim.smoother, shake=0.0, freq=1.0, seed=0, rol
         s = ease(u)
         p, t = _cr(pos, s), _cr(tgt, s)
         if shake:
-            w = (f - 1) / float(timeline.FPS)
+            w = (f - 1) / timeline.effective_fps()
             p = p + Vector((shake * (math.sin(w * 1.7 * freq + ph[0]) * 0.6 + math.sin(w * 3.9 * freq + ph[1]) * 0.4),
                             shake * (math.sin(w * 1.3 * freq + ph[2]) * 0.6 + math.sin(w * 4.7 * freq + ph[3]) * 0.4),
                             shake * (math.sin(w * 2.1 * freq + ph[4]) * 0.5 + math.sin(w * 5.3 * freq + ph[5]) * 0.5)))
@@ -95,8 +95,8 @@ def impulse_shake(cam, events):
         for start_frame, amplitude, decay, frequency in events:
             decay = max(float(decay), 0.01)
             frequency = max(float(frequency), 0.01)
-            start_time = (float(start_frame) - 1.0) / float(timeline.FPS)
-            age = f"max(0,((frame-1)/{float(timeline.FPS):.8f}-{start_time:.8f}))"
+            start_time = (float(start_frame) - 1.0) / timeline.effective_fps()
+            age = f"max(0,((frame-1)/{timeline.effective_fps():.8f}-{start_time:.8f}))"
             gate = f"max(0,min(1,(frame-{int(start_frame)}+1)/2.0))"
             amp = float(amplitude[axis])
             terms.append(

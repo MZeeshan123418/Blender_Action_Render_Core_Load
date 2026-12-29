@@ -12,10 +12,10 @@ class Shot:
         shot_row = next((row for row in timeline.layout() if row[0] == sid and row[1] == 'shot'), None)
         if shot_row is None:
             raise KeyError(f"shot {sid!r} is missing from timeline.layout()")
-        self.nf = int(round(shot_row[3] * timeline.FPS))
+        self.nf = int(round(shot_row[3] * timeline.effective_fps()))
         self.sc = bc.empty_scene(sid)
         self.sc.render.fps = timeline.FPS
-        self.sc.render.fps_base = 1.0  # authored seconds use the declared project frame rate
+        self.sc.render.fps_base = float(timeline.FPS_BASE)
         self.sc.frame_start, self.sc.frame_end = 1, self.nf
         self.coll = bc.get_coll('SET')
         self.lights = bc.get_coll('LIGHTS')
@@ -34,7 +34,7 @@ class Shot:
         return look.finish(self.sc, **kw)
 
     def seconds(self, f):
-        return (f - 1) / float(timeline.FPS)
+        return (f - 1) / timeline.effective_fps()
 
     def save(self, path):
         self.sc.frame_set(1)
@@ -55,8 +55,8 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
     period = anim.walk_period(speed, ch.H, run)
     out = {}
     for f in range(int(f0), int(f1) + 1, key_every):
-        t = t0 + (f - f0) / float(timeline.FPS)
-        s = start + speed * (f - f0) / float(timeline.FPS)
+        t = t0 + (f - f0) / timeline.effective_fps()
+        s = start + speed * (f - f0) / timeline.effective_fps()
         p, yaw = path.at(s, end_behavior='error')
         act = anim.gait(t, period, speed, ch.H, width=ch.width, run=run, duty=0.38 if run else 0.62)
         if act_mod:
@@ -69,7 +69,7 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
 
 def bake_still(ch, f0, f1, root, yaw, act_fn, key_every=2, yaw_fn=None):
     for f in range(int(f0), int(f1) + 1, key_every):
-        act = act_fn(f, (f - 1) / float(timeline.FPS))
+        act = act_fn(f, (f - 1) / timeline.effective_fps())
         ch.pose(root, yaw_fn(f) if yaw_fn else yaw, act)
         ch.rig.key(f)
 

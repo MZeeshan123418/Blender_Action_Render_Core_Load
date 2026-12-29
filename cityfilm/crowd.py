@@ -51,7 +51,7 @@ def pedestrian(coll, rng, f0, f1, path, speed=None, offset=0.0, start=0.0, umbre
     period = anim.walk_period(speed, H, run)
     t0 = rng.uniform(0, period)
     for f in range(int(f0), int(f1) + 1):
-        t = (f - f0) / float(timeline.FPS)
+        t = (f - f0) / timeline.effective_fps()
         s = start + speed * t
         p, yaw = path.at(s, end_behavior='exit')
         act = anim.gait(t0 + t, period, speed, H, width=ch.width, run=run, duty=0.38 if run else 0.62)
@@ -74,7 +74,7 @@ def stander(coll, rng, f0, f1, x, y, yaw, H=None, act_fn=None, hero=False, **kw)
     ch = Hm.Human(coll, f's{rng.randint(0, 99999)}', **base)
     seed = rng.randint(0, 999)
     for f in range(int(f0), int(f1) + 1, 2):
-        t = (f - f0) / float(timeline.FPS)
+        t = (f - f0) / timeline.effective_fps()
         act = act_fn(t, anim.idle(t, H, seed)) if act_fn else anim.idle(t, H, seed)
         ch.pose((x, y, 0), yaw, act)
         ch.rig.key(f)
