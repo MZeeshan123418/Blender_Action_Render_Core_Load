@@ -149,7 +149,7 @@ def build_S07(sh):
             puff.visible_shadow = False
             puff.rotation_euler = (sh.rng.uniform(-0.2,0.2), sh.rng.uniform(-0.2,0.2), 0)
             for u in (0.0, 0.15, 0.55, 0.82, 1.0):
-                fr = int(round(hit_frame + u * travel_seconds * sh.sc.render.fps))
+                fr = int(round(hit_frame + u * travel_seconds * (sh.sc.render.fps / sh.sc.render.fps_base)))
                 if fr > sh.nf + 1:
                     continue
                 ease = 1.0 - math.exp(-3.2 * u)

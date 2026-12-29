@@ -20,7 +20,7 @@ def build_S03(sh):
     mira = heroes.mira(sh.ch, 'child'); nana = heroes.nana(sh.ch); pico = heroes.pico(sh.ch)
     dx, dy = A['door']
     nf = sh.nf
-    fps = float(sh.sc.render.fps)
+    fps = float(sh.sc.render.fps) / float(sh.sc.render.fps_base)
     # Nana: at the clothesline, hangs a cloth (arms up), then idle
     lp = A['line'][0]
     nana_pos = (lp[0] + 1.2, lp[1] - 0.7, 0)

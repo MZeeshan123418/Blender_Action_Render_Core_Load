@@ -6,7 +6,7 @@ from . import materials as M
 from film import timeline
 
 TAU = math.tau
-FPS = float(timeline.FPS)
+FPS = float(timeline.effective_fps())
 
 
 def seconds_expr():
