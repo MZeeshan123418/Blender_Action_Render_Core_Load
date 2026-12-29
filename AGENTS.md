@@ -26,6 +26,7 @@ For educational/scientific projects, all claims, units, equations, scale models 
 ## Public repository security
 
 - Never commit or download private Blender-Store assets into this repo.
+- Before using or committing public kit assets, run `kit/fetch_kit.py`, then `scripts/pipeline/sync_asset_manifest.py --assets assets` and `scripts/pipeline/validate_asset_manifest.py --assets assets --catalog kit/manifest.json`. Run the Blender optimizer where required, then sync and validate hashes again. Never ship an asset directory with an untracked file or stale manifest.
 - Never place private PATs or store tokens in public repository secrets.
 - Public workflows are public-safe only. Private runs originate from the private caller workflow and use the caller's read-only token to retrieve private assets.
 - Treat all rendered media as potentially confidential until explicitly cleared.

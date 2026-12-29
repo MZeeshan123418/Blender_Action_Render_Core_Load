@@ -86,5 +86,62 @@ class PipelineContractTests(unittest.TestCase):
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("chunk-size", result.stderr)
 
+    def test_asset_manifest_sync_tracks_sources_and_derived_outputs(self):
+        sys.path.insert(0, str(ROOT / "scripts" / "pipeline"))
+        import sync_asset_manifest
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "models" / "demo"
+            folder.mkdir(parents=True)
+            (folder / "demo.gltf").write_bytes(b"raw gltf")
+            (folder / "demo_lite.glb").write_bytes(b"optimized glb")
+            record = {
+                "type": "models", "id": "demo", "license": "CC0 1.0",
+                "files": [], "source_files": [], "derived_files": [],
+            }
+            refreshed = sync_asset_manifest.refresh_record(root, record)
+            self.assertEqual(refreshed["source_files"], ["models/demo/demo.gltf"])
+            self.assertEqual(refreshed["derived_files"], ["models/demo/demo_lite.glb"])
+            self.assertEqual(
+                set(refreshed["git_blob_sha1"]),
+                {"models/demo/demo.gltf", "models/demo/demo_lite.glb"},
+            )
+
+    def test_asset_manifest_validator_detects_tampered_file(self):
+        sys.path.insert(0, str(ROOT / "scripts" / "pipeline"))
+        import validate_asset_manifest
+        import hashlib
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "models" / "demo"
+            folder.mkdir(parents=True)
+            asset = folder / "demo.glb"
+            asset.write_bytes(b"valid model bytes")
+            relative = "models/demo/demo.glb"
+            record = {
+                "schema_version": "2.0",
+                "type": "models",
+                "id": "demo",
+                "source": "Poly Haven",
+                "source_page_url": "https://polyhaven.com/a/demo",
+                "license": "CC0 1.0",
+                "license_url": "https://polyhaven.com/license",
+                "files": [relative],
+                "source_files": [relative],
+                "derived_files": [],
+                "md5": { "demo.glb": hashlib.md5(asset.read_bytes()).hexdigest() },
+            }
+            record = __import__("sync_asset_manifest").refresh_record(root, record)
+            manifest_path = root / "manifest.json"
+            catalog_path = root / "catalog.json"
+            manifest_path.write_text(json.dumps([record]), encoding="utf-8")
+            catalog_path.write_text(json.dumps([{"type":"models","id":"demo"}]), encoding="utf-8")
+            errors = validate_asset_manifest.validate(root, manifest_path, catalog_path)
+            self.assertEqual(errors, [])
+            asset.write_bytes(b"tampered bytes")
+            errors = validate_asset_manifest.validate(root, manifest_path, catalog_path)
+            self.assertTrue(any("Git blob SHA-1 mismatch" in error for error in errors))
+            self.assertTrue(any("upstream MD5 mismatch" in error for error in errors))
+
 if __name__ == "__main__":
     unittest.main()

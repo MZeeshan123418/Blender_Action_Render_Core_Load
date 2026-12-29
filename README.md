@@ -34,8 +34,8 @@ The existing film's contract is declared in production/project.json. New project
 | schemas/project.schema.json | Project manifest JSON Schema |
 | film/ | Screenplay, narration and authoritative timeline |
 | cityfilm/ | Procedural scene, character, rig, environment, look, vehicles and asset adaptation |
-| kit/ | Public-safe asset catalog, downloader and optimizer |
-| scripts/pipeline/ | Input validation, matrix planner, chunk verification and pinned Blender installer |
+| kit/ | Public-safe asset catalog, downloader, optimizer, acquisition policy and manifest schema |
+| scripts/pipeline/ | Project planning, Blender installer, asset sync/QA, chunk verification and final-master QA |
 | scripts/build_shot.py | Seeds of Ash-specific scene builder |
 | scripts/render_chunk.py | Frame-range rendering |
 | scripts/post/assemble.py | Chunk validation/assembly, title cards and subtitles |

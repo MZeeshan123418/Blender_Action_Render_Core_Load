@@ -223,21 +223,23 @@ jobs:
           set -euo pipefail
           OPTIMIZER_SHA="$(sha256sum renderer/kit/optimize.py | cut -d' ' -f1)"
           FETCH_SHA="$(sha256sum renderer/kit/fetch_kit.py | cut -d' ' -f1)"
+          SYNC_SHA="$(sha256sum renderer/scripts/pipeline/sync_asset_manifest.py | cut -d' ' -f1)"
           BLENDER="$BLENDER_VERSION"
+          REMOTE_LOCK="private"
           if [[ "$ASSET_MODE" == "private_store" ]]; then
-            SOURCE_COMMIT="$(git -C source-meta rev-parse HEAD)"
             SOURCE_ASSET_TREE="$(git -C source-meta rev-parse "HEAD:$ASSET_PATH")"
             MANIFEST_SHA="$(sha256sum "source-meta/$ASSET_PATH/manifest.json" | cut -d' ' -f1)"
             PREFIX="private-assets-${{ github.repository_id }}"
+            SOURCE_COMMIT="$(git -C source-meta rev-parse HEAD)"
             echo "source_commit=$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           else
-            SOURCE_COMMIT="public"
             SOURCE_ASSET_TREE="public"
             MANIFEST_SHA="$(sha256sum renderer/kit/manifest.json | cut -d' ' -f1)"
+            REMOTE_LOCK="$(python3 renderer/scripts/pipeline/polyhaven_cache_key.py --manifest renderer/kit/manifest.json)"
             PREFIX="public-assets"
             echo "source_commit=public" >> "$GITHUB_OUTPUT"
           fi
-          DIGEST="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$SOURCE_ASSET_TREE" "$MANIFEST_SHA" "$ASSET_PATH" "$FETCH_SHA" "$OPTIMIZER_SHA" "$BLENDER" | sha256sum | cut -d' ' -f1)"
+          DIGEST="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n%s\n%s\n' "$SOURCE_ASSET_TREE" "$MANIFEST_SHA" "$ASSET_PATH" "$FETCH_SHA" "$OPTIMIZER_SHA" "$SYNC_SHA" "$BLENDER" "$REMOTE_LOCK" | sha256sum | cut -d' ' -f1)"
           echo "key=$PREFIX-$DIGEST" >> "$GITHUB_OUTPUT"
       - name: Restore prepared asset cache
         id: asset-cache
@@ -292,49 +294,6 @@ jobs:
         run: |
           mkdir -p .render-assets
           python3 renderer/kit/fetch_kit.py --out .render-assets/assets
-      - name: Validate asset files and upstream checksums
-        run: |
-          python3 - <<'PY'
-          import hashlib, json
-          from pathlib import Path
-          root = Path(".render-assets/assets").resolve()
-          manifest = root / "manifest.json"
-          if not manifest.is_file():
-              raise SystemExit("asset manifest missing (cache may be incomplete)")
-          entries = json.loads(manifest.read_text(encoding="utf-8"))
-          if not isinstance(entries, list) or not entries:
-              raise SystemExit("asset manifest must be a non-empty list")
-          checked = checksums = 0
-          bases = {"models": "models", "textures": "textures", "hdri": "hdri"}
-          for entry in entries:
-              if entry.get("error"):
-                  raise SystemExit(f"asset fetch failed: {entry.get('id')}: {entry['error']}")
-              asset_id = entry.get("id")
-              kind = entry.get("type")
-              if not isinstance(asset_id, str) or kind not in bases:
-                  raise SystemExit(f"invalid asset identity: {entry}")
-              for rel in entry.get("files", []):
-                  path = Path(rel)
-                  if path.is_absolute() or ".." in path.parts:
-                      raise SystemExit(f"unsafe manifest path: {rel}")
-                  target = (root / path).resolve()
-                  if root not in target.parents or not target.is_file():
-                      raise SystemExit(f"missing or unsafe asset file: {rel}")
-                  checked += 1
-              asset_root = (root / bases[kind] / asset_id).resolve()
-              for rel, expected in (entry.get("md5") or {}).items():
-                  path = Path(rel)
-                  if path.is_absolute() or ".." in path.parts:
-                      raise SystemExit(f"unsafe checksum path: {asset_id}/{rel}")
-                  target = (asset_root / path).resolve()
-                  if asset_root not in target.parents or not target.is_file():
-                      raise SystemExit(f"missing or unsafe checksum file: {asset_id}/{rel}")
-                  actual = hashlib.md5(target.read_bytes()).hexdigest()
-                  if actual.lower() != str(expected).lower():
-                      raise SystemExit(f"checksum mismatch: {asset_id}/{rel}")
-                  checksums += 1
-          print(f"ASSET INVENTORY OK: {len(entries)} records, {checked} files, {checksums} MD5 checks")
-          PY
       - name: Cache Blender toolchain
         if: steps.asset-cache.outputs.cache-hit != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
@@ -351,14 +310,29 @@ jobs:
         run: |
           BLENDER_CACHE_DIR="$HOME/.cache/blender-4.5.18-linux-x64" \
             bash renderer/scripts/pipeline/install_blender.sh "$BLENDER_VERSION"
-      - name: Optimize unoptimized models once
+      - name: Rebuild optimized model variants once
         if: steps.asset-cache.outputs.cache-hit != 'true' && hashFiles('.render-assets/assets/models/**') != ''
         run: |
           xvfb-run -a -s "-screen 0 1280x540x24" \
             "$HOME/.cache/blender-4.5.18-linux-x64/blender" \
             --background --factory-startup --python-exit-code 1 \
             --python renderer/kit/optimize.py -- \
-            --assets .render-assets/assets --max-tris 45000 --max-tex 1024
+            --assets .render-assets/assets --max-tris 45000 --max-tex 1024 --force
+      - name: Rebuild complete file/hash inventory after optimization
+        run: |
+          python3 renderer/scripts/pipeline/sync_asset_manifest.py --assets .render-assets/assets
+      - name: Validate complete asset inventory and checksums
+        env:
+          ASSET_MODE: ${{ inputs.asset_mode }}
+        run: |
+          EXTRA=""
+          if [[ "$ASSET_MODE" == "private_store" ]]; then
+            EXTRA="--require-fonts"
+          fi
+          python3 renderer/scripts/pipeline/validate_asset_manifest.py \
+            --assets .render-assets/assets \
+            --catalog renderer/kit/manifest.json \
+            $EXTRA
       - name: Require valid prepared assets
         run: test -s .render-assets/assets/manifest.json
 
