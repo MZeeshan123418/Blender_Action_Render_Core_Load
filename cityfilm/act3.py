@@ -1,6 +1,6 @@
 """act3 — after the rain: S10 hatch, S11a ruins walk, S11b deer lobby, S11c fox office, S11d tree through bus, S12 planting, S13 time-lapse."""
 import bpy, math
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from . import bcommon as bc, geom, city, look, sets_aerial as SA, sets_street as SS, sets_roof as SR, sets_shelter as SHS, heroes, anim, fx, vehicles as V, nature, camera as C, crowd, quad
 from .shot import Shot, bake_walk, bake_still, to_local, prop_attached
 from . import materials as M
