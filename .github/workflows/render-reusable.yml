@@ -643,10 +643,11 @@ jobs:
             --chunks project/build/chunks \
             --out project/build/output/production-picture-master.mp4 \
             --work project/build/assemble --resolution-percentage "$PERCENT"
-          ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,duration \
-            -show_entries format=duration,size -of json \
-            project/build/output/production-picture-master.mp4 > project/build/output/media-info.json
-          test -s project/build/output/production-picture-master.mp4
+          python3 renderer/scripts/pipeline/verify_master.py \
+            --project-root project \
+            --master project/build/output/production-picture-master.mp4 \
+            --resolution-percentage "$PERCENT" \
+            --report project/build/output/media-info.json
       - name: Upload assembled picture master
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         with:
