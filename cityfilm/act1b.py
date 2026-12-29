@@ -19,7 +19,7 @@ def build_S03(sh):
     _roof_look(sh)
     mira = heroes.mira(sh.ch, 'child'); nana = heroes.nana(sh.ch); pico = heroes.pico(sh.ch)
     dx, dy = A['door']
-    nf = sh.nf
+    nf = sh.nf\n    fps = float(sh.sc.render.fps)
     # Nana: at the clothesline, hangs a cloth (arms up), then idle
     lp = A['line'][0]
     nana_pos = (lp[0] + 1.2, lp[1] - 0.7, 0)
@@ -37,7 +37,7 @@ def build_S03(sh):
     path = anim.Path([door, (dx - 2.2, dy - 1.8, 0), (3.0, -5.8, 0), stop, (-2.2, -3.6, 0), (-4.0, -0.3, 0)])
     d_walk1 = path.seg[0] + path.seg[1] + path.seg[2]
     d_walk2 = path.seg[3] + path.seg[4]
-    f_walk1 = int(d_walk1 / 1.25 * 24)
+    f_walk1 = int(d_walk1 / 1.25 * fps)
     f_pet0, f_pet1 = f_walk1 + 14, f_walk1 + 170
     period = anim.walk_period(1.25, mira.H)
     pet_pos, pet_yaw = stop, D2R * 95
@@ -46,16 +46,16 @@ def build_S03(sh):
     f = 1
     # phase 1: walk
     for f in range(1, f_walk1 + 1):
-        s = min(d_walk1, 1.25 * (f - 1) / 24.0)
+        s = min(d_walk1, 1.25 * sh.seconds(f))
         p, yaw = path.at(s)
-        act = anim.gait((f - 1) / 24.0, period, 1.25, mira.H, width=mira.width)
+        act = anim.gait(sh.seconds(f), period, 1.25, mira.H, width=mira.width)
         act['head'] = (0.05, 0, 0)
         mira.pose((p.x, p.y, 0), yaw, act); mira.rig.key(f)
     f = f_walk1 + 1
     for f in range(f_walk1 + 1, f_pet0 + 1):   # turn & crouch
         s = anim.smooth((f - f_walk1 - 1) / max(f_pet0 - f_walk1 - 1, 1))
-        stand = anim.idle((f - 1) / 24.0, mira.H, 9)
-        crouch = anim.crouch((f - 1) / 24.0, mira.H, depth=1.0)
+        stand = anim.idle(sh.seconds(f), mira.H, 9)
+        crouch = anim.crouch(sh.seconds(f), mira.H, depth=1.0)
         crouch['head'] = (0.55, 0, 0)
         crouch['hands'] = {'L': (0.18, 0.3, 0.55), 'R': (-0.05, 0.42, 0.62)}
         act = anim.blend_act(stand, crouch, s)
@@ -64,7 +64,7 @@ def build_S03(sh):
     # Pico trots in from the scarecrow side and meets her
     ppath = anim.Path([(-3.5, 4.0, 0), (-2.0, 0.5, 0), (pico_meet.x, pico_meet.y, 0)])
     pspd = 2.4
-    f_arrive = 1 + int(ppath.total / pspd * 24)
+    f_arrive = 1 + int(ppath.total / pspd * fps)
     from . import quad as Q
     def quad_gait(t, period_, speed, s_, duty=0.52, lift=0.05):
         u = (t / period_) % 1.0
@@ -83,9 +83,9 @@ def build_S03(sh):
         return dict(paws=paws, body=(0, 0, 0.006 * s_ * math.cos(TAU * 2 * u)), neck=(0, 0.5, 0.8), head=(0, 0.5, 0.3), wag=0.7, wag_t=t, tail_lift=0.3)
     TAU = math.tau
     for f in range(1, f_arrive + 1):
-        s = min(ppath.total, pspd * (f - 1) / 24.0)
+        s = min(ppath.total, pspd * sh.seconds(f))
         p, yaw = ppath.at(s)
-        pico.pose((p.x, p.y, 0), yaw, quad_gait((f - 1) / 24.0, 0.5, pspd, 1.0)); pico.rig.key(f)
+        pico.pose((p.x, p.y, 0), yaw, quad_gait(sh.seconds(f), 0.5, pspd, 1.0)); pico.rig.key(f)
     for f in range(max(f_arrive + 1, 1), nf + 1, 1):
         t = sh.seconds(f)
         # head up toward Mira while petted, then follow her
@@ -101,17 +101,17 @@ def build_S03(sh):
         crouch['hands'] = {'L': to_local(head_w + Vector((0.1, -0.05, -0.12)), pet_pos, pet_yaw), 'R': (to_local(head_w, pet_pos, pet_yaw)[0], to_local(head_w, pet_pos, pet_yaw)[1] + pet, to_local(head_w, pet_pos, pet_yaw)[2] + 0.04 + 0.04 * math.cos(t * 9.0))}
         mira.pose(pet_pos, pet_yaw, crouch); mira.rig.key(f)
     f_up = f_pet1 + 1
-    f_w2 = f_pet1 + int(d_walk2 / 1.2 * 24)
+    f_w2 = f_pet1 + int(d_walk2 / 1.2 * fps)
     for f in range(f_pet1 + 1, f_up + 16):  # stand up
         s = anim.smooth((f - f_pet1 - 1) / 15)
-        crouch = anim.crouch((f - 1) / 24.0, mira.H, depth=1.0); crouch['head'] = (0.55, 0, 0)
-        stand = anim.idle((f - 1) / 24.0, mira.H, 9)
+        crouch = anim.crouch(sh.seconds(f), mira.H, depth=1.0); crouch['head'] = (0.55, 0, 0)
+        stand = anim.idle(sh.seconds(f), mira.H, 9)
         mira.pose(pet_pos, pet_yaw, anim.blend_act(crouch, stand, s)); mira.rig.key(f)
     f_start2 = f_up + 17
     for f in range(f_start2, min(nf, f_w2) + 1):
-        s = min(d_walk2, 1.2 * (f - f_start2) / 24.0)
+        s = min(d_walk2, 1.2 * (sh.seconds(f) - sh.seconds(f_start2)))
         p, yaw = path.at(d_walk1 + s)
-        act = anim.gait((f - 1) / 24.0, anim.walk_period(1.2, mira.H), 1.2, mira.H, width=mira.width)
+        act = anim.gait(sh.seconds(f), anim.walk_period(1.2, mira.H), 1.2, mira.H, width=mira.width)
         mira.pose((p.x, p.y, 0), yaw, act); mira.rig.key(f)
     f_end_walk = min(nf, f_w2)
     for f in range(f_end_walk + 1, nf + 1):  # tend the tomatoes

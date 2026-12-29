@@ -1,72 +1,71 @@
-# Production Quality Gates
+# Blender Production Renderer — Seeds of Ash
 
-Projects advance only when each gate has evidence. Tailor numeric thresholds to the project, document exceptions and obtain approval.
+*The public render engine and an example animated-film project.*
 
-## Gate 0 — Scope and research
-- Approved project brief, audience, outcome, runtime and delivery specification.
-- Factual claims trace to reliable sources; uncertainty/simplifications are labeled.
-- Every asset has exact license and redistribution evidence.
-- Confidentiality and publication boundaries are explicit.
+This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is a real project and regression example; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
 
-## Gate 1 — Visual development
-- Visual thesis, reference analysis, visual bible and color script exist.
-- Character/environment scale, shape language, camera grammar, materials, lighting and motion are defined.
-- Storyboard/animatic communicates intent and pacing.
-- No hidden design decisions remain disguised as placeholders.
+## System architecture
 
-## Gate 2 — Vertical slice
-- Representative shot includes intended camera, model, rig, materials, lighting, FX and sound intent.
-- Close/mid/wide views meet the craft bar.
-- Geometry and animation survive camera, movement and lighting.
-- Render time and memory measured on target hardware/runner.
-- Director approves visual/technical direction before scale-out.
+| Repository | Role | Visibility |
+|---|---|---|
+| Blender-Store | Canonical asset vault, source assets, private references, provenance and internal production standards | Private |
+| This repository | Blender tooling, public project code, render orchestration, QA/assembly and explicitly public-safe assets | Public |
 
-## Gate 3 — Asset lock
-- Every used asset records creator, source, exact license, checksum and transformation history.
-- Original is preserved; adapted variants are versioned.
-- No broken dependencies, missing textures, wrong normal conventions or unsafe files.
-- Assets fit scene scale, style and quality; required attribution retained.
+**Private assets never belong in this repository.** The public manual workflow uses the public-safe CC0 kit only. A private caller in Blender-Store invokes the reusable render workflow with a read-only caller token; private assets and artifacts remain in that private caller's workflow context. See docs/architecture/ASSET_BOUNDARIES.md.
 
-## Gate 4 — Shot production
-- Planned shots built/rendered with deterministic settings and known seeds.
-- No missing/duplicate frame ranges, corrupt outputs or silent render failures.
-- Chunk frame range, FPS, dimensions, codec and checksum validated.
-- Outputs correspond to the intended scene, commit and render settings.
-- Contact sheets and representative full-resolution stills reviewed.
+## Current film
 
-## Gate 5 — Picture, sound and color
-- Edit order/runtime match approved plan; no gaps, overlaps, accidental black frames or broken fades.
-- Color/exposure and materials are consistent across cuts.
-- Dialogue intelligible; SFX/music balanced; transitions clean; loudness/peaks meet brief.
-- Captions match transcript and timing.
-- Titles, credits, graphics and safe margins reviewed.
+- Runtime target: approximately 5 minutes 23 seconds (including end credits).
+- Render frame: 1280×536, 24 fps, approximately 2.39:1.
+- Scene toolkit: Blender EEVEE and the cityfilm procedural environment/character/rig/vehicle/FX modules.
+- Timeline: film/timeline.py is the declared project timeline and the authoritative shot layout.
+- Public natural assets: kit/ fetches a public-safe Poly Haven profile; cityfilm/assets.py adapts natural models, HDRIs and PBR textures with procedural fallback.
+- Render farm: validate the declared project, build one scene per selected unit, parallelize frame chunks, verify coverage and assemble a picture master.
 
-## Gate 6 — Technical delivery
-- Master plays end-to-end and passes ffprobe/metadata checks.
-- Codec, dimensions, FPS, pixel format, duration and audio layout match brief.
-- Final render reviewed at intended playback size and rate.
-- No corrupt packets, missing frames, unwanted overlays or watermarks.
-- Project source/build reproducible from documented refs and commands.
+The existing film's contract is declared in production/project.json. New projects select their own timeline and builder; see docs/production/PROJECT_CONTRACT.md.
 
-## Gate 7 — Release clearance
-- Director approves the actual final master.
-- Rights, attribution, private data, metadata and third-party content cleared.
-- Public export audited for source leakage and private visual material.
-- Masters, captions, stems, source versions and QA evidence archived.
+## Repository map
 
+| Path | Responsibility |
+|---|---|
+| AGENTS.md | Mandatory implementor/agent operating standards |
+| docs/ | Asset boundaries, render farm, project contract, production and QA standards |
+| production/project.json | Machine-readable Seeds of Ash project manifest |
+| schemas/project.schema.json | Project manifest JSON Schema |
+| film/ | Screenplay, narration and authoritative timeline |
+| cityfilm/ | Procedural scene, character, rig, environment, look, vehicles and asset adaptation |
+| kit/ | Public-safe asset catalog, downloader, optimizer, acquisition policy and manifest schema |
+| scripts/pipeline/ | Project planning, Blender installer, asset sync/QA, chunk verification and final-master QA |
+| scripts/build_shot.py | Seeds of Ash-specific scene builder |
+| scripts/render_chunk.py | Frame-range rendering |
+| scripts/post/assemble.py | Chunk validation/assembly, title cards and subtitles |
+| scripts/audio/ | Narration preparation and procedural sound/music tools |
+| .github/workflows/render.yml | Public manual entry point; public-safe assets only |
+| .github/workflows/render-reusable.yml | Reusable worker/assembly pipeline |
+| .github/workflows/quality.yml | Static, project-contract and unit tests |
 
-## Mandatory creative approval rules
-- Gate 1 is incomplete without an annotated reference board, visual thesis with anti-patterns, color script and world/character design system.
-- Gate 2 requires a timed animatic and cold-viewer comprehension check; attractive stills are not an animatic.
-- Gate 2's vertical slice tests the hardest representative character/prop action, hero close/medium, wide context, lighting/material response and actual delivery framing. Review at thumbnail, playback and final resolution. No scale-out below production-ready.
-- Gate 4 requires a shot card for every render unit and continuity ledger for character, prop, geography, environment and motif state.
-- Gate 5 includes full-speed edit and sound review. Narration must correspond to the dramatic meaning of the image.
-- Gate 6 requires review of the exact decoded final master, not only source frames or chunks.
-- Gate 7 requires explicit picture, sound, factual, rights and publication approvals.
-  
-## Defect severity
-Blockers stop production/release. Major defects require correction before advancing a gate. Minor defects are tracked and may be accepted only by the responsible reviewer. Notes are optional. Record evidence, cause, owner and retest; do not merely record the symptom.
+## Run a public render
+
+Open **Actions → render → Run workflow**. Choose all for the full timeline or comma-separated render-unit IDs for a partial run. The current input is still named shots for compatibility. The planner validates IDs and bounds before creating the matrix. A full-timeline run triggers the picture-master assembler.
+
+Outputs:
+- Per-unit MP4 chunk artifacts with short retention.
+- production-picture-master after full timeline coverage and encoded metadata pass.
+
+The workflow creates a **picture master**. It includes narration/music only when a project audio mix is available at build/audio/mix.wav; audio creation remains a separate production stage.
+
+## Local workflow
+
+Run scripts/pipeline/validate_project.py, then scripts/pipeline/plan_chunks.py. For the public profile, use kit/fetch_kit.py and kit/optimize.py. Build the current film with scripts/build_all.sh, generate narration with scripts/audio/make_narration.py (requires the configured z-ai CLI), generate score/mix with scripts/audio/make_audio.py, and assemble with scripts/post/assemble.py.
+
+The production baseline is pinned to Blender 4.5.18. The official Blender build listing checked on 2026-12-29 also shows newer stable builds; this project stays on 4.5.18 until the compatibility gate in docs/decisions/0001_blender-version-policy.md passes.
+
+## Quality and creative direction
+
+A successful render job is not proof of visual quality. Follow docs/production/PRODUCTION_STANDARDS.md and docs/qa/VALIDATION.md: actual frame review, contact sheets, full-speed playback, rights verification and release clearance are required.
 
 
-## Creative review preview
-The manual `creative-review-preview` workflow builds a selected set of shots (default: S03, S09a, S12, S15, S16 and S17) and uploads a contact sheet plus representative QA stills. It is intended for early visual review after the workflow is available in the default branch. A preview pack is not a full-speed sequence or creative approval; reviewers must inspect performance, edit, sound and continuity separately.
+## Creative contract and review
+The project remains `development_prototype` until an actual preview is reviewed. Authored records are `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json`. Run `python3 scripts/pipeline/validate_creative.py` to verify their consistency with the timeline, narration and scene builders. Structural validation is not visual approval.
+
+The manual `creative-review-preview` workflow builds selected shots using the pinned Blender version and uploads a contact sheet and QA stills. Review composition, acting, contact, continuity, edit and sound at playback size before seeking picture approval.

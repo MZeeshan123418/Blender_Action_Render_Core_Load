@@ -44,7 +44,7 @@ def build_S14c(sh):
     koi = V.holo_koi(sh.fxc, 0, 0, 200, yaw=0.0, size=14, color=(0.4, 0.85, 1.0), ph=0.0)
     kpath = anim.Path([(-40, 60, 200), (0, 0, 195), (30, -60, 205)])
     for f in range(1, sh.nf + 1, 1):
-        p, yaw = kpath.at(2.5 * (f - 1) / 24.0)
+        p, yaw = kpath.at(2.5 * sh.seconds(f))
         koi.location = p; koi.rotation_euler = (0, 0.12 * math.sin(f * 0.07), yaw)
         koi.keyframe_insert('location', frame=f); koi.keyframe_insert('rotation_euler', frame=f)
     for i in range(12):

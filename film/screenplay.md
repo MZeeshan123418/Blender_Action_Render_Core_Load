@@ -70,7 +70,7 @@ Except us. Up on roof forty-one, Nana grew real tomatoes — illegally — in di
 (rarely speaks; soft)
 Seeds. From before the cities. Keep them alive and they'll keep you alive.
 
-*Mira turns one seed over in her palm and studies it. *Insert: her fingertip presses a single seed into the crate soil; hold as the first sprout emerges.**
+*Mira turns one seed over in her palm and studies it.*\n\n*Insert: her fingertip presses a single seed into the crate soil; hold as the first sprout emerges.*
 
 **NARRATOR (V.O.)**
 I thought she meant tomatoes. I was thirteen. What did I know about keeping anything alive?
@@ -101,7 +101,7 @@ Nobody declared the Silent War. It just arrived — the way weather does.
 *Fluorescent rows. Bunks. People grow lettuce under lamps in plastic trays. Time: Mira ages; Pico's muzzle goes grey; Nana lies still and Mira, 20 now, closes her grandmother's hand around the trowel.*
 
 **NARRATOR (V.O.)**
-Seven years under the street. We grew lettuce in plastic trays and called it a garden. Pico learned to sleep through the shelling. Nana never did.
+They told us it would be over by spring. It lasted seven years.\n\nSeven years under the street. We grew lettuce in plastic trays and called it a garden. Pico learned to sleep through the shelling. Nana never did.
 
 *(beat)*
 

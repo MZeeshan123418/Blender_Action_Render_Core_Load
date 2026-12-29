@@ -96,12 +96,12 @@ def _validate_code_contract(root: Path) -> list[str]:
                             left_hand_writes += 1
             if left_hand_writes > 1:
                 errors.append("S06 overwrites Mira's left-hand pose; the tin-clutch action must have one authoritative assignment")
-    # The shared shot framework must use the declared timeline FPS, not a hidden 24 fps.
-    shot_path = root / "cityfilm" / "shot.py"
-    if shot_path.is_file():
-        source = shot_path.read_text(encoding="utf-8")
-        if "self.sc.render.fps = 24" in source or "(f - 1) / 24.0" in source:
-            errors.append("cityfilm/shot.py hard-codes 24 fps instead of using film.timeline.FPS")
+    # All frame/time conversion in shot builders must use the project's declared FPS.
+    import re
+    time_paths = sorted((root / "cityfilm").glob("act*.py")) + [root / "cityfilm" / "shot.py"]
+    for path in time_paths:
+        if path.is_file() and re.search(r"/\\s*24(?:\\.0)?\\b|\\*\\s*24\\b", path.read_text(encoding="utf-8")):
+            errors.append(f"{path.relative_to(root)} contains a hard-coded 24-fps conversion")
     return errors
 
 
