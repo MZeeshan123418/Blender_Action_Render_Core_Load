@@ -1,11 +1,11 @@
 {
   "version": 1,
   "policy": "Public repository binaries are opt-in. Any additional binary or source asset requires an explicit rights review, content hash and license record.",
-  "support_files": [
-    "assets/fonts/README.md",
-    "assets/fonts/LICENSES/OFL-Liberation-Fonts.txt",
-    "assets/fonts/LICENSES/OFL-Noto-CJK.txt"
-  ],
+  "support_files": {
+    "assets/fonts/README.md": "d3d78a35d2b37e350855b25bb394b8ca3c68f312",
+    "assets/fonts/LICENSES/OFL-Liberation-Fonts.txt": "aba73e8a403084a93a245ca00e4a0db007886e0a",
+    "assets/fonts/LICENSES/OFL-Noto-CJK.txt": "d952d62c065f3f35fb83a173496e90b21525aef3"
+  },
   "assets": [
     {
       "path": "assets/fonts/LiberationSans-Bold.ttf",

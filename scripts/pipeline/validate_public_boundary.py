@@ -63,7 +63,10 @@ def validate_repository(root: Path) -> list[str]:
 
     assets = manifest.get("assets", [])
     allowlisted = {item["path"]: item for item in assets}
-    support = set(manifest.get("support_files", []))
+    support_entries = manifest.get("support_files", {})
+    if not isinstance(support_entries, dict):
+        return ["public support_files must map each license/notice path to a Git blob SHA-1"]
+    support = set(support_entries)
     try:
         result = subprocess.run(
             ["git", "ls-files", "-z"], cwd=root, check=True,
@@ -75,6 +78,18 @@ def validate_repository(root: Path) -> list[str]:
 
     errors.extend(check_paths(tracked, set(allowlisted), support))
     tracked_set = set(tracked)
+
+    for path, expected_blob in support_entries.items():
+        if path not in tracked_set:
+            errors.append(f"required public license/notice file is missing: {path}")
+            continue
+        try:
+            actual_blob = subprocess.check_output(["git", "hash-object", "--", path], cwd=root, text=True).strip()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            errors.append(f"{path}: cannot calculate Git blob hash: {exc}")
+            continue
+        if actual_blob != expected_blob:
+            errors.append(f"{path}: rights/notice content differs from the reviewed public allowlist")
 
     for path, item in allowlisted.items():
         if path not in tracked_set:
