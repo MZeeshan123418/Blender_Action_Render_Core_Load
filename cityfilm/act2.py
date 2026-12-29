@@ -129,10 +129,10 @@ def build_S07(sh):
     red_lights(sh.lights, sh.rng, n=3, f_on=1)
     targets = [(30, 130, 150, 36), (-45, 190, 120, 66), (80, 70, 180, 96)]
     for i, (x, y, z, f) in enumerate(targets):
-        fx.lance(sh.fxc, sh.mt, (x - 60, y + 300, 700), (x, y, z), width=1.2, f=f, dur=14)
-        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, dur=60, light_power=40000)
+        fx.lance(sh.fxc, sh.mt, (x - 60, y + 300, 700), (x, y, z), width=1.2, f=f, duration_seconds=0.58)
+        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, duration_seconds=2.5, light_power=40000)
         for k in range(6):
-            smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8)
+            smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8, duration_seconds=3.0)
     # shockwave dust racing toward the camera from the first hit
     dust = M.organic('dust', 0x4A4640, 0x5C564E, scale=1.0, rough=1.0)
     for k in range(10):
@@ -177,10 +177,10 @@ def build_S07b(sh):
     look.night(sc, sh.lights, key_power=0.35, accents=[])
     for k in range(3):
         x, y, z, f = 40 - k * 60, 120 + k * 140, 160, 30 + k * 40
-        fx.lance(sh.fxc, sh.mt, (x - 80, y + 300, 700), (x, y, z), width=1.5, f=f, dur=16)
-        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=18, f=f + 1, dur=90, light_power=60000)
+        fx.lance(sh.fxc, sh.mt, (x - 80, y + 300, 700), (x, y, z), width=1.5, f=f, duration_seconds=0.67)
+        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=18, f=f + 1, duration_seconds=3.75, light_power=60000)
         for j in range(5):
-            smoke_puff(sh.fxc, (x + sh.rng.uniform(-10, 10), y + sh.rng.uniform(-10, 10), z + 6), r=10.0, f=f + 6 + j * 10, dur=120)
+            smoke_puff(sh.fxc, (x + sh.rng.uniform(-10, 10), y + sh.rng.uniform(-10, 10), z + 6), r=10.0, f=f + 6 + j * 10, duration_seconds=5.0)
     for i in range(60):
         d = V.drone(sh.fxc, sh.mt, 0, 0, 0, size=2.6, color=sh.mt['neon_red'])
         lane_y = -120 + (i % 12) * 40
@@ -203,10 +203,10 @@ def build_S07c(sh):
         f = geom.sphere('fire', 0.7, 8, 6, (x, y, 0.7), mat=M.emissive('fire_e', 0xff6a10, 2.2), coll=sh.fxc, scale=(1, 1, 1.4))
         f.visible_shadow = False
         L = bc.point_light('fire_l', sh.lights, (x, y, 1.6), (1.0, 0.5, 0.15), 700, 0.5); L.data.use_shadow = False
-        fx.light_pulse(L, 700, 0.37, i * 0.7, lo=0.6)
+        fx.light_pulse(L, 700, 0.85, i * 0.7, lo=0.6)
         for k in range(3):
-            smoke_puff(sh.fxc, (x, y, 2.0 + k * 3), r=1.2, f=1, dur=400)
-    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 1.0), size=(0.01, 0.03), speed=0.006, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.2)
+            smoke_puff(sh.fxc, (x, y, 2.0 + k * 3), r=1.2, f=1, duration_seconds=8.0)
+    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 1.0), size=(0.01, 0.03), speed=0.55, direction='rise', lifetime=7.0, wind=(0.08, 0.025), fade_seconds=0.8, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.12)
     look.night(sc, sh.lights, key_power=0.25, accents=[])
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.03, 0.02), 0.4), mist=(10, 300), exposure=0.2)
     cam = sh.cam(lens=35)

@@ -81,7 +81,7 @@ def build_S11a(sh):
         s = 0.9 * t
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, 0), yaw, quad.gait(t, 0.55, 0.9, 1.0, lift=0.025, x=0.07)); pico.rig.key(f)
-    fx.drift(sh.fxc, sh.mt, 'ash', 90, (-12, A['y0'] - 6, 0.5, 12, A['y0'] + 50, 5.0), size=(0.012, 0.03), speed=0.003, seed=10, mat=M.flat('ash_m', 0xDDDDDD, 0.9), sway=0.25)
+    fx.drift(sh.fxc, sh.mt, 'ash', 90, (-12, A['y0'] - 6, 0.5, 12, A['y0'] + 50, 5.0), size=(0.012, 0.03), speed=0.18, direction='fall', lifetime=20.0, wind=(0.025, 0.01), fade_seconds=1.2, seed=10, mat=M.flat('ash_m', 0xDDDDDD, 0.9), sway=0.18)
     _fog_look(sh, exposure=0.1, fog_amount=0.32, mist=(10, 160))
     cam = sh.cam(lens=32)
     C.move(cam, [((-2.0, A['y0'] - 1.0, 1.7), (-1.0, A['y0'] + 26, 3.0)), ((-1.2, A['y0'] + 5.0, 1.65), (-0.8, A['y0'] + 38, 2.4))], 1, sh.nf, ease=anim.smoother, shake=0.01, freq=0.5, seed=61)
@@ -134,7 +134,7 @@ def build_S11b(sh):
         d1.rig.key(f)
         d2.pose((3.2, 3.0, 0), 2.9, dict(head=(0, 0.3, -0.8 + 0.02 * math.sin(t * 0.7)), neck=(0, 0.25, -0.7), tail_lift=0.2 * math.sin(t * 1.7 + 1)))
         d2.rig.key(f)
-    fx.drift(sh.fxc, sh.mt, 'dust', 60, (-10, -8, 0.3, 10, 8, 4.5), size=(0.01, 0.025), speed=0.0012, seed=12, mat=M.flat('dust_m', 0xFFFFF0, 0.9), sway=0.3)
+    fx.drift(sh.fxc, sh.mt, 'dust', 60, (-10, -8, 0.3, 10, 8, 4.5), size=(0.01, 0.025), speed=0.65, direction='fall', lifetime=6.0, wind=(0.04, 0.015), fade_seconds=0.65, seed=12, mat=M.flat('dust_m', 0xFFFFF0, 0.9), sway=0.12)
     _fog_look(sh, exposure=-0.1, fog_amount=0.14, mist=(8, 300))
     look.foggy(sh.sc, sh.lights, sun_dir=(0.35, 0.75, -0.5), color=(1.0, 0.85, 0.7), power=5.5, strength=0.5)
     cam = sh.cam(lens=40)

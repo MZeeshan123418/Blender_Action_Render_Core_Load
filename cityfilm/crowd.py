@@ -74,7 +74,7 @@ def stander(coll, rng, f0, f1, x, y, yaw, H=None, act_fn=None, hero=False, **kw)
     ch = Hm.Human(coll, f's{rng.randint(0, 99999)}', **base)
     seed = rng.randint(0, 999)
     for f in range(int(f0), int(f1) + 1, 2):
-        t = (f - f0) / 24.0
+        t = (f - f0) / float(timeline.FPS)
         act = act_fn(t, anim.idle(t, H, seed)) if act_fn else anim.idle(t, H, seed)
         ch.pose((x, y, 0), yaw, act)
         ch.rig.key(f)

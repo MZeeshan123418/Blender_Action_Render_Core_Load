@@ -134,12 +134,18 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
             d = Vector((math.sin(ang), math.cos(ang), 0))
             n = Vector((math.cos(ang), -math.sin(ang), 0))
             base = n * rng2.uniform(-120, 120)
-            sp = rng2.uniform(0.0015, 0.003)
+            cycles_per_frame = rng2.uniform(0.0015, 0.003)
+            cycles_per_second = cycles_per_frame * float(timeline.FPS)
             ph = rng2.random()
+            seconds = f'((frame-1)/{float(timeline.FPS):.8f})'
+            phase = f'fmod(({seconds})*{cycles_per_second:.7f}+{ph:.3f},1.0)'
             for axis in (0, 1):
                 fc = f.driver_add('location', axis)
                 fc.driver.type = 'SCRIPTED'
-                fc.driver.expression = f'{base[axis]:.1f} + {d[axis]:.4f} * (fmod(frame*{sp:.6f} + {ph:.3f}, 1.0) * 500 - 250)'
+                fc.driver.expression = f'{base[axis]:.1f} + {d[axis]:.4f} * (({phase}) * 500 - 250)'
+            fade = f'max(0,min(1,({phase})/0.07,(1.0-({phase}))/0.07))'
+            for axis in range(3):
+                fc = f.driver_add('scale', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = fade
     return RA
 
 

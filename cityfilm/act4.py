@@ -48,7 +48,7 @@ def build_S14c(sh):
         koi.location = p; koi.rotation_euler = (0, 0.12 * math.sin(f * 0.07), yaw)
         koi.keyframe_insert('location', frame=f); koi.keyframe_insert('rotation_euler', frame=f)
     for i in range(12):
-        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), sh.rng.uniform(150, 230), size=1.2, rise=0.08, ph=sh.rng.random())
+        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), (z0 := sh.rng.uniform(150, 230)), size=1.2, rise=0.55, duration=10.0, ceiling_z=z0 + 7.0, wind=(0.8, -0.25), ph=sh.rng.random())
     _dusk_look(sh, exposure=0.0, fog_amount=0.2, mist=(60, 700))
     cam = sh.cam(lens=50)
     C.move(cam, [((20, -80, 195), (-10, 20, 198)), ((12, -50, 198), (0, -10, 198))], 1, sh.nf, ease=anim.smoother, shake=0.0, seed=103)
@@ -130,9 +130,9 @@ def build_S15b(sh):
                       geom.sphere('bh', 1, 6, 4, (0, 0.06, 0.08), scale=(0.03, 0.03, 0.03), mat=M.flat('sparrow_h', 0x4A3A2A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, 0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, -0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc)])
-        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(frame*0.05 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(frame*0.043 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(frame*0.5 + {i * 0.7}))')):
+        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/24.0)*1.2 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/24.0)*1.032 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(((frame-1)/24.0)*12.0 + {i * 0.7}))')):
             fc = b.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
-        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(frame*0.03 + {i})'
+        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(((frame-1)/24.0)*0.72 + {i})'
         birds.append(b)
     _dusk_look(sh, exposure=0.0, fog_amount=0.15, mist=(10, 120))
     cam = sh.cam(lens=50, fstop=2.8)
@@ -233,9 +233,21 @@ def build_S17(sh):
         y['head'] = (0.05 * math.sin(t * 0.6), 0.2 * math.sin(t * 0.3), 0)
         yuna.pose((sp[0] - 0.5, sp[1], 0), syaw, y); yuna.rig.key(f)
         tama.pose((sp[0] + 1.3, sp[1] + 0.6, 0), 2.5, dict(head=(0, 0.6, -0.2), neck=(0, 0.5, 0.6), wag=0.4, wag_t=t)); tama.rig.key(f)
-    for i in range(40):
-        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(10, 80), sh.rng.uniform(-60, 60), size=sh.rng.uniform(0.6, 1.2), rise=sh.rng.uniform(0.05, 0.12), ph=sh.rng.random())
-    fx.drift(sh.fxc, sh.mt, 'fly', 60, (-12, -9, 0.3, 12, 10, 4.0), size=(0.012, 0.02), speed=0.002, seed=14, mat=M.emissive('firefly', 0xD8FF70, 12), sway=0.6)
+    # Lanterns launch from the rooftop after the shared look. All spawn above the roof,
+    # rise under a common wind field and fade before leaving the shot's sky domain.
+    for i in range(24):
+        lx = sp[0] + sh.rng.uniform(-7.0, 7.0)
+        ly = sp[1] + sh.rng.uniform(-3.0, 7.0)
+        lz = 2.2 + sh.rng.uniform(0.1, 0.35)
+        launch = 48 + (i % 12) * 2
+        V.lantern(sh.fxc, lx, ly, lz, size=sh.rng.uniform(0.55, 0.9),
+                  rise=sh.rng.uniform(1.1, 1.6), duration=8.0,
+                  ceiling_z=17.0, wind=(0.16, 0.07), response_time=0.9,
+                  launch_frame=launch, ph=sh.rng.random())
+    fx.drift(sh.fxc, sh.mt, 'fly', 36, (-12, -9, 0.3, 12, 10, 4.0),
+             size=(0.012, 0.02), speed=0.04, direction='hover', lifetime=9.0,
+             wind=(0.015, 0.012), fade_seconds=1.1, seed=14,
+             mat=M.emissive('firefly', 0xD8FF70, 12), sway=0.12)
     look.night(sc, sh.lights, key_power=1.6, accents=[((-14, -8, 10), (1.0, 0.25, 0.6), 1400, 10), ((14, 6, 8), (0.2, 0.8, 1.0), 1200, 9)])
     sh.look(res=(1280, 536), spp=4, glare=(0.9, 8, 0.35), fog=((0.03, 0.035, 0.06), 0.3), mist=(10, 900), exposure=0.6)
     cam = sh.cam(lens=35)
