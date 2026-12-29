@@ -99,9 +99,11 @@ def _validate_code_contract(root: Path) -> list[str]:
     # All frame/time conversion in shot builders must use the project's declared FPS.
     import re
     time_paths = sorted((root / "cityfilm").glob("act*.py")) + [root / "cityfilm" / "shot.py"]
+    fps_pattern = re.compile(r"/\s*24(?:\.0)?\b|\*\s*24\b")
     for path in time_paths:
-        if path.is_file() and re.search(r"/\\s*24(?:\\.0)?\\b|\\*\\s*24\\b", path.read_text(encoding="utf-8")):
+        if path.is_file() and fps_pattern.search(path.read_text(encoding="utf-8")):
             errors.append(f"{path.relative_to(root)} contains a hard-coded 24-fps conversion")
+
     return errors
 
 
