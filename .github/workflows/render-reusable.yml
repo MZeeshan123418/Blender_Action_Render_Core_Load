@@ -80,12 +80,15 @@ jobs:
     timeout-minutes: 15
     outputs:
       matrix: ${{ steps.plan.outputs.matrix }}
+      shot_matrix: ${{ steps.plan.outputs.shot_matrix }}
+      full_timeline: ${{ steps.plan.outputs.full_timeline }}
       fps: ${{ steps.plan.outputs.fps }}
       chunk_count: ${{ steps.plan.outputs.chunk_count }}
     steps:
       - name: Validate dispatch inputs
         env:
           PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+          CALLER_REPOSITORY: ${{ github.repository }}
           ASSET_MODE: ${{ inputs.asset_mode }}
           ASSET_REPOSITORY: ${{ inputs.asset_repository }}
           ASSET_REF: ${{ inputs.asset_ref }}
@@ -105,15 +108,19 @@ jobs:
               value = int(raw)
               if not low <= value <= high:
                   raise SystemExit(f"{name} must be in {low}..{high}")
-          for name in ("PROJECT_REPOSITORY",):
+          for name in ("PROJECT_REPOSITORY", "CALLER_REPOSITORY"):
               if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", os.environ[name]):
                   raise SystemExit(f"{name} must be owner/repository")
+          caller_owner = os.environ["CALLER_REPOSITORY"].split("/", 1)[0].lower()
+          project_owner = os.environ["PROJECT_REPOSITORY"].split("/", 1)[0].lower()
+          if project_owner != caller_owner:
+              raise SystemExit("PROJECT_REPOSITORY must belong to the caller repository owner")
           mode = os.environ["ASSET_MODE"]
           if mode not in {"public_cc0", "private_store"}:
               raise SystemExit("ASSET_MODE must be public_cc0 or private_store")
           if mode == "private_store":
-              if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", os.environ["ASSET_REPOSITORY"]):
-                  raise SystemExit("ASSET_REPOSITORY must be owner/repository for private_store")
+              if os.environ["ASSET_REPOSITORY"].lower() != os.environ["CALLER_REPOSITORY"].lower():
+                  raise SystemExit("private_store assets must be read from the caller repository using its read-only GITHUB_TOKEN")
               from pathlib import PurePosixPath
               p = PurePosixPath(os.environ["ASSET_PATH"])
               if p.is_absolute() or ".." in p.parts or not p.parts:
@@ -136,7 +143,8 @@ jobs:
           ref: ${{ inputs.renderer_ref }}
           path: renderer
           persist-credentials: false
-      - name: Check out project source
+      - name: Check out project source with caller or scoped token
+        continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: ${{ inputs.project_repository }}
@@ -144,6 +152,24 @@ jobs:
           token: ${{ secrets.project_read_token || github.token }}
           path: project
           persist-credentials: false
+      - name: Fall back to anonymous checkout for public project source
+        if: inputs.project_repository != github.repository
+        env:
+          PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+          PROJECT_REF: ${{ inputs.project_ref }}
+        run: |
+          set -euo pipefail
+          if git -C project rev-parse --verify HEAD >/dev/null 2>&1; then
+            echo "Project source is already checked out."
+            exit 0
+          fi
+          rm -rf project
+          mkdir -p project
+          git -C project init
+          git -C project remote add origin "https://github.com/$PROJECT_REPOSITORY.git"
+          git -C project fetch --depth=1 origin "$PROJECT_REF"
+          git -C project checkout --detach FETCH_HEAD
+          rm -rf project/.git
       - name: Validate project contract
         run: python3 renderer/scripts/pipeline/validate_project.py --project-root project
       - name: Build bounded timeline matrix
@@ -158,21 +184,16 @@ jobs:
             --chunk-size "$CHUNK_SIZE" \
             --output "$RUNNER_TEMP/plan.json" \
             --github-output "$GITHUB_OUTPUT"
-          python3 - "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT" <<'PY'
-          import json, sys
-          plan = json.load(open(sys.argv[1], encoding="utf-8"))
-          print(f"fps={plan['fps']}")
-          PY
 
   prepare-assets:
-    name: prepare-assets-once
+    name: prepare-and-cache-asset-profile
     needs: plan
     runs-on: ubuntu-latest
     timeout-minutes: 150
     outputs:
       asset_cache_key: ${{ steps.asset-key.outputs.key }}
     env:
-      BLENDER_CACHE_DIR: ~/.cache/blender-4.5.18-linux-x64
+      BLENDER_VERSION: ${{ inputs.blender_version }}
       ASSET_MODE: ${{ inputs.asset_mode }}
       ASSET_REPOSITORY: ${{ inputs.asset_repository }}
       ASSET_REF: ${{ inputs.asset_ref }}
@@ -185,8 +206,48 @@ jobs:
           ref: ${{ inputs.renderer_ref }}
           path: renderer
           persist-credentials: false
-      - name: Prepare private asset checkout
+      - name: Read private asset revision and manifest
         if: inputs.asset_mode == 'private_store'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: ${{ inputs.asset_repository }}
+          ref: ${{ inputs.asset_ref }}
+          token: ${{ github.token }}
+          path: source-meta
+          sparse-checkout: assets/manifest.json
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Compute immutable prepared-asset cache key
+        id: asset-key
+        run: |
+          set -euo pipefail
+          OPTIMIZER_SHA="$(sha256sum renderer/kit/optimize.py | cut -d' ' -f1)"
+          FETCH_SHA="$(sha256sum renderer/kit/fetch_kit.py | cut -d' ' -f1)"
+          BLENDER="$BLENDER_VERSION"
+          if [[ "$ASSET_MODE" == "private_store" ]]; then
+            SOURCE_COMMIT="$(git -C source-meta rev-parse HEAD)"
+            MANIFEST_SHA="$(sha256sum source-meta/assets/manifest.json | cut -d' ' -f1)"
+            PREFIX="private-assets-${{ github.repository_id }}"
+            echo "source_commit=$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
+          else
+            SOURCE_COMMIT="public"
+            MANIFEST_SHA="$(sha256sum renderer/kit/manifest.json | cut -d' ' -f1)"
+            PREFIX="public-assets"
+            echo "source_commit=public" >> "$GITHUB_OUTPUT"
+          fi
+          DIGEST="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$SOURCE_COMMIT" "$MANIFEST_SHA" "$ASSET_PATH" "$FETCH_SHA" "$OPTIMIZER_SHA" "$BLENDER" | sha256sum | cut -d' ' -f1)"
+          echo "key=$PREFIX-$DIGEST" >> "$GITHUB_OUTPUT"
+      - name: Restore prepared asset cache
+        id: asset-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: .render-assets
+          key: ${{ steps.asset-key.outputs.key }}
+      - name: Remove temporary metadata checkout after cache hit
+        if: inputs.asset_mode == 'private_store' && steps.asset-cache.outputs.cache-hit == 'true'
+        run: rm -rf source-meta
+      - name: Check out full private asset store on cache miss
+        if: inputs.asset_mode == 'private_store' && steps.asset-cache.outputs.cache-hit != 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: ${{ inputs.asset_repository }}
@@ -194,12 +255,12 @@ jobs:
           token: ${{ github.token }}
           path: source-store
           persist-credentials: false
-      - name: Copy only the approved asset directory
-        if: inputs.asset_mode == 'private_store'
+      - name: Copy only the approved private asset directory
+        if: inputs.asset_mode == 'private_store' && steps.asset-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import os, shutil
+          import os, shutil, subprocess
           from pathlib import Path, PurePosixPath
           rel = PurePosixPath(os.environ["ASSET_PATH"])
           if rel.is_absolute() or ".." in rel.parts or not rel.parts:
@@ -208,36 +269,48 @@ jobs:
           base = Path("source-store").resolve()
           if base not in source.parents or not source.is_dir():
               raise SystemExit("asset path is missing or escapes the checked-out repository")
+          for item in source.rglob("*"):
+              if item.is_symlink():
+                  try:
+                      item.resolve().relative_to(source)
+                  except ValueError:
+                      raise SystemExit(f"asset symlink escapes asset root: {item}")
           target = Path(".render-assets/assets")
           target.parent.mkdir(parents=True, exist_ok=True)
           shutil.copytree(source, target, symlinks=False)
           Path(".render-assets/asset-source-commit.txt").write_text(
-              __import__("subprocess").check_output(["git", "-C", "source-store", "rev-parse", "HEAD"], text=True).strip() + "\n",
+              subprocess.check_output(["git", "-C", "source-store", "rev-parse", "HEAD"], text=True).strip() + "\n",
               encoding="utf-8",
           )
           shutil.rmtree("source-store")
+          shutil.rmtree("source-meta", ignore_errors=True)
           PY
-      - name: Fetch public CC0 profile
-        if: inputs.asset_mode == 'public_cc0'
+      - name: Fetch public CC0 profile on cache miss
+        if: inputs.asset_mode == 'public_cc0' && steps.asset-cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p .render-assets
           python3 renderer/kit/fetch_kit.py --out .render-assets/assets
-      - name: Validate fetched asset inventory
+      - name: Validate asset files and upstream checksums
         run: |
           python3 - <<'PY'
-          import json
+          import hashlib, json
           from pathlib import Path
           root = Path(".render-assets/assets").resolve()
           manifest = root / "manifest.json"
           if not manifest.is_file():
-              raise SystemExit("asset manifest missing")
+              raise SystemExit("asset manifest missing (cache may be incomplete)")
           entries = json.loads(manifest.read_text(encoding="utf-8"))
           if not isinstance(entries, list) or not entries:
               raise SystemExit("asset manifest must be a non-empty list")
-          checked = 0
+          checked = checksums = 0
+          bases = {"models": "models", "textures": "textures", "hdri": "hdri"}
           for entry in entries:
               if entry.get("error"):
                   raise SystemExit(f"asset fetch failed: {entry.get('id')}: {entry['error']}")
+              asset_id = entry.get("id")
+              kind = entry.get("type")
+              if not isinstance(asset_id, str) or kind not in bases:
+                  raise SystemExit(f"invalid asset identity: {entry}")
               for rel in entry.get("files", []):
                   path = Path(rel)
                   if path.is_absolute() or ".." in path.parts:
@@ -246,46 +319,140 @@ jobs:
                   if root not in target.parents or not target.is_file():
                       raise SystemExit(f"missing or unsafe asset file: {rel}")
                   checked += 1
-          print(f"ASSET INVENTORY OK: {len(entries)} records, {checked} files")
+              asset_root = (root / bases[kind] / asset_id).resolve()
+              for rel, expected in (entry.get("md5") or {}).items():
+                  path = Path(rel)
+                  if path.is_absolute() or ".." in path.parts:
+                      raise SystemExit(f"unsafe checksum path: {asset_id}/{rel}")
+                  target = (asset_root / path).resolve()
+                  if asset_root not in target.parents or not target.is_file():
+                      raise SystemExit(f"missing or unsafe checksum file: {asset_id}/{rel}")
+                  actual = hashlib.md5(target.read_bytes()).hexdigest()
+                  if actual.lower() != str(expected).lower():
+                      raise SystemExit(f"checksum mismatch: {asset_id}/{rel}")
+                  checksums += 1
+          print(f"ASSET INVENTORY OK: {len(entries)} records, {checked} files, {checksums} MD5 checks")
           PY
-      - name: Cache verified Blender toolchain
+      - name: Cache Blender toolchain
+        if: steps.asset-cache.outputs.cache-hit != 'true'
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: ~/.cache/blender-4.5.18-linux-x64
           key: blender-linux-4.5.18
-      - name: Install pinned Blender build
-        run: |
-          BLENDER_CACHE_DIR="$HOME/.cache/blender-4.5.18-linux-x64" \
-            bash renderer/scripts/pipeline/install_blender.sh "${{ inputs.blender_version }}"
-      - name: Optimize models once before fan-out
-        if: hashFiles('.render-assets/assets/models/**') != ''
+      - name: Install display and GL dependencies
+        if: steps.asset-cache.outputs.cache-hit != 'true'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
+      - name: Install pinned Blender for asset optimization
+        if: steps.asset-cache.outputs.cache-hit != 'true'
+        run: |
+          BLENDER_CACHE_DIR="$HOME/.cache/blender-4.5.18-linux-x64" \
+            bash renderer/scripts/pipeline/install_blender.sh "$BLENDER_VERSION"
+      - name: Optimize unoptimized models once
+        if: steps.asset-cache.outputs.cache-hit != 'true' && hashFiles('.render-assets/assets/models/**') != ''
+        run: |
           xvfb-run -a -s "-screen 0 1280x540x24" \
             "$HOME/.cache/blender-4.5.18-linux-x64/blender" \
             --background --factory-startup --python-exit-code 1 \
             --python renderer/kit/optimize.py -- \
             --assets .render-assets/assets --max-tris 45000 --max-tex 1024
-      - name: Choose asset cache key
-        id: asset-key
+      - name: Require valid prepared assets
+        run: test -s .render-assets/assets/manifest.json
+
+  build-scenes:
+    name: build-render-unit-scene
+    needs: [plan, prepare-assets]
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      max-parallel: ${{ inputs.max_parallel }}
+      matrix: ${{ fromJSON(needs.plan.outputs.shot_matrix) }}
+    env:
+      BLENDER_VERSION: ${{ inputs.blender_version }}
+      SHOT: ${{ matrix.shot }}
+      ASSET_CACHE_KEY: ${{ needs.prepare-assets.outputs.asset_cache_key }}
+    steps:
+      - name: Check out renderer tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: MZeeshan123418/Blender_Action_Render_Core_Load
+          ref: ${{ inputs.renderer_ref }}
+          path: renderer
+          persist-credentials: false
+      - name: Check out project source with caller or scoped token
+        continue-on-error: true
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          repository: ${{ inputs.project_repository }}
+          ref: ${{ inputs.project_ref }}
+          token: ${{ secrets.project_read_token || github.token }}
+          path: project
+          persist-credentials: false
+      - name: Fall back to anonymous checkout for public project source
+        if: inputs.project_repository != github.repository
+        env:
+          PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+          PROJECT_REF: ${{ inputs.project_ref }}
         run: |
-          if [[ "$ASSET_MODE" == "private_store" ]]; then
-            KEY_SHA="$(cat .render-assets/asset-source-commit.txt)"
-            echo "key=private-assets-${{ github.repository_id }}-$KEY_SHA" >> "$GITHUB_OUTPUT"
-          else
-            HASH="$(sha256sum renderer/kit/manifest.json | cut -d' ' -f1)"
-            echo "key=public-assets-$HASH" >> "$GITHUB_OUTPUT"
+          set -euo pipefail
+          if git -C project rev-parse --verify HEAD >/dev/null 2>&1; then
+            echo "Project source is already checked out."
+            exit 0
           fi
-      - name: Cache prepared assets
+          rm -rf project
+          mkdir -p project
+          git -C project init
+          git -C project remote add origin "https://github.com/$PROJECT_REPOSITORY.git"
+          git -C project fetch --depth=1 origin "$PROJECT_REF"
+          git -C project checkout --detach FETCH_HEAD
+          rm -rf project/.git
+      - name: Restore prepared assets
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: .render-assets
-          key: ${{ steps.asset-key.outputs.key }}
+          key: ${{ env.ASSET_CACHE_KEY }}
+      - name: Require restored asset manifest
+        run: test -s .render-assets/assets/manifest.json
+      - name: Restore Blender toolchain
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: ~/.cache/blender-4.5.18-linux-x64
+          key: blender-linux-4.5.18
+      - name: Install Blender if cache is empty
+        run: |
+          BLENDER_CACHE_DIR="$HOME/.cache/blender-4.5.18-linux-x64" \
+            bash renderer/scripts/pipeline/install_blender.sh "$BLENDER_VERSION"
+      - name: Install scene-build display and GL dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 >/dev/null
+      - name: Configure project and asset roots
+        run: |
+          echo "PRODUCTION_PROJECT_ROOT=$GITHUB_WORKSPACE/project" >> "$GITHUB_ENV"
+          echo "CITYFILM_ASSETS=$GITHUB_WORKSPACE/.render-assets/assets" >> "$GITHUB_ENV"
+      - name: Build render-unit scene once
+        working-directory: project
+        run: |
+          set -euo pipefail
+          BUILDER="$(python3 -c 'import json; print(json.load(open("production/project.json"))["builder"]["entrypoint"])')"
+          test -f "$BUILDER"
+          "$HOME/.cache/blender-4.5.18-linux-x64/blender" \
+            --background --factory-startup --python-exit-code 1 \
+            --python "$BUILDER" -- "$SHOT" --out build
+          test -s "build/shots/$SHOT.blend"
+      - name: Upload prebuilt shot scene
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: scene-${{ matrix.shot }}
+          path: project/build/shots/${{ matrix.shot }}.blend
+          retention-days: 3
+          if-no-files-found: error
 
   render:
     name: render
-    needs: [plan, prepare-assets]
+    needs: [plan, prepare-assets, build-scenes]
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:
@@ -308,7 +475,8 @@ jobs:
           ref: ${{ inputs.renderer_ref }}
           path: renderer
           persist-credentials: false
-      - name: Check out project source
+      - name: Check out project source with caller or scoped token
+        continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: ${{ inputs.project_repository }}
@@ -316,6 +484,24 @@ jobs:
           token: ${{ secrets.project_read_token || github.token }}
           path: project
           persist-credentials: false
+      - name: Fall back to anonymous checkout for public project source
+        if: inputs.project_repository != github.repository
+        env:
+          PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+          PROJECT_REF: ${{ inputs.project_ref }}
+        run: |
+          set -euo pipefail
+          if git -C project rev-parse --verify HEAD >/dev/null 2>&1; then
+            echo "Project source is already checked out."
+            exit 0
+          fi
+          rm -rf project
+          mkdir -p project
+          git -C project init
+          git -C project remote add origin "https://github.com/$PROJECT_REPOSITORY.git"
+          git -C project fetch --depth=1 origin "$PROJECT_REF"
+          git -C project checkout --detach FETCH_HEAD
+          rm -rf project/.git
       - name: Restore prepared asset cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
@@ -350,18 +536,11 @@ jobs:
           echo "shot=$SHOT" >> "$GITHUB_OUTPUT"
           echo "f0=$F0" >> "$GITHUB_OUTPUT"
           echo "f1=$F1" >> "$GITHUB_OUTPUT"
-      - name: Build shot scene
-        working-directory: project
-        env:
-          SHOT: ${{ steps.chunk.outputs.shot }}
-        run: |
-          set -euo pipefail
-          BUILDER="$(python3 -c 'import json; print(json.load(open("production/project.json"))["builder"]["entrypoint"])')"
-          test -f "$BUILDER"
-          "$HOME/.cache/blender-4.5.18-linux-x64/blender" \
-            --background --factory-startup --python-exit-code 1 \
-            --python "$BUILDER" -- "$SHOT" --out build
-          test -s "build/shots/$SHOT.blend"
+      - name: Download prebuilt shot scene
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # actions/download-artifact v8.0.2
+        with:
+          name: scene-${{ steps.chunk.outputs.shot }}
+          path: project/build/shots
       - name: Render frame range
         working-directory: project
         env:
@@ -397,7 +576,7 @@ jobs:
   assemble:
     name: verify-and-assemble-picture-master
     needs: [plan, render]
-    if: needs.render.result == 'success' && inputs.shots == 'all'
+    if: needs.render.result == 'success' && needs.plan.outputs.full_timeline == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -408,7 +587,8 @@ jobs:
           ref: ${{ inputs.renderer_ref }}
           path: renderer
           persist-credentials: false
-      - name: Check out project source
+      - name: Check out project source with caller or scoped token
+        continue-on-error: true
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
         with:
           repository: ${{ inputs.project_repository }}
@@ -416,6 +596,24 @@ jobs:
           token: ${{ secrets.project_read_token || github.token }}
           path: project
           persist-credentials: false
+      - name: Fall back to anonymous checkout for public project source
+        if: inputs.project_repository != github.repository
+        env:
+          PROJECT_REPOSITORY: ${{ inputs.project_repository }}
+          PROJECT_REF: ${{ inputs.project_ref }}
+        run: |
+          set -euo pipefail
+          if git -C project rev-parse --verify HEAD >/dev/null 2>&1; then
+            echo "Project source is already checked out."
+            exit 0
+          fi
+          rm -rf project
+          mkdir -p project
+          git -C project init
+          git -C project remote add origin "https://github.com/$PROJECT_REPOSITORY.git"
+          git -C project fetch --depth=1 origin "$PROJECT_REF"
+          git -C project checkout --detach FETCH_HEAD
+          rm -rf project/.git
       - name: Download all chunk artifacts
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # actions/download-artifact v8.0.2
         with:
@@ -425,7 +623,7 @@ jobs:
       - name: Install media and font dependencies
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-cjk >/dev/null
+          sudo apt-get install -y -qq ffmpeg fonts-liberation fonts-noto-cjk fonts-dejavu-core >/dev/null
       - name: Verify frame coverage and chunk metadata
         env:
           SHOTS: ${{ inputs.shots }}
@@ -438,12 +636,13 @@ jobs:
       - name: Assemble picture master and subtitles
         env:
           PRODUCTION_PROJECT_ROOT: ${{ github.workspace }}/project
+          PERCENT: ${{ inputs.resolution_percentage }}
         run: |
           mkdir -p project/build/output
           python3 renderer/scripts/post/assemble.py \
             --chunks project/build/chunks \
             --out project/build/output/production-picture-master.mp4 \
-            --work project/build/assemble
+            --work project/build/assemble --resolution-percentage "$PERCENT"
           ffprobe -v error -show_entries stream=codec_type,codec_name,width,height,avg_frame_rate,duration \
             -show_entries format=duration,size -of json \
             project/build/output/production-picture-master.mp4 > project/build/output/media-info.json

@@ -9,7 +9,10 @@ from .rig import UP, fwd, rgt
 class Shot:
     def __init__(self, sid, seed=0):
         self.sid = sid
-        self.nf = int(round(timeline.dur(sid)[4] * timeline.FPS))
+        shot_row = next((row for row in timeline.layout() if row[0] == sid and row[1] == 'shot'), None)
+        if shot_row is None:
+            raise KeyError(f"shot {sid!r} is missing from timeline.layout()")
+        self.nf = int(round(shot_row[3] * timeline.FPS))
         self.sc = bc.empty_scene(sid)
         self.sc.render.fps = 24
         self.sc.frame_start, self.sc.frame_end = 1, self.nf

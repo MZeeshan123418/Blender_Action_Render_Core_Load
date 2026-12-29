@@ -8,8 +8,8 @@ from pathlib import Path
 NAME_RE = re.compile(r"^(?P<shot>[A-Za-z0-9][A-Za-z0-9_-]{0,31})_(?P<first>\d+)_(?P<last>\d+)\.mp4$")
 
 def probe(path: Path) -> dict:
-    cmd = ["ffprobe", "-v", "error", "-show_entries",
-           "stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames,pix_fmt",
+    cmd = ["ffprobe", "-v", "error", "-count_frames", "-show_entries",
+           "stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,nb_frames,nb_read_frames,pix_fmt",
            "-show_entries", "format=format_name,duration", "-of", "json", str(path)]
     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
     return json.loads(result.stdout)
@@ -17,12 +17,20 @@ def probe(path: Path) -> dict:
 def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: int,
            resolution_percentage: int = 100) -> list[str]:
     root = project_root.resolve()
+    try:
+        project = json.loads((root / "production" / "project.json").read_text(encoding="utf-8"))
+        module_name = project["timeline_module"]
+    except Exception as exc:
+        return [f"cannot read project timeline_module: {exc}"]
+    if not isinstance(module_name, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_.]*", module_name):
+        return ["project timeline_module is invalid"]
     sys.path.insert(0, str(root))
     try:
-        timeline = importlib.import_module("film.timeline")
+        timeline = importlib.import_module(module_name)
     except Exception as exc:
-        return [f"cannot import film.timeline: {exc}"]
-    declared = [str(row[0]) for row in timeline.SHOTS]
+        return [f"cannot import declared timeline module {module_name!r}: {exc}"]
+    unit_rows = getattr(timeline, "UNITS", None) or getattr(timeline, "SHOTS", [])
+    declared = [str(row[0]) for row in unit_rows]
     if shots_arg.strip().lower() == "all":
         selected = declared
     else:
@@ -34,8 +42,9 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: i
     if fps != expected_fps:
         return [f"project FPS {fps} does not match expected {expected_fps}"]
     durations = {}
+    render_kinds = {"shot", "unit", "segment", "simulation", "scene"}
     for row in timeline.layout():
-        if len(row) >= 4 and row[1] == "shot" and row[0] in selected:
+        if len(row) >= 4 and row[1] in render_kinds and row[0] in selected:
             durations[str(row[0])] = int(round(float(row[3]) * fps))
     errors = []
     seen = {sid: [] for sid in selected}
@@ -76,7 +85,7 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: i
                     errors.append(f"{path.name}: expected one video stream")
                     continue
                 stream = streams[0]
-                count = int(stream.get("nb_frames", -1))
+                count = int(stream.get("nb_read_frames", stream.get("nb_frames", -1)))
                 if count != last - first + 1:
                     errors.append(f"{path.name}: encoded {count} frames; expected {last - first + 1}")
                 rate = Fraction(stream.get("avg_frame_rate", stream.get("r_frame_rate", "0/1")))

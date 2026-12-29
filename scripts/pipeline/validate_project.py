@@ -46,14 +46,61 @@ def validate(project_root: Path) -> list[str]:
         sys.path.insert(0, str(root))
         try:
             module = importlib.import_module(module_name)
-            if not isinstance(getattr(module, "FPS", None), int):
+            timeline_fps = getattr(module, "FPS", None)
+            if not isinstance(timeline_fps, int):
                 errors.append("timeline module must expose integer FPS")
+            elif isinstance(data["frame_rate"], int) and timeline_fps != data["frame_rate"]:
+                errors.append(f"project frame_rate {data['frame_rate']} does not match timeline FPS {timeline_fps}")
             if not callable(getattr(module, "layout", None)):
                 errors.append("timeline module must expose layout()")
-            elif not any(len(row) >= 4 and row[1] == "shot" for row in module.layout()):
-                errors.append("timeline.layout() must contain at least one shot")
+            else:
+                unit_rows = getattr(module, "UNITS", None) or getattr(module, "SHOTS", [])
+                unit_ids = [str(row[0]) for row in unit_rows]
+                if not unit_ids or len(unit_ids) != len(set(unit_ids)):
+                    errors.append("timeline must expose unique IDs through UNITS (or legacy SHOTS)")
+                render_kinds = {"shot", "unit", "segment", "simulation", "scene"}
+                rows = module.layout()
+                render_rows = [row for row in rows if len(row) >= 4 and row[1] in render_kinds]
+                if not render_rows:
+                    errors.append("timeline.layout() must contain at least one renderable unit")
+                else:
+                    render_ids = {str(row[0]) for row in render_rows}
+                    if set(unit_ids) != render_ids:
+                        errors.append("timeline unit IDs must exactly match renderable IDs in layout()")
+                    for row in render_rows:
+                        try:
+                            duration = float(row[3])
+                        except (TypeError, ValueError):
+                            duration = 0
+                        if duration <= 0:
+                            errors.append(f"timeline unit {row[0]} has invalid duration")
+                            break
         except Exception as exc:
             errors.append(f"cannot import/validate timeline module: {exc}")
+    master = data.get("master")
+    if master is not None:
+        if not isinstance(master, dict):
+            errors.append("master must be an object")
+        else:
+            for key in ("width", "height"):
+                value = master.get(key)
+                if not isinstance(value, int) or not 64 <= value <= 16384:
+                    errors.append(f"master.{key} must be an integer between 64 and 16384")
+            if master.get("fit", "contain") not in {"contain", "cover"}:
+                errors.append("master.fit must be contain or cover")
+    narration_manifest = data.get("narration_manifest")
+    if narration_manifest is not None:
+        if not isinstance(narration_manifest, str) or not narration_manifest:
+            errors.append("narration_manifest must be a non-empty relative path")
+        else:
+            path = Path(narration_manifest)
+            if path.is_absolute() or ".." in path.parts:
+                errors.append("narration_manifest must not escape project root")
+            elif not (root / path).is_file():
+                errors.append(f"narration_manifest does not exist: {narration_manifest}")
+    if "credits" in data and (not isinstance(data["credits"], list) or
+                              any(not isinstance(line, str) for line in data["credits"])):
+        errors.append("credits must be an array of strings")
     builder = data["builder"]
     if not isinstance(builder, dict):
         errors.append("builder must be an object")
@@ -67,8 +114,10 @@ def validate(project_root: Path) -> list[str]:
                 errors.append("builder.entrypoint must not be absolute or escape project root")
             elif not (root / relative).is_file():
                 errors.append(f"builder entrypoint does not exist: {entry}")
-        if builder.get("kind") not in {"shot", "segment", "simulation", "scene"}:
+        if builder.get("kind") not in {"shot", "unit", "segment", "simulation", "scene"}:
             errors.append("builder.kind is not supported")
+        if not isinstance(builder.get("cli_contract"), str) or not builder["cli_contract"].strip():
+            errors.append("builder.cli_contract must be a non-empty string")
     return errors
 
 def main() -> int:

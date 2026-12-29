@@ -8,7 +8,7 @@
 - Render a short preview range.
 - Verify encoded frame count, dimensions, FPS, codec, pixel format and file integrity with ffprobe.
 - Verify exact chunk coverage: no holes, overlap or duplicates.
-- Verify final master duration, streams and decodeability.
+- Verify final master frame count, dimensions, FPS, duration, streams and decodeability with `scripts/pipeline/verify_master.py`.
 
 ## Visual
 - Contact sheet: sequence rhythm, screen direction, palette, scale and continuity.

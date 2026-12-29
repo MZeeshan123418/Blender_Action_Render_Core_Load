@@ -2,24 +2,28 @@
 
 ## Plan deterministically
 
-Read the project's timeline as data. Validate shot IDs against the timeline, require positive chunk size, enforce sample/resolution bounds and cap total chunks. A planner emits a complete JSON matrix; do not build Python source by interpolating dispatch inputs into a shell heredoc.
+Read the declared project timeline module as data. Validate render-unit IDs against the project's `UNITS` list (or legacy `SHOTS`), require positive chunk size, enforce sample/resolution bounds and cap the total workflow job count. A planner emits a complete JSON matrix; never construct Python source by interpolating dispatch inputs into a shell heredoc.
+
+## Build once per unit
+
+Build one deterministic .blend scene for each selected render unit. The scene build matrix runs once per unit; render workers then download that scene and render disjoint frame ranges. This avoids rebuilding the same complex environment, rigs and materials for every chunk.
 
 ## Render independently
 
-Each matrix job checks out the exact renderer and project refs, prepares an isolated asset root, and builds the required shot scene. Each worker renders a non-overlapping inclusive frame range to deterministic filenames. Existing non-empty frames may be skipped only when the pipeline also verifies their provenance and integrity.
+Each matrix job checks out the exact renderer and project refs, restores the matching prepared asset profile, and renders one non-overlapping inclusive frame range. Workers use deterministic filenames: `<UNIT_ID>_<START>_<END>.mp4`. The current workflow preserves the legacy `shot` matrix/input property name, but it represents any conforming render unit.
 
 ## Encode chunks
 
-Encode each chunk using a consistent codec, pixel format, frame rate, dimensions, keyframe strategy and frame count. Use predictable names: `<SHOT>_<START>_<END>.mp4`. Record source commit, renderer commit, scene hash, Blender version, render settings and output checksum in a per-chunk sidecar/manifest.
+Encode each chunk with consistent codec, pixel format, frame rate, dimensions, keyframe strategy and frame count. Record renderer/project refs, Blender version, scene hash, render settings and output checksum in a per-chunk sidecar or run metadata.
 
 ## Verify and assemble
 
-The assembler must reject gaps, overlaps, duplicates, unexpected shots, missing chunks, frame-count mismatches, incorrect dimensions/FPS, corrupt files and incomplete timelines. Only after chunk integrity passes should it assemble titles, sound, subtitles, color and final master. Final QA inspects the entire playback and representative frames.
+The verifier rejects gaps, overlaps, duplicates, unexpected units, missing chunks, frame-count mismatches, incorrect dimensions/FPS, corrupt files and incomplete timelines. Only after chunk integrity passes should the assembler add title cards, sound, subtitles, color and the final master.
 
 ## Failure and cost controls
 
-Use `fail-fast: false` to gather worker failures; use bounded `max-parallel`, runner timeouts, matrix caps and short-lived intermediates. Cache only verified, public-safe data in public jobs. Keep private caches/artifacts in private caller context. Never treat a workflow green result as proof of visual quality.
+Use `fail-fast: false` to collect worker failures; bound `max-parallel`, runner timeouts, total matrix jobs and artifact retention. Cache only verified public-safe data in public jobs. Private caches/artifacts stay in the private caller context. Never treat a green workflow as proof of visual quality.
 
 ## Reproducibility
 
-Pin Blender distribution versions and SHA-256 checksums. Pin third-party Actions to full commit SHAs. Log exact git refs, tool versions, command arguments and deterministic random seeds. For changed Blender versions, update URL, checksum, archive size and compatibility tests together.
+Pin Blender distribution versions and SHA-256 checksums. Pin third-party Actions to reviewed full commit SHAs. Log exact refs, tool versions, command arguments and deterministic seeds. Invalidate asset caches whenever source commit, asset manifest, fetcher, optimizer or Blender version changes.

@@ -4,38 +4,170 @@
   "title": "Blender Production Project",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "id", "title", "format", "frame_rate", "resolution", "render_engine", "timeline_module", "builder"],
+  "required": [
+    "schema_version",
+    "id",
+    "title",
+    "format",
+    "frame_rate",
+    "resolution",
+    "render_engine",
+    "timeline_module",
+    "builder"
+  ],
   "properties": {
-    "schema_version": {"const": "1.0"},
-    "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"},
-    "title": {"type": "string", "minLength": 1, "maxLength": 160},
-    "format": {"enum": ["narrative_animation", "cartoon", "game_cinematic", "explainer", "documentary_visualization", "scientific_simulation", "motion_graphics", "hybrid"]},
-    "description": {"type": "string"},
-    "frame_rate": {"type": "integer", "minimum": 1, "maximum": 120},
+    "schema_version": {
+      "const": "1.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]{1,62}$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "format": {
+      "enum": [
+        "narrative_animation",
+        "cartoon",
+        "game_cinematic",
+        "explainer",
+        "documentary_visualization",
+        "scientific_simulation",
+        "motion_graphics",
+        "hybrid"
+      ]
+    },
+    "description": {
+      "type": "string"
+    },
+    "frame_rate": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 120
+    },
     "resolution": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["width", "height"],
+      "required": [
+        "width",
+        "height"
+      ],
       "properties": {
-        "width": {"type": "integer", "minimum": 64, "maximum": 16384},
-        "height": {"type": "integer", "minimum": 64, "maximum": 16384}
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 16384
+        }
       }
     },
-    "aspect_ratio": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)?:[0-9]+(\\.[0-9]+)?$"},
-    "render_engine": {"type": "string", "minLength": 1},
-    "timeline_module": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"},
+    "aspect_ratio": {
+      "type": "string",
+      "pattern": "^[0-9]+(\\.[0-9]+)?:[0-9]+(\\.[0-9]+)?$"
+    },
+    "render_engine": {
+      "type": "string",
+      "minLength": 1
+    },
+    "timeline_module": {
+      "type": "string",
+      "pattern": "^[A-Za-z_][A-Za-z0-9_.]*$"
+    },
     "builder": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["kind", "entrypoint", "cli_contract"],
+      "required": [
+        "kind",
+        "entrypoint",
+        "cli_contract"
+      ],
       "properties": {
-        "kind": {"enum": ["shot", "segment", "simulation", "scene"]},
-        "entrypoint": {"type": "string", "minLength": 1},
-        "cli_contract": {"type": "string", "minLength": 1}
+        "kind": {
+          "enum": [
+            "shot",
+            "unit",
+            "segment",
+            "simulation",
+            "scene"
+          ]
+        },
+        "entrypoint": {
+          "type": "string",
+          "minLength": 1
+        },
+        "cli_contract": {
+          "type": "string",
+          "minLength": 1
+        }
       }
     },
-    "deliverables": {"type": "array", "items": {"type": "string"}, "default": []},
-    "asset_profiles": {"type": "array", "items": {"enum": ["public_cc0", "private_store", "project_local"]}, "default": []},
-    "quality_gates": {"type": "array", "items": {"type": "string"}, "default": []}
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "asset_profiles": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "public_cc0",
+          "private_store",
+          "project_local"
+        ]
+      },
+      "default": []
+    },
+    "quality_gates": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "title_subtitle": {
+      "type": "string"
+    },
+    "narration_manifest": {
+      "type": "string",
+      "minLength": 1
+    },
+    "credits": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
+    },
+    "master": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 16384
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 16384
+        },
+        "fit": {
+          "enum": [
+            "contain",
+            "cover"
+          ]
+        }
+      }
+    }
   }
 }

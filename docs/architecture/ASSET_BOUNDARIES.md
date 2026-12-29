@@ -10,6 +10,7 @@ The canonical private library lives in `MZeeshan123418/Blender-Store`. It is che
 
 ## Transfer rules
 
+- Treat project source as executable code. In a private render, the selected project ref runs on a runner that can read the private asset vault; only use trusted branches, tags or commit SHAs. Never render untrusted pull-request code or a third-party project ref with private assets.
 - A private render caller supplies its own `github.token` to the reusable workflow; it is scoped to that caller and granted `contents: read`.
 - Do not add the private store's credential to public repository secrets.
 - Keep private checkout at a separate workspace path and set `CITYFILM_ASSETS` to its `assets/` subdirectory.

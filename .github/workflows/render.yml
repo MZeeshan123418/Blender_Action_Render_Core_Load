@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       shots:
-        description: Comma-separated shot IDs (for example S01,S02a) or all
+        description: Comma-separated render-unit IDs (for example S01,S02a) or all
         required: true
         default: all
         type: string

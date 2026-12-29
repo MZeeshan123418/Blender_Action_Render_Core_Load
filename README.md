@@ -2,7 +2,7 @@
 
 *The public render engine and an example animated-film project.*
 
-This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is a real project and regression example; the long-term engine is intended to support narrative animation, cartoons, game cinematics, explainers, documentary visualization and scientific simulations.
+This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is a real project and regression example; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
 
 ## System architecture
 
@@ -18,11 +18,11 @@ This repository currently contains **Seeds of Ash**, a procedural animated short
 - Runtime target: approximately 5 minutes.
 - Render frame: 1280×536, 24 fps, approximately 2.39:1.
 - Scene toolkit: Blender EEVEE and the cityfilm procedural environment/character/rig/vehicle/FX modules.
-- Timeline: film/timeline.py is the authoritative shot layout.
+- Timeline: film/timeline.py is the declared project timeline and the authoritative shot layout.
 - Public natural assets: kit/ fetches a public-safe Poly Haven profile; cityfilm/assets.py adapts natural models, HDRIs and PBR textures with procedural fallback.
-- Render farm: bounded timeline planning → parallel frame chunks → per-chunk encode → full coverage validation → picture-master assembly.
+- Render farm: validate the declared project, build one scene per selected unit, parallelize frame chunks, verify coverage and assemble a picture master.
 
-The existing project remains intact; production/project.json declares its current contract.
+The existing film's contract is declared in production/project.json. New projects select their own timeline and builder; see docs/production/PROJECT_CONTRACT.md.
 
 ## Repository map
 
@@ -36,7 +36,7 @@ The existing project remains intact; production/project.json declares its curren
 | cityfilm/ | Procedural scene, character, rig, environment, look, vehicles and asset adaptation |
 | kit/ | Public-safe asset catalog, downloader and optimizer |
 | scripts/pipeline/ | Input validation, matrix planner, chunk verification and pinned Blender installer |
-| scripts/build_shot.py | Project-specific shot scene builder |
+| scripts/build_shot.py | Seeds of Ash-specific scene builder |
 | scripts/render_chunk.py | Frame-range rendering |
 | scripts/post/assemble.py | Chunk validation/assembly, title cards and subtitles |
 | scripts/audio/ | Narration preparation and procedural sound/music tools |
@@ -46,19 +46,19 @@ The existing project remains intact; production/project.json declares its curren
 
 ## Run a public render
 
-Open **Actions → render → Run workflow**. Choose all for a full timeline or comma-separated shot IDs for a chunk-only test. The planner validates shot IDs and bounds before creating the matrix. Only an all-shots run triggers complete-film assembly.
+Open **Actions → render → Run workflow**. Choose all for the full timeline or comma-separated render-unit IDs for a partial run. The current input is still named shots for compatibility. The planner validates IDs and bounds before creating the matrix. A full-timeline run triggers the picture-master assembler.
 
 Outputs:
-- Per-chunk MP4 artifacts with short retention.
-- production-picture-master after full-timeline coverage and encoded metadata pass.
+- Per-unit MP4 chunk artifacts with short retention.
+- production-picture-master after full timeline coverage and encoded metadata pass.
 
-The workflow creates a **picture master**. It includes narration/music only when a project audio mix is already available at build/audio/mix.wav; audio creation is a separate production stage and is not silently fabricated by the render workflow.
+The workflow creates a **picture master**. It includes narration/music only when a project audio mix is available at build/audio/mix.wav; audio creation remains a separate production stage.
 
 ## Local workflow
 
-Run scripts/pipeline/validate_project.py, then scripts/pipeline/plan_chunks.py. For the public profile, use kit/fetch_kit.py and kit/optimize.py. Build the scenes with scripts/build_all.sh, generate narration with scripts/audio/make_narration.py (requires the configured z-ai CLI), generate score/mix with scripts/audio/make_audio.py, and assemble with scripts/post/assemble.py.
+Run scripts/pipeline/validate_project.py, then scripts/pipeline/plan_chunks.py. For the public profile, use kit/fetch_kit.py and kit/optimize.py. Build the current film with scripts/build_all.sh, generate narration with scripts/audio/make_narration.py (requires the configured z-ai CLI), generate score/mix with scripts/audio/make_audio.py, and assemble with scripts/post/assemble.py.
 
-The pinned CI baseline is Blender 4.5.18. Changing Blender requires a verified distribution URL, SHA-256, archive size and compatibility checks in scripts/pipeline/install_blender.sh.
+The production baseline is pinned to Blender 4.5.18. The official Blender build listing checked on 2026-12-29 also shows newer stable builds; this project stays on 4.5.18 until the compatibility gate in docs/decisions/0001_blender-version-policy.md passes.
 
 ## Quality and creative direction
 

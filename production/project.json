@@ -34,5 +34,21 @@
     "shot_review",
     "technical_delivery",
     "release_clearance"
-  ]
+  ],
+  "title_subtitle": "a procedural short film",
+  "narration_manifest": "film/narration.json",
+  "credits": [
+    "written, built and animated procedurally",
+    "cityfilm pipeline · Blender 4.5 · rendered on GitHub Actions",
+    "Narration: Mira, old · z-ai voices",
+    "Music and sound design: procedural (numpy/scipy)",
+    "Original characters and hero designs: cityfilm procedural toolkit",
+    "Natural assets: Poly Haven CC0, adapted for this film",
+    "Nana’s tomatoes were real."
+  ],
+  "master": {
+    "width": 1920,
+    "height": 1080,
+    "fit": "contain"
+  }
 }
