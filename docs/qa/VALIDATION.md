@@ -27,3 +27,15 @@ Use exact labels:
 - **Final QA pass** — full assembled delivery and required technical/creative checks passed.
 
 A workflow success badge is not a visual-review result.
+
+
+## Creative contract validation
+The project must also pass `scripts/pipeline/validate_creative.py`. This checks that:
+- every render-unit ID has exactly one substantive shot card and no extra cards;
+- shot purpose, visual hierarchy, staging, lens/move, action beats, entry/exit continuity, sound and acceptance evidence are complete;
+- narration IDs and cue timings agree between timeline, shot cards and narration manifest;
+- timeline rows are contiguous, valid and match the declared runtime;
+- all shot IDs are implemented by a discoverable scene builder;
+- character, prop, location and motif continuity records include the essential transfers and states.
+
+These checks prove documentation and data consistency; they do **not** prove that the images look good. The required visual ladder remains: Blender build, preview render, contact sheet, full-speed playback, adjacent-shot continuity review, human scorecard and signed approval. Status must remain `development_prototype` until the corresponding evidence exists.

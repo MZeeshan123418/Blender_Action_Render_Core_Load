@@ -28,14 +28,19 @@
   ],
   "quality_gates": [
     "research",
+    "story_structure",
     "visual_development",
+    "storyboard_animatic",
     "vertical_slice",
     "asset_rights",
+    "continuity",
     "shot_review",
+    "picture_lock",
+    "sound_lock",
     "technical_delivery",
     "release_clearance"
   ],
-  "title_subtitle": "a procedural short film",
+  "title_subtitle": "a short film about memory, care and renewal",
   "narration_manifest": "film/narration.json",
   "credits": [
     "written, built and animated procedurally",
@@ -50,5 +55,14 @@
     "width": 1920,
     "height": 1080,
     "fit": "contain"
+  },
+  "production_status": "development_prototype",
+  "creative_approval_required": true,
+  "runtime_target_seconds": 323.3333333333,
+  "runtime_tolerance_seconds": 1,
+  "production_documents": {
+    "creative_contract": "production/creative_contract.json",
+    "shot_cards": "production/shot_cards.json",
+    "continuity_ledger": "production/continuity.json"
   }
 }

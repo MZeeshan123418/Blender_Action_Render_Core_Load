@@ -15,7 +15,7 @@ This repository currently contains **Seeds of Ash**, a procedural animated short
 
 ## Current film
 
-- Runtime target: approximately 5 minutes.
+- Runtime target: approximately 5 minutes 23 seconds, calculated from the timeline and current narration manifest.
 - Render frame: 1280×536, 24 fps, approximately 2.39:1.
 - Scene toolkit: Blender EEVEE and the cityfilm procedural environment/character/rig/vehicle/FX modules.
 - Timeline: film/timeline.py is the declared project timeline and the authoritative shot layout.
@@ -62,4 +62,4 @@ The production baseline is pinned to Blender 4.5.18. The official Blender build 
 
 ## Quality and creative direction
 
-A successful render job is not proof of visual quality. Follow docs/production/PRODUCTION_STANDARDS.md and docs/qa/VALIDATION.md: actual frame review, contact sheets, full-speed playback, rights verification and release clearance are required.
+A successful render job is not proof of visual quality. The creative contract, 30 unit shot cards and continuity ledger are now machine-readable under production/. Run scripts/pipeline/validate_creative.py in addition to the technical tests. Follow docs/production/PRODUCTION_STANDARDS.md and docs/qa/VALIDATION.md: actual frame review, contact sheets, full-speed playback, rights verification and explicit creative approval are required. The current film remains a development prototype until reviewed output earns a higher status.

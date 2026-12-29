@@ -38,3 +38,9 @@ For educational/scientific projects, all claims, units, equations, scale models 
 ## Definition of done
 
 A green workflow is not a creative review. Report exactly which tests ran. A visual-quality pass requires inspected frames and/or playback. A release pass requires rights/privacy clearance and director approval. Do not claim end-to-end validation if Blender or visual inspection was unavailable.
+
+
+## Creative contract enforcement
+For this film, `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json` are mandatory authored inputs. Every timeline render unit must have exactly one card. Narration IDs must agree with the timeline and narration manifest. Builders must be discoverable for every planned unit. Run `scripts/pipeline/validate_creative.py` and its tests before rendering.
+
+Do not implement a one-time story action with a repeating modulo cycle. Do not leave described hero props unbuilt or unattached. Do not map a narration line over an unrelated visual event. Any time jump requires visible state progression. The city, roof, characters and hero props are subject to the continuity ledger. A passing validator confirms the contract is internally consistent; it cannot approve rendered quality. The current project status remains development_prototype until actual preview playback and human review.

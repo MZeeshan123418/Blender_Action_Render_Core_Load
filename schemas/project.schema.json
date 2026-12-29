@@ -168,6 +168,51 @@
           ]
         }
       }
+    },
+    "production_status": {
+      "enum": [
+        "development_prototype",
+        "structurally_validated",
+        "preview_rendered",
+        "preview_reviewed",
+        "picture_approved",
+        "final_master_approved"
+      ]
+    },
+    "creative_approval_required": {
+      "type": "boolean"
+    },
+    "runtime_target_seconds": {
+      "type": "number",
+      "minimum": 1
+    },
+    "runtime_tolerance_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "production_documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "creative_contract",
+        "shot_cards",
+        "continuity_ledger"
+      ],
+      "properties": {
+        "creative_contract": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shot_cards": {
+          "type": "string",
+          "minLength": 1
+        },
+        "continuity_ledger": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
     }
   }
 }

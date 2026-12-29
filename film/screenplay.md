@@ -70,7 +70,7 @@ Except us. Up on roof forty-one, Nana grew real tomatoes — illegally — in di
 (rarely speaks; soft)
 Seeds. From before the cities. Keep them alive and they'll keep you alive.
 
-*Mira presses one into the dirt of a crate. She looks at it a long time.*
+*Mira turns one seed over in her palm and studies it. *Insert: her fingertip presses a single seed into the crate soil; hold as the first sprout emerges.**
 
 **NARRATOR (V.O.)**
 I thought she meant tomatoes. I was thirteen. What did I know about keeping anything alive?
