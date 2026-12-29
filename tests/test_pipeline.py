@@ -56,13 +56,47 @@ class PipelineContractTests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "scripts" / "pipeline"))
         import verify_master
         contract = verify_master.expected_contract(ROOT, 100)
-        self.assertEqual(contract["fps"], 24)
+        self.assertEqual(contract["fps"], "24")
         self.assertEqual(contract["width"], 1920)
         self.assertEqual(contract["height"], 1080)
         self.assertEqual(
             contract["expected_frames"],
             round(sum(row[3] for row in __import__("film.timeline", fromlist=["layout"]).layout()) * 24),
         )
+
+    def test_planner_preserves_fractional_blender_timebase(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "production").mkdir(parents=True)
+            (root / "demo").mkdir(parents=True)
+            (root / "demo" / "__init__.py").write_text("", encoding="utf-8")
+            (root / "demo" / "timeline.py").write_text(
+                "FPS = 24\\nFPS_BASE = 1.001\\nUNITS = [('LESSON001',)]\\n"
+                "def layout(): return [('LESSON001', 'segment', 0.0, 10.0, [], 1, 'lesson')]\\n",
+                encoding="utf-8",
+            )
+            result = self.run_script("plan_chunks.py", "--project-root", str(root),
+                                     "--shots", "all", "--chunk-size", "60")
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            plan = json.loads(result.stdout)
+            self.assertEqual(plan["fps"], "24000/1001")
+            self.assertEqual(plan["chunk_count"], 4)
+            self.assertEqual(plan["fps_numerator"], 24000)
+            self.assertEqual(plan["fps_denominator"], 1001)
+
+    def test_master_finishing_is_neutral_without_explicit_project_grade(self):
+        sys.path.insert(0, str(ROOT))
+        from scripts.pipeline.finish import build_filter_chain
+        self.assertEqual(build_filter_chain("scale=1920:1080", "pad=1920:1080"),
+                         "scale=1920:1080,pad=1920:1080")
+
+    def test_master_finishing_applies_only_explicit_project_grade(self):
+        sys.path.insert(0, str(ROOT))
+        from scripts.pipeline.finish import build_filter_chain
+        value = build_filter_chain("scale=1920:1080", "pad=1920:1080",
+                                   {"contrast": 1.04, "grain": 3.0})
+        self.assertIn("eq=contrast=1.040000", value)
+        self.assertIn("noise=alls=3.000", value)
 
     def test_planner_enforces_github_total_job_budget(self):
         with tempfile.TemporaryDirectory() as tmp:

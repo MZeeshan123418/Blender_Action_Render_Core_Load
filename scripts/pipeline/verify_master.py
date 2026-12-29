@@ -24,8 +24,9 @@ def expected_contract(project_root: Path, resolution_percentage: int = 100) -> d
     master = spec.get("master", {})
     width = int(master.get("width", 1920))
     height = int(master.get("height", 1080))
+    fps_text = str(fps.numerator) if fps.denominator == 1 else f"{fps.numerator}/{fps.denominator}"
     return {
-        "fps": fps,
+        "fps": fps_text,
         "expected_frames": frames,
         "expected_duration": frames / fps,
         "width": width,
