@@ -91,6 +91,18 @@ def validate_repository(root: Path) -> list[str]:
         if actual_blob != expected_blob:
             errors.append(f"{path}: rights/notice content differs from the reviewed public allowlist")
 
+    for path, expected_blob in support_entries.items():
+        if path not in tracked_set:
+            errors.append(f"required public license/notice file is missing: {path}")
+            continue
+        try:
+            actual_blob = subprocess.check_output(["git", "hash-object", "--", path], cwd=root, text=True).strip()
+        except (OSError, subprocess.CalledProcessError) as exc:
+            errors.append(f"{path}: cannot calculate Git blob hash: {exc}")
+            continue
+        if actual_blob != expected_blob:
+            errors.append(f"{path}: rights/notice content differs from the reviewed public allowlist")
+
     for path, item in allowlisted.items():
         if path not in tracked_set:
             errors.append(f"allowlisted public asset is missing from Git: {path}")
