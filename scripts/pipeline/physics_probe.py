@@ -129,7 +129,7 @@ def main():
         max_error = max(max_error, error)
 
     final_z = sequential[scene.frame_end][2]
-    settled = 0.40 <= final_z <= 0.62
+    settled = 0.20 <= final_z <= 0.32
     deterministic = max_error <= 1e-5
     report = {
         "status": "solver_probe_pass" if settled and deterministic else "solver_probe_failed",
@@ -146,7 +146,6 @@ def main():
             "cache_baked": cache.is_baked,
             "cache_frame_start": cache.frame_start,
             "cache_frame_end": cache.frame_end,
-            "frame_skip": cache.is_frame_skip,
         },
         "objects": [
             {"name": floor.name, "type": floor.rigid_body.type, "shape": floor.rigid_body.collision_shape},

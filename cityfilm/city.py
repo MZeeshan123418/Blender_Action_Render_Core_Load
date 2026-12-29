@@ -1,6 +1,7 @@
 """city — procedural cyberpunk buildings, signage, street furniture, city fields. Pure bpy, no ops."""
 import bpy, math, os, random
 from mathutils import Vector, Matrix
+from film import timeline
 from . import bcommon as bc, geom
 from . import assets as A
 from . import materials as M
@@ -137,10 +138,15 @@ def tower_field(coll, mt, rng, n, rmin, rmax, cx, cy, hmin, hmax, spacing=26, z0
 
 
 # ------------------------------------------------------------------ signs & screens
-def bc_blink(ob, period, phase):
+def bc_blink(ob, period_seconds, phase=0.0):
+    """Blink with a declared period in seconds, independent of render FPS."""
+    period = float(period_seconds)
+    if period <= 0:
+        raise ValueError("period_seconds must be positive")
+    t = f"((frame-1)/{float(timeline.FPS):.8f})"
     fc = ob.driver_add('scale', 2)
     fc.driver.type = 'SCRIPTED'
-    fc.driver.expression = f'1.0 if sin(frame*{2 * math.pi / period:.4f}+{phase:.3f}) > -0.2 else 0.05'
+    fc.driver.expression = f'1.0 if sin(({t})*{2 * math.pi / period:.6f}+{phase:.3f}) > -0.2 else 0.05'
 
 
 def text_mesh(coll, name, body, size, loc, rot, mat, cjk=False, extrude=0.03, align='CENTER', spacing=1.0):

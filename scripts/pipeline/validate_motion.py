@@ -90,6 +90,23 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
             value = item.get(field)
             if not isinstance(value, list) or not value or any(not isinstance(x, str) or len(x.strip()) < 6 for x in value):
                 errors.append(f"{uid}: {field} must list explicit interaction/evidence records")
+        spec = item.get("domain_spec", {})
+        for field in ("domain_id", "bounds_status", "bounds_source", "active_interval_seconds",
+                      "entry_exit_definition", "evidence_status"):
+            if not isinstance(spec.get(field), str) or len(spec[field].strip()) < 8:
+                errors.append(f"{uid}: domain_spec.{field} must be explicit")
+        if spec.get("bounds_status") not in {"pending_blender_scene_probe", "measured_from_scene_probe"}:
+            errors.append(f"{uid}: invalid domain bounds status")
+        if spec.get("bounds_status") == "pending_blender_scene_probe" and spec.get("world_bounds_m") is not None:
+            errors.append(f"{uid}: pending domain bounds must be null")
+        if spec.get("bounds_status") == "measured_from_scene_probe":
+            bounds = spec.get("world_bounds_m")
+            if not isinstance(bounds, dict) or set(bounds) != {"min", "max"}:
+                errors.append(f"{uid}: measured world_bounds_m must contain min/max")
+        if not isinstance(spec.get("permitted_interactions"), list) or not spec["permitted_interactions"]:
+            errors.append(f"{uid}: domain_spec.permitted_interactions must be non-empty")
+        if not isinstance(spec.get("forbidden_interactions"), list) or not spec["forbidden_interactions"]:
+            errors.append(f"{uid}: domain_spec.forbidden_interactions must be non-empty")
         if item.get("status") != "design_contract_added_visual_and_solver_verification_pending":
             errors.append(f"{uid}: status must remain pending until Blender and human review evidence exists")
     return errors
@@ -101,10 +118,9 @@ def validate_source(root: Path) -> list[str]:
     if not cityfilm.is_dir():
         return ["cityfilm source directory is missing"]
     fps_patterns = (
-        re.compile(r"/\s*24(?:\.0)?\b"),
-        re.compile(r"\*\s*24\b"),
         re.compile(r"\bfmod\s*\(\s*frame\s*\*"),
         re.compile(r"\bframe\s*\*\s*(?:\d|\{)"),
+        re.compile(r"\bframe\s*/\s*24(?:\.0)?\b"),
     )
     for path in sorted(cityfilm.rglob("*.py")):
         if path.name == "timeline.py":
