@@ -9,7 +9,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.environ.get('PRODUCTION_PROJECT_ROOT', os.path.dirname(os.path.dirname(HERE))))
 sys.path.insert(0, ROOT)
 PROJECT_SPEC_PATH = os.path.join(ROOT, 'production', 'project.json')
-PROJECT_SPEC = json.load(open(PROJECT_SPEC_PATH, encoding='utf-8'))
+with open(PROJECT_SPEC_PATH, encoding='utf-8') as _project_file:
+    PROJECT_SPEC = json.load(_project_file)
 timeline = importlib.import_module(PROJECT_SPEC['timeline_module'])
 def _first_font(*candidates):
     for candidate in candidates:
@@ -79,7 +80,8 @@ def main():
         ap.error('--resolution-percentage must be between 1 and 100')
     global FRAME_W, FRAME_H
     spec_path = os.path.join(ROOT, 'production', 'project.json')
-    spec = json.load(open(spec_path, encoding='utf-8'))
+    with open(spec_path, encoding='utf-8') as _project_file:
+        spec = json.load(_project_file)
     FRAME_W = max(1, round(spec['resolution']['width'] * a.resolution_percentage / 100))
     FRAME_H = max(1, round(spec['resolution']['height'] * a.resolution_percentage / 100))
     master = spec.get('master', {})
@@ -175,7 +177,8 @@ def main():
     narration_path = os.path.join(ROOT, narration_rel)
     narration_manifest = {}
     if os.path.isfile(narration_path):
-        narration_manifest = json.load(open(narration_path, encoding='utf-8'))
+        with open(narration_path, encoding='utf-8') as _narration_file:
+            narration_manifest = json.load(_narration_file)
     render_kinds = {'shot', 'unit', 'segment', 'simulation', 'scene'}
     cue_id = 1
     with open(srt, 'w', encoding='utf-8') as fh:

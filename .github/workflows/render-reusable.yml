@@ -226,16 +226,18 @@ jobs:
           BLENDER="$BLENDER_VERSION"
           if [[ "$ASSET_MODE" == "private_store" ]]; then
             SOURCE_COMMIT="$(git -C source-meta rev-parse HEAD)"
+            SOURCE_ASSET_TREE="$(git -C source-meta rev-parse "HEAD:$ASSET_PATH")"
             MANIFEST_SHA="$(sha256sum source-meta/assets/manifest.json | cut -d' ' -f1)"
             PREFIX="private-assets-${{ github.repository_id }}"
             echo "source_commit=$SOURCE_COMMIT" >> "$GITHUB_OUTPUT"
           else
             SOURCE_COMMIT="public"
+            SOURCE_ASSET_TREE="public"
             MANIFEST_SHA="$(sha256sum renderer/kit/manifest.json | cut -d' ' -f1)"
             PREFIX="public-assets"
             echo "source_commit=public" >> "$GITHUB_OUTPUT"
           fi
-          DIGEST="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$SOURCE_COMMIT" "$MANIFEST_SHA" "$ASSET_PATH" "$FETCH_SHA" "$OPTIMIZER_SHA" "$BLENDER" | sha256sum | cut -d' ' -f1)"
+          DIGEST="$(printf '%s\n%s\n%s\n%s\n%s\n%s\n' "$SOURCE_ASSET_TREE" "$MANIFEST_SHA" "$ASSET_PATH" "$FETCH_SHA" "$OPTIMIZER_SHA" "$BLENDER" | sha256sum | cut -d' ' -f1)"
           echo "key=$PREFIX-$DIGEST" >> "$GITHUB_OUTPUT"
       - name: Restore prepared asset cache
         id: asset-cache
