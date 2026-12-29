@@ -4,7 +4,8 @@ blender -b --factory-startup -P scripts/build_shot.py -- S01 [--qa N] [--res W] 
 QA renders N evenly spaced frames at low resolution into build/qa/<id>_fNNN.png."""
 import bpy, sys, os, time, importlib, traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
+# The renderer code can run against a separately checked-out project source tree.
+ROOT = os.path.abspath(os.environ.get('PRODUCTION_PROJECT_ROOT', os.path.dirname(HERE)))
 sys.path.insert(0, ROOT)
 argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 sid = argv[0]

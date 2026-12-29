@@ -5,12 +5,27 @@ Usage: python3 scripts/post/assemble.py --chunks DIR [--out download/Seeds_of_As
 Chunks are named <SHOT>_<f0>_<f1>.mp4 (ffmpeg start/end frames, inclusive)."""
 import argparse, glob, json, os, re, subprocess, sys, shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(os.path.dirname(HERE))
+# Keep renderer tooling reusable while resolving timeline/narration from the selected project.
+ROOT = os.path.abspath(os.environ.get('PRODUCTION_PROJECT_ROOT', os.path.dirname(os.path.dirname(HERE))))
 sys.path.insert(0, ROOT)
 from film import timeline
-FONT_TITLE = '/usr/share/fonts/truetype/noto-serif-sc/NotoSerifSC-Regular.ttf'
-FONT_SANS = '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf'
-FONT_SANS_B = '/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf'
+def _first_font(*candidates):
+    for candidate in candidates:
+        if candidate and os.path.isfile(candidate):
+            return candidate
+    raise RuntimeError("No usable font found; install DejaVu fonts or set PRODUCTION_FONT_*")
+
+FONT_TITLE = os.environ.get('PRODUCTION_FONT_TITLE') or _first_font(
+    os.path.join(ROOT, 'assets', 'fonts', 'NotoSansSC-Regular.ttf'),
+    '/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf',
+)
+FONT_SANS = os.environ.get('PRODUCTION_FONT_SANS') or _first_font(
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+)
+FONT_SANS_B = os.environ.get('PRODUCTION_FONT_SANS_BOLD') or _first_font(
+    os.path.join(ROOT, 'assets', 'fonts', 'LiberationSans-Bold.ttf'),
+    '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+)
 FPS = 24
 
 
@@ -56,7 +71,7 @@ def main():
     files = sorted(glob.glob(os.path.join(a.chunks, '*.mp4')))
     by = {}
     for f in files:
-        m = re.match(r'(S\d+\w*)_(\d+)_(\d+)\.mp4', os.path.basename(f))
+        m = re.match(r'([A-Za-z0-9][A-Za-z0-9_-]{0,31})_(\d+)_(\d+)\.mp4', os.path.basename(f))
         if m:
             by.setdefault(m.group(1), []).append((int(m.group(2)), int(m.group(3)), f))
     missing = []
@@ -64,7 +79,7 @@ def main():
     layout = timeline.layout()
     for (sid, kind, start, dur, narr, act, desc) in layout:
         if kind == 'shot':
-            nf = int(round(timeline.dur(sid)[4] * FPS))
+            nf = int(round(dur * FPS))
             chunks = sorted(by.get(sid, []))
             f = 1
             for (f0, f1, path) in chunks:

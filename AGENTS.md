@@ -1,0 +1,39 @@
+# Agent Operating Contract — Public Renderer
+
+This repository is the public rendering/pipeline engine and may also contain explicitly public project source. It is not a storage location for private assets.
+
+## Read first
+
+Read the root README, this file, `docs/architecture/ASSET_BOUNDARIES.md`, `docs/pipeline/RENDER_FARM.md`, `docs/production/PROJECT_CONTRACT.md` and `docs/qa/VALIDATION.md`. For the existing film, also read `film/screenplay.md`, `film/timeline.py`, `cityfilm/` and its current build/render scripts before changing anything.
+
+## Working method
+
+1. Inspect repository history, current tree, scripts, workflows, issues and prior run logs.
+2. Define audience, outcome, format, delivery spec, constraints and acceptance criteria.
+3. Research current official manuals, tool versions, technical facts and exact asset rights; record sources and uncertainties.
+4. Create/refresh the project brief, visual bible, shot list and asset plan. A technically working pipeline is not a creative direction.
+5. Build a representative vertical slice and inspect its actual render before multiplying the approach.
+6. Preserve the original source assets and existing project history. Use isolated branches and small, reviewable commits.
+7. Run unit/static tests, headless Blender builds, representative preview renders, contact sheets, media metadata checks and full assembly as applicable.
+8. Hand off with exact paths, versions, commands, logs, actual test results, visual evidence, known limitations and next actions.
+
+## Visual standards
+
+Build coherent, reference-driven designs. Use intentional silhouette, proportion, topology, UVs, material layering, lighting, camera staging, animation timing, physics and continuity. Procedural generation must be art-directed, reproducible and bounded. Characters need acting and readable gesture; cameras need motivation; materials need believable response to light. Avoid default primitives as finished hero assets, repetitive geometry, random details, robotic motion and generic AI-looking composition.
+
+For educational/scientific projects, all claims, units, equations, scale models and simulations must be validated against reliable sources and explicitly stated assumptions. Visual simplification is allowed only when it does not mislead the learner.
+
+## Public repository security
+
+- Never commit or download private Blender-Store assets into this repo.
+- Never place private PATs or store tokens in public repository secrets.
+- Public workflows are public-safe only. Private runs originate from the private caller workflow and use the caller's read-only token to retrieve private assets.
+- Treat all rendered media as potentially confidential until explicitly cleared.
+- Do not add private file names, manifests, IDs, notes, screenshots or paths to issues/PRs.
+- No tokens, signed URLs, auth headers, .git directories, caches or source asset bundles in artifacts.
+- Use `persist-credentials: false`, least-privilege permissions, pinned action SHAs, data validation, bounded matrices and restricted artifact retention.
+- Do not use `pull_request_target` to run untrusted code with secrets or private assets.
+
+## Definition of done
+
+A green workflow is not a creative review. Report exactly which tests ran. A visual-quality pass requires inspected frames and/or playback. A release pass requires rights/privacy clearance and director approval. Do not claim end-to-end validation if Blender or visual inspection was unavailable.
