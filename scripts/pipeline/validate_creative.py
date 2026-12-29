@@ -211,7 +211,9 @@ def validate_data(
         if not isinstance(card.get("act"), int) or card.get("act") not in (1, 2, 3, 4):
             errors.append(f"{uid}: act must be an integer from 1 to 4")
         hierarchy = card.get("visual_hierarchy")
-        if not isinstance(hierarchy, list) or len(hierarchy) != 3 or any(not isinstance(x, str) or len(x.strip()) < 5 for x in hierarchy):
+        if (not isinstance(hierarchy, list) or len(hierarchy) != 3
+                or any(not isinstance(x, str) or len(x.strip()) < 5 for x in hierarchy)
+                or len({x.strip().casefold() for x in hierarchy if isinstance(x, str)}) != 3):
             errors.append(f"{uid}: visual_hierarchy must define three distinct reads")
         staging = card.get("staging", {})
         for key in ("foreground", "midground", "background", "negative_space"):

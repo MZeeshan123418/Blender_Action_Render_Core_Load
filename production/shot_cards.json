@@ -1484,9 +1484,9 @@
       "action": "Open tin, choose seed, press once, cover, withdraw and hold as rain begins.",
       "visual_hook": "One deliberate act replaces repetitive procedural movement.",
       "visual_hierarchy": [
-        "Hand/seed contact",
-        "Tin",
-        "Pico witness"
+        "Mira’s fingers pressing one seed into wet soil",
+        "The unique seed tin held open beside Mira",
+        "Old Pico watching from the edge of the crate"
       ],
       "staging": {
         "foreground": "Tin and crate rim",

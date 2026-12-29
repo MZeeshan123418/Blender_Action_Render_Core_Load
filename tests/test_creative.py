@@ -72,6 +72,13 @@ class CreativeContractTests(unittest.TestCase):
         errors = self.validate(project, cards, contract, continuity, narration, builders)
         self.assertTrue(any("scene builder coverage mismatch" in error for error in errors))
 
+    def test_duplicate_visual_reads_are_rejected(self):
+        project, cards, contract, continuity, narration = context()
+        card = next(item for item in cards["cards"] if item["unit_id"] == "S12")
+        card["visual_hierarchy"][1] = card["visual_hierarchy"][0]
+        errors = self.validate(project, cards, contract, continuity, narration)
+        self.assertTrue(any("three distinct reads" in error for error in errors))
+
     def test_hero_prop_transfers_are_required(self):
         project, cards, contract, continuity, narration = context()
         tin = next(item for item in continuity["props"] if item["id"] == "seed_tin")
