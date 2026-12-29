@@ -161,13 +161,17 @@ def crouch(t, H, depth=1.0):
 
 
 class Path:
-    """Polyline with arclength sampling and an explicit endpoint policy.
+    """Arc-length sampled path with smooth centripetal Catmull-Rom interpolation.
 
-    end_behavior is error by default. Choose hold for a designed mark, exit to
-    continue along the endpoint tangent, or loop only when the reset is hidden.
+    Coordinates/distances use project world units (metres by default). Use
+    interpolation='linear' for an intentionally sharp mechanical route. Closed
+    paths include the final segment back to the first point. End behavior is explicit:
+    error (default), hold (designed mark), exit (continue along endpoint tangent), or
+    loop (closed paths only; visible resets remain a shot-design defect).
     """
 
-    def __init__(self, pts, loop=False, end_behavior='error'):
+    def __init__(self, pts, loop=False, end_behavior='error',
+                 interpolation='centripetal', samples_per_segment=32):
         self.pts = [Vector(p) for p in pts]
         if len(self.pts) < 2:
             raise ValueError("Path requires at least two points")
@@ -175,42 +179,125 @@ class Path:
         self.end_behavior = 'loop' if self.loop else end_behavior
         if self.end_behavior not in {'hold', 'exit', 'loop', 'error'}:
             raise ValueError("end_behavior must be hold, exit, loop or error")
-        self.seg = [(self.pts[i + 1] - self.pts[i]).length for i in range(len(self.pts) - 1)]
-        if any(length <= 1e-8 for length in self.seg):
-            raise ValueError("Path cannot contain zero-length segments")
-        self.total = sum(self.seg)
+        if self.end_behavior == 'loop' and not self.loop:
+            raise ValueError("loop endpoint behavior requires loop=True")
+        if interpolation not in {'centripetal', 'linear'}:
+            raise ValueError("interpolation must be centripetal or linear")
+        self.interpolation = interpolation
+        self.samples_per_segment = int(samples_per_segment)
+        if self.samples_per_segment < 4:
+            raise ValueError("samples_per_segment must be at least 4")
+        if self.loop and len(self.pts) < 3:
+            raise ValueError("closed paths require at least three control points")
+
+        self.n_segments = len(self.pts) if self.loop else len(self.pts) - 1
+        self._segment_samples = []
+        self.seg = []
+        self.total = 0.0
+        for segment in range(self.n_segments):
+            samples = [(0.0, 0.0, self._curve_point(segment, 0.0))]
+            previous = samples[0][2]
+            distance = 0.0
+            for step in range(1, self.samples_per_segment + 1):
+                u = step / self.samples_per_segment
+                point = self._curve_point(segment, u)
+                distance += (point - previous).length
+                samples.append((distance, u, point))
+                previous = point
+            if distance <= 1e-8:
+                raise ValueError("Path contains a zero-length or degenerate segment")
+            self.seg.append(distance)
+            self._segment_samples.append(samples)
+            self.total += distance
+
+    def _control_point(self, index):
+        count = len(self.pts)
+        if self.loop:
+            return self.pts[index % count]
+        if index < 0:
+            return self.pts[0] * 2.0 - self.pts[1]
+        if index >= count:
+            return self.pts[-1] * 2.0 - self.pts[-2]
+        return self.pts[index]
+
+    def _curve_point(self, segment, u):
+        p1 = self.pts[segment]
+        p2 = self._control_point(segment + 1)
+        if self.interpolation == 'linear':
+            return p1.lerp(p2, u)
+        p0 = self._control_point(segment - 1)
+        p3 = self._control_point(segment + 2)
+        eps = 1e-8
+        t0 = 0.0
+        t1 = t0 + max((p1 - p0).length, eps) ** 0.5
+        t2 = t1 + max((p2 - p1).length, eps) ** 0.5
+        t3 = t2 + max((p3 - p2).length, eps) ** 0.5
+        t = t1 + max(0.0, min(1.0, u)) * (t2 - t1)
+        a1 = p0 * ((t1 - t) / (t1 - t0)) + p1 * ((t - t0) / (t1 - t0))
+        a2 = p1 * ((t2 - t) / (t2 - t1)) + p2 * ((t - t1) / (t2 - t1))
+        a3 = p2 * ((t3 - t) / (t3 - t2)) + p3 * ((t - t2) / (t3 - t2))
+        b1 = a1 * ((t2 - t) / (t2 - t0)) + a2 * ((t - t0) / (t2 - t0))
+        b2 = a2 * ((t3 - t) / (t3 - t1)) + a3 * ((t - t1) / (t3 - t1))
+        return b1 * ((t2 - t) / (t2 - t1)) + b2 * ((t - t1) / (t2 - t1))
+
+    def _tangent(self, segment, u):
+        h = 1e-4
+        lo, hi = max(0.0, u - h), min(1.0, u + h)
+        tangent = self._curve_point(segment, hi) - self._curve_point(segment, lo)
+        if tangent.length <= 1e-8:
+            tangent = self._control_point(segment + 1) - self.pts[segment]
+        if tangent.length > 1e-8:
+            tangent.normalize()
+        return tangent
+
+    def _pose_segment(self, segment, distance):
+        samples = self._segment_samples[segment]
+        for index in range(1, len(samples)):
+            d1, u1, _ = samples[index]
+            d0, u0, _ = samples[index - 1]
+            if distance <= d1 or index == len(samples) - 1:
+                blend = 0.0 if d1 <= d0 else (distance - d0) / (d1 - d0)
+                u = u0 + (u1 - u0) * max(0.0, min(1.0, blend))
+                point = self._curve_point(segment, u)
+                tangent = self._tangent(segment, u)
+                yaw = math.atan2(tangent.x, tangent.y) if tangent.length > 1e-8 else 0.0
+                return point, yaw
+        return self._curve_point(segment, 1.0), 0.0
+
+    def _endpoint_pose(self, first=False):
+        segment = 0 if first else self.n_segments - 1
+        u = 0.0 if first else 1.0
+        point = self._curve_point(segment, u)
+        tangent = self._tangent(segment, u)
+        yaw = math.atan2(tangent.x, tangent.y) if tangent.length > 1e-8 else 0.0
+        return point, tangent, yaw
 
     def at(self, s, end_behavior=None):
         policy = end_behavior or self.end_behavior
         if policy not in {'hold', 'exit', 'loop', 'error'}:
             raise ValueError("unknown path endpoint policy")
+        if policy == 'loop' and not self.loop:
+            raise ValueError("loop endpoint behavior requires a closed Path")
         s = float(s)
         if not math.isfinite(s):
             raise ValueError("path distance must be finite")
         if policy == 'loop':
             s = s % self.total
-        elif s < 0.0 or s >= self.total:
+        elif s < 0.0 or s > self.total:
             if policy == 'error':
                 raise ValueError(f"path sample {s:.4f} outside 0..{self.total:.4f} m")
             if policy == 'exit':
-                if s < 0.0:
-                    d = self.pts[1] - self.pts[0]
-                    p = self.pts[0] + d * (s / self.seg[0])
-                else:
-                    d = self.pts[-1] - self.pts[-2]
-                    p = self.pts[-1] + d * ((s - self.total) / self.seg[-1])
-                yaw = math.atan2(d.x, d.y)
-                return p, yaw
+                point, tangent, yaw = self._endpoint_pose(first=s < 0.0)
+                return point + tangent * (s if s < 0.0 else s - self.total), yaw
             s = max(0.0, min(s, self.total))
-        s = min(s, self.total - 1e-9)
-        acc = 0.0
-        for i, length in enumerate(self.seg):
-            if s <= acc + length or i == len(self.seg) - 1:
-                k = (s - acc) / length
-                p = self.pts[i].lerp(self.pts[i + 1], k)
-                d = self.pts[i + 1] - self.pts[i]
-                yaw = math.atan2(d.x, d.y)
-                return p, yaw
-            acc += length
-        d = self.pts[-1] - self.pts[-2]
-        return self.pts[-1], math.atan2(d.x, d.y)
+
+        if not self.loop and s >= self.total:
+            point, _, yaw = self._endpoint_pose(first=False)
+            return point, yaw
+        remaining = s
+        for segment, length in enumerate(self.seg):
+            if remaining <= length or segment == self.n_segments - 1:
+                return self._pose_segment(segment, min(max(remaining, 0.0), length))
+            remaining -= length
+        point, _, yaw = self._endpoint_pose(first=False)
+        return point, yaw
