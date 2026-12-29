@@ -268,7 +268,7 @@ def build_S12(sh):
         seed.scale = scale
         seed.keyframe_insert(data_path='scale', frame=frame)
 
-    rain = fx.rain(sh.fxc, (-14, -10, 0, 14, 10, 14), density=0.06, seed=8)
+    rain = fx.rain(sh.fxc, (-14, -10, 0, 14, 10, 14), density=0.06, seed=8, scene=sh.sc)
     em = bpy.data.materials['rain'].node_tree.nodes['Emission'].inputs['Strength']
     for f, v in ((1, 0.0), (200, 0.0), (nf, 0.35)):
         em.default_value = v

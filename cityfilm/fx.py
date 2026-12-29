@@ -64,25 +64,56 @@ def rain_mat(name='rain', color=(0.75, 0.85, 1.0), strength=0.35, speed=0.9):
     return m
 
 
-def rain(coll, box, density=0.07, seed=0, length=(0.25, 0.5), width=0.006, mat=None, wind=(0.06, 0.02)):
-    """View-dependent rain streak mesh; close-up shots still need real surface splash/wetness."""
-    x0, y0, z0, x1, y1, z1 = map(float, box)
-    if not (x0 < x1 and y0 < y1 and z0 < z1):
+def rain(coll, box, density=0.07, seed=0, length=(0.25, 0.5), width=0.006,
+        mat=None, wind=(0.06, 0.02), scene=None, surface_clearance=0.06):
+    """Build rain streaks only in the exposed vertical column above the first surface.
+
+    When scene is supplied, each sample ray-casts downward against evaluated geometry.
+    The lower endpoint stops just above the first roof/awning/ground hit. This is a
+    static streak approximation; close-ups still need animated drops, splash, wetness
+    and runoff at the surface.
+    """
+    x0,y0,z0,x1,y1,z1 = map(float,box)
+    if not (x0<x1 and y0<y1 and z0<z1):
         raise ValueError("rain box must have positive volume")
+    depsgraph = bpy.context.evaluated_depsgraph_get() if scene is not None else None
+    if scene is not None and depsgraph.scene != scene:
+        raise RuntimeError("rain occlusion requires the active dependency graph for the supplied scene")
     rng = random.Random(seed)
     count = int((x1-x0)*(y1-y0)*(z1-z0)*density)
-    verts, faces, uvs = [], [], []
+    verts,faces,uvs = [],[],[]
     for _ in range(count):
-        x, y, z = rng.uniform(x0,x1), rng.uniform(y0,y1), rng.uniform(z0,z1)
-        length_m = rng.uniform(*length)
-        angle = rng.uniform(0, TAU)
-        dx, dy = math.cos(angle)*width, math.sin(angle)*width
-        wx, wy = float(wind[0])*length_m, float(wind[1])*length_m
+        x,y = rng.uniform(x0,x1),rng.uniform(y0,y1)
+        lower = z0
+        if scene is not None:
+            origin = Vector((x,y,z1+0.25))
+            hit, location, normal, index, obj, matrix = scene.ray_cast(
+                depsgraph, origin, Vector((0,0,-1)), distance=(z1-z0)+1.0
+            )
+            if hit:
+                # An overhead roof at/above the emitter ceiling occludes this entire column.
+                if location.z >= z1:
+                    continue
+                lower = max(z0, location.z + float(surface_clearance))
+        max_column = z1-lower
+        if max_column <= 0.04:
+            continue
+        streak_length = min(rng.uniform(*length),max_column)
+        if streak_length <= 0.04:
+            continue
+        top_z = rng.uniform(lower+streak_length,z1) if max_column > streak_length else z1
+        bottom_z = max(lower,top_z-streak_length)
+        actual_length = top_z-bottom_z
+        angle = rng.uniform(0,TAU)
+        dx,dy = math.cos(angle)*width,math.sin(angle)*width
+        wx,wy = float(wind[0])*actual_length,float(wind[1])*actual_length
         base = len(verts)
-        verts += [(x-dx,y-dy,z),(x+dx,y+dy,z),(x+dx+wx,y+dy+wy,z+length_m),(x-dx+wx,y-dy+wy,z+length_m)]
+        # Quad is oriented upward in mesh coordinates but represents a downward-moving streak.
+        verts += [(x-dx,y-dy,bottom_z),(x+dx,y+dy,bottom_z),
+                  (x+dx+wx,y+dy+wy,top_z),(x-dx+wx,y-dy+wy,top_z)]
         faces.append((base,base+1,base+2,base+3))
         uvs += [(rng.random(),0),(rng.random(),0),(rng.random(),1),(rng.random(),1)]
-    ob = bc.mesh_obj('rain', verts, faces, coll, mat or rain_mat(), uvs=uvs)
+    ob = bc.mesh_obj('rain',verts,faces,coll,mat or rain_mat(),uvs=uvs)
     ob.visible_shadow = False
     return ob
 

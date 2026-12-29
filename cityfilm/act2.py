@@ -38,7 +38,7 @@ def build_S05(sh):
     A = SS.street(sc, sh.coll, sh.lights, sh.rng, sh.mt, 'night', length=160, density=0.6)
     nature.planar_probe(sc, sh.coll, (0, A['y0'] + 40, 0.01), (16, 120))
     P = SS.people(sc, sh.crowdc, sh.rng, sh.mt, 1, sh.nf, A, n=14, umbrella_p=0.6, vendors=True, head_up=0.0)
-    rain = fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5)
+    rain = fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5, scene=sh.sc)
     em = bpy.data.materials['rain'].node_tree.nodes['Emission'].inputs['Strength']
     for f, v in ((1, 0.35), (80, 0.35), (120, 0.0)):
         em.default_value = v; em.keyframe_insert('default_value', frame=f)
@@ -65,7 +65,7 @@ def build_S06(sh):
     A = SS.street(sc, sh.coll, sh.lights, sh.rng, sh.mt, 'war', length=160, density=0.7)
     nature.planar_probe(sc, sh.coll, (0, A['y0'] + 40, 0.01), (16, 120))
     P = SS.people(sc, sh.crowdc, sh.rng, sh.mt, 1, sh.nf, A, n=26, umbrella_p=0.0, run=True, vendors=False, both_north=True)
-    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.08, seed=5)
+    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.08, seed=5, scene=sh.sc)
     alert_panels(sh.coll, sh.mt, sh.rng, n=6, f_on=1)
     red_lights(sh.lights, sh.rng, n=4, f_on=1)
     for i in range(3):
