@@ -180,7 +180,7 @@ def smoke_mat():
 
 def smoke_puff(coll, center, r=6.0, f=1.0, duration_seconds=2.5, dark=0.06):
     """Finite art-directed smoke puff: source, buoyant rise, expansion, dissipation."""
-    frames = max(3, int(round(float(duration_seconds) * float(timeline.FPS)))
+    frames = max(3, int(round(float(duration_seconds) * float(timeline.FPS))))
     s = geom.sphere('smoke', 1, 7, 5, center, mat=smoke_mat(), coll=coll)
     s.visible_shadow = False
     for fr, scale_, rise in (
