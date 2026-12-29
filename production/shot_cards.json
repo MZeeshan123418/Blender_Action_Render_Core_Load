@@ -9,7 +9,7 @@
         "n01"
       ],
       "dramatic_function": "Establish New Veyra’s vertical scale and artificial geography.",
-      "story_goal": "Establish New Veyra’s vertical scale and artificial geography.",
+      "story_goal": "Descend through cloud; reveal tower tiers; let one whale cross a clear sky corridor.",
       "obstacle": "A window-grid carpet may communicate density without place, scale or focal hierarchy.",
       "meaningful_change": "Market canyon becomes the next human-scale destination.",
       "subject": "Cloud deck, tower canyon, traffic and holo-whale",
@@ -38,18 +38,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Establish Cloud deck, tower canyon, traffic and holo-whale.",
+          "visible_result": "Cloud threshold and tower canyon is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "T",
-          "visible_result": "o"
+          "action": "Descend through cloud; reveal tower tiers; let one whale cross a clear sky corridor.",
+          "visible_result": "Holo-whale silhouette becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "W",
-          "visible_result": "h"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Market canyon becomes the next human-scale destination. The exit state is clear."
         }
       ],
       "lighting": "Blue-black wet city; sparse cyan/magenta practicals; restrained bloom.",
@@ -83,7 +83,7 @@
         "n02a"
       ],
       "dramatic_function": "Introduce Mira as a purposeful child inside the crowded market.",
-      "story_goal": "Introduce Mira as a purposeful child inside the crowded market.",
+      "story_goal": "Track Mira through a controlled pedestrian lane; seed catalogue and watering can distinguish her.",
       "obstacle": "Crowd, steam and signage may swallow Mira and obscure her purpose.",
       "meaningful_change": "Mira approaches the stall and synthetic fruit display.",
       "subject": "Mira in yellow raincoat moving through Kagura market",
@@ -112,18 +112,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "r"
+          "action": "Establish Mira in yellow raincoat moving through Kagura market.",
+          "visible_result": "Mira and yellow coat is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Track Mira through a controlled pedestrian lane; seed catalogue and watering can distinguish her.",
+          "visible_result": "Crowd direction becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "S",
-          "visible_result": "h"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Mira approaches the stall and synthetic fruit display. The exit state is clear."
         }
       ],
       "lighting": "Cold cyan fill, one warm practical; coat and skin remain distinct.",
@@ -159,7 +159,7 @@
         "n02b"
       ],
       "dramatic_function": "Make the artificial food economy tangible through one stall and message.",
-      "story_goal": "Make the artificial food economy tangible through one stall and message.",
+      "story_goal": "Frame the artificial fruit, then tilt to the billboard selling green as a service.",
       "obstacle": "A fruit insert without a legible system connection becomes decorative product imagery.",
       "meaningful_change": "The contrast between commodified green and Nana’s garden is established.",
       "subject": "Synthetic peaches and GREEN+ billboard",
@@ -188,18 +188,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "F",
-          "visible_result": "r"
+          "action": "Establish Synthetic peaches and GREEN+ billboard.",
+          "visible_result": "Artificial peach is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Frame the artificial fruit, then tilt to the billboard selling green as a service.",
+          "visible_result": "GREEN+ billboard becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "G",
-          "visible_result": "R"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "The contrast between commodified green and Nana’s garden is established. The exit state is clear."
         }
       ],
       "lighting": "Magenta awning and cyan bounce; synthetic specular is controlled.",
@@ -232,7 +232,7 @@
         "n03"
       ],
       "dramatic_function": "Reveal Roof 41 as an intimate counter-world and establish family bond.",
-      "story_goal": "Reveal Roof 41 as an intimate counter-world and establish family bond.",
+      "story_goal": "Pico greets Mira; she responds; Nana tends vines in a warm garden pocket.",
       "obstacle": "The skyline can overpower the small personal action.",
       "meaningful_change": "The audience understands this roof is the one real garden.",
       "subject": "Mira, Nana, Pico and the rooftop garden",
@@ -261,18 +261,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Establish Mira, Nana, Pico and the rooftop garden.",
+          "visible_result": "Pico greeting Mira is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "P",
-          "visible_result": "i"
+          "action": "Pico greets Mira; she responds; Nana tends vines in a warm garden pocket.",
+          "visible_result": "Nana tending plants becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "H",
-          "visible_result": "o"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "The audience understands this roof is the one real garden. The exit state is clear."
         }
       ],
       "lighting": "Warm grow-lamp pool against cool rainy city.",
@@ -309,7 +309,7 @@
         "n04"
       ],
       "dramatic_function": "Transfer the seed tin from Nana to Mira as a legible emotional handoff.",
-      "story_goal": "Transfer the seed tin from Nana to Mira as a legible emotional handoff.",
+      "story_goal": "Nana takes tin from cardigan; Mira receives cord at chest height.",
       "obstacle": "A wide or duplicated planting action would make ownership unclear.",
       "meaningful_change": "Ownership moves visibly to Mira; planting is reserved for S04b.",
       "subject": "Nana offers tin; Mira receives it",
@@ -338,18 +338,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "N",
-          "visible_result": "a"
+          "action": "Establish Nana offers tin; Mira receives it.",
+          "visible_result": "Tin and Nana’s hand is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Nana takes tin from cardigan; Mira receives cord at chest height.",
+          "visible_result": "Mira receiving becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "N",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Ownership moves visibly to Mira; planting is reserved for S04b. The exit state is clear."
         }
       ],
       "lighting": "Warm practical key, soft fill, restrained metal highlight.",
@@ -380,7 +380,7 @@
       "sequence": "ACT I",
       "narration_ids": [],
       "dramatic_function": "Isolate the seed-planting gesture as the tangible proof of Nana’s instruction.",
-      "story_goal": "Isolate the seed-planting gesture as the tangible proof of Nana’s instruction.",
+      "story_goal": "Press one seed into soil; hold a restrained grow-lamp time passage to first sprout.",
       "obstacle": "The seed may be too small, the hand may obscure contact, or growth may feel magical.",
       "meaningful_change": "One seed is planted; the alert interrupts the quiet.",
       "subject": "Mira’s fingertip, one seed, soil and sprout",
@@ -409,18 +409,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "S",
-          "visible_result": "e"
+          "action": "Establish Mira’s fingertip, one seed, soil and sprout.",
+          "visible_result": "Seed and fingertip is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "F",
-          "visible_result": "i"
+          "action": "Press one seed into soil; hold a restrained grow-lamp time passage to first sprout.",
+          "visible_result": "Soil texture becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "S",
-          "visible_result": "m"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "One seed is planted; the alert interrupts the quiet. The exit state is clear."
         }
       ],
       "lighting": "Warm practical grow lamp; no magical burst.",
@@ -455,7 +455,7 @@
         "n05"
       ],
       "dramatic_function": "Trigger the war through one synchronized citywide warning.",
-      "story_goal": "Trigger the war through one synchronized citywide warning.",
+      "story_goal": "Reveal formation, then all displays switch to the same red warning glyph.",
       "obstacle": "The signal can be lost among too many lights and drones.",
       "meaningful_change": "Warning becomes human panic in S06.",
       "subject": "Drones, moon corridor and SHELTER panels",
@@ -484,18 +484,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "N",
-          "visible_result": "o"
+          "action": "Establish Drones, moon corridor and SHELTER panels.",
+          "visible_result": "SHELTER glyph is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "R",
-          "visible_result": "a"
+          "action": "Reveal formation, then all displays switch to the same red warning glyph.",
+          "visible_result": "Drone formation becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "P",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Warning becomes human panic in S06. The exit state is clear."
         }
       ],
       "lighting": "Red practicals against cool night; sudden value shift.",
@@ -527,7 +527,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Turn the warning into personal evacuation and a distinct rescue beat.",
-      "story_goal": "Turn the warning into personal evacuation and a distinct rescue beat.",
+      "story_goal": "Nana leads Mira; Mira protects tin; Pico keeps pace; volunteer supports old woman.",
       "obstacle": "Crowd noise can hide family objective; an overwritten hand pose can erase the tin action.",
       "meaningful_change": "Family moves toward shelter as destruction escalates.",
       "subject": "Nana, Mira, Pico, volunteer and old woman",
@@ -556,18 +556,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "r"
+          "action": "Establish Nana, Mira, Pico, volunteer and old woman.",
+          "visible_result": "Nana/Mira link and tin is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "F",
-          "visible_result": "a"
+          "action": "Nana leads Mira; Mira protects tin; Pico keeps pace; volunteer supports old woman.",
+          "visible_result": "Volunteer helping old woman becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "R",
-          "visible_result": "e"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Family moves toward shelter as destruction escalates. The exit state is clear."
         }
       ],
       "lighting": "Red warning bounce over rain-dark street.",
@@ -603,7 +603,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Show irreversible city destruction and the loss of Roof 41.",
-      "story_goal": "Show irreversible city destruction and the loss of Roof 41.",
+      "story_goal": "One dominant strike destabilises tower; a separate roof plane reveals Roof 41 burning.",
       "obstacle": "Spectacle may obscure target and consequence.",
       "meaningful_change": "Roof is lost; seed tin survives with Mira.",
       "subject": "Orbital lance, tower failure, dust and burning roof",
@@ -632,18 +632,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "T",
-          "visible_result": "a"
+          "action": "Establish Orbital lance, tower failure, dust and burning roof.",
+          "visible_result": "Tower strike is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "L",
-          "visible_result": "a"
+          "action": "One dominant strike destabilises tower; a separate roof plane reveals Roof 41 burning.",
+          "visible_result": "Dust shockwave becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "R",
-          "visible_result": "o"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Roof is lost; seed tin survives with Mira. The exit state is clear."
         }
       ],
       "lighting": "White-hot lance, ash-grey city and restrained ember orange.",
@@ -676,7 +676,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Show the coordinated threat continuing over a blacked-out city.",
-      "story_goal": "Show the coordinated threat continuing over a blacked-out city.",
+      "story_goal": "A directed formation sweeps across towers with sparse residual signals.",
       "obstacle": "The swarm can become random dot noise.",
       "meaningful_change": "Threat remains systemic; story returns to the garden’s loss.",
       "subject": "Drone formation and dark tower masses",
@@ -705,18 +705,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "i"
+          "action": "Establish Drone formation and dark tower masses.",
+          "visible_result": "Swarm trajectory is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "F",
-          "visible_result": "o"
+          "action": "A directed formation sweeps across towers with sparse residual signals.",
+          "visible_result": "Blackout towers becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Threat remains systemic; story returns to the garden’s loss. The exit state is clear."
         }
       ],
       "lighting": "Near-black architecture, sparse red indicators, low haze.",
@@ -745,7 +745,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Show the personal loss of the rooftop garden after city-scale destruction.",
-      "story_goal": "Show the personal loss of the rooftop garden after city-scale destruction.",
+      "story_goal": "Known garden objects hold in silhouette through restrained fire.",
       "obstacle": "Fire may become generic spectacle and obscure location.",
       "meaningful_change": "Garden is destroyed; tin remains with Mira.",
       "subject": "Scarecrow, burned crates, clothesline and tarp",
@@ -774,18 +774,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "B",
-          "visible_result": "u"
+          "action": "Establish Scarecrow, burned crates, clothesline and tarp.",
+          "visible_result": "Scarecrow is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "C",
-          "visible_result": "l"
+          "action": "Known garden objects hold in silhouette through restrained fire.",
+          "visible_result": "Burning garden objects becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "S",
-          "visible_result": "c"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Garden is destroyed; tin remains with Mira. The exit state is clear."
         }
       ],
       "lighting": "Ember orange and black, little cyan.",
@@ -818,7 +818,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Make the war’s ground threat physically legible through the siege engine.",
-      "story_goal": "Make the war’s ground threat physically legible through the siege engine.",
+      "story_goal": "Retreat with heavy steps; searchlight sweeps while people scatter.",
       "obstacle": "Without contact and scale cues the engine becomes a toy monster.",
       "meaningful_change": "Machine advances; crowd must reach shelter.",
       "subject": "Four-legged siege engine in tower avenue",
@@ -847,18 +847,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "E",
-          "visible_result": "n"
+          "action": "Establish Four-legged siege engine in tower avenue.",
+          "visible_result": "Red eye and leg plant is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "F",
-          "visible_result": "r"
+          "action": "Retreat with heavy steps; searchlight sweeps while people scatter.",
+          "visible_result": "People/towers for scale becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "M",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Machine advances; crowd must reach shelter. The exit state is clear."
         }
       ],
       "lighting": "Hard searchlight, red eye and deep smoke.",
@@ -890,7 +890,7 @@
       "sequence": "ACT II",
       "narration_ids": [],
       "dramatic_function": "Complete evacuation geography by showing the shelter entrance.",
-      "story_goal": "Complete evacuation geography by showing the shelter entrance.",
+      "story_goal": "Use one entrance as target and maintain dominant flow direction.",
       "obstacle": "High-angle crowd flow can become an indistinct mass.",
       "meaningful_change": "Evacuation reaches threshold; interior follows.",
       "subject": "Shelter hatch, stairs and fleeing crowd",
@@ -919,18 +919,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "r"
+          "action": "Establish Shelter hatch, stairs and fleeing crowd.",
+          "visible_result": "Shelter entrance is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "D",
-          "visible_result": "o"
+          "action": "Use one entrance as target and maintain dominant flow direction.",
+          "visible_result": "Directional crowd becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Evacuation reaches threshold; interior follows. The exit state is clear."
         }
       ],
       "lighting": "Cold concrete, white practical pools, red threat distant.",
@@ -965,7 +965,7 @@
         "n07"
       ],
       "dramatic_function": "Make seven years underground feel lived and costly through routine and visible passage.",
-      "story_goal": "Make seven years underground feel lived and costly through routine and visible passage.",
+      "story_goal": "Show daily cultivation and elapsed-time cues while narration describes the long shelter years.",
       "obstacle": "One static teen pose cannot represent seven years or Pico aging.",
       "meaningful_change": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared.",
       "subject": "Mira tending lettuce, Pico sleeping, shelter survivors",
@@ -994,18 +994,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "S",
-          "visible_result": "h"
+          "action": "Establish Mira tending lettuce, Pico sleeping, shelter survivors.",
+          "visible_result": "Mira’s tending hands is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "L",
-          "visible_result": "i"
+          "action": "Show daily cultivation and elapsed-time cues while narration describes the long shelter years.",
+          "visible_result": "Pico asleep becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared. The exit state is clear."
         }
       ],
       "lighting": "Fluorescent green-blue; controlled flicker and visible time cues.",
@@ -1041,7 +1041,7 @@
         "n08"
       ],
       "dramatic_function": "Complete Nana’s arc and transfer the trowel as separate inheritance.",
-      "story_goal": "Complete Nana’s arc and transfer the trowel as separate inheritance.",
+      "story_goal": "Mira takes trowel from Nana’s still hand; hold on Mira’s response.",
       "obstacle": "Prop exchange may feel mechanical or grief may be implied but unstaged.",
       "meaningful_change": "Trowel passes to Mira; Nana is absent thereafter.",
       "subject": "Nana, Mira age 20 and wooden trowel",
@@ -1070,18 +1070,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "N",
-          "visible_result": "a"
+          "action": "Establish Nana, Mira age 20 and wooden trowel.",
+          "visible_result": "Trowel and hands is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Mira takes trowel from Nana’s still hand; hold on Mira’s response.",
+          "visible_result": "Nana’s stillness becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Trowel passes to Mira; Nana is absent thereafter. The exit state is clear."
         }
       ],
       "lighting": "Muted fluorescent soft top light.",
@@ -1116,7 +1116,7 @@
         "n09"
       ],
       "dramatic_function": "Cross from underground survival into uncertain surface world.",
-      "story_goal": "Cross from underground survival into uncertain surface world.",
+      "story_goal": "Hatch opens; dawn enters; Mira pauses then emerges with Pico into fog.",
       "obstacle": "A light reveal can become generic if the space transition is unclear.",
       "meaningful_change": "They emerge into altered city; ruins follow.",
       "subject": "Opening hatch, Mira and old Pico",
@@ -1145,18 +1145,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "H",
-          "visible_result": "a"
+          "action": "Establish Opening hatch, Mira and old Pico.",
+          "visible_result": "Hatch and light is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "L",
-          "visible_result": "i"
+          "action": "Hatch opens; dawn enters; Mira pauses then emerges with Pico into fog.",
+          "visible_result": "Mira/Pico silhouettes becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "P",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "They emerge into altered city; ruins follow. The exit state is clear."
         }
       ],
       "lighting": "Cool dawn with narrow warm shaft; avoid clipping.",
@@ -1190,7 +1190,7 @@
         "n10"
       ],
       "dramatic_function": "Let Mira discover natural recovery through one purposeful image.",
-      "story_goal": "Let Mira discover natural recovery through one purposeful image.",
+      "story_goal": "Track the pair; reveal sapling; hold as their point of attention.",
       "obstacle": "Ruin wallpaper without a specific point of attention is empty spectacle.",
       "meaningful_change": "Mira sees growth that nobody planted.",
       "subject": "Mira/Pico walking to dead engine with sapling",
@@ -1219,18 +1219,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "P",
-          "visible_result": "a"
+          "action": "Establish Mira/Pico walking to dead engine with sapling.",
+          "visible_result": "Sapling is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "E",
-          "visible_result": "n"
+          "action": "Track the pair; reveal sapling; hold as their point of attention.",
+          "visible_result": "Mira/Pico becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Mira sees growth that nobody planted. The exit state is clear."
         }
       ],
       "lighting": "Grey-green fog, ash, weak warm break.",
@@ -1262,7 +1262,7 @@
       "sequence": "ACT III",
       "narration_ids": [],
       "dramatic_function": "Show wildlife reclaiming a former civic interior.",
-      "story_goal": "Show wildlife reclaiming a former civic interior.",
+      "story_goal": "Observe calm feeding with columns and water reflection establishing former use.",
       "obstacle": "A generic nature insert may feel disconnected from Mira’s discovery.",
       "meaningful_change": "Wildlife has reclaimed civic space.",
       "subject": "Deer grazing in flooded lobby",
@@ -1291,18 +1291,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "L",
-          "visible_result": "o"
+          "action": "Establish Deer grazing in flooded lobby.",
+          "visible_result": "Deer/reflection is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "D",
-          "visible_result": "e"
+          "action": "Observe calm feeding with columns and water reflection establishing former use.",
+          "visible_result": "Lobby columns becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "H",
-          "visible_result": "o"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Wildlife has reclaimed civic space. The exit state is clear."
         }
       ],
       "lighting": "Soft cool shafts, muted green-grey.",
@@ -1333,7 +1333,7 @@
       "sequence": "ACT III",
       "narration_ids": [],
       "dramatic_function": "Show a distinct species and habitat without repeating the deer composition.",
-      "story_goal": "Show a distinct species and habitat without repeating the deer composition.",
+      "story_goal": "Reveal adult fox watching while kits explore the office threshold.",
       "obstacle": "A generic animal insert would repeat the montage without a new spatial idea.",
       "meaningful_change": "Different species/habitat broadens the recovery story.",
       "subject": "Fox family in overgrown office",
@@ -1362,18 +1362,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "P",
-          "visible_result": "a"
+          "action": "Establish Fox family in overgrown office.",
+          "visible_result": "Adult fox is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "A",
-          "visible_result": "d"
+          "action": "Reveal adult fox watching while kits explore the office threshold.",
+          "visible_result": "Kit movement becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "K",
-          "visible_result": "i"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Different species/habitat broadens the recovery story. The exit state is clear."
         }
       ],
       "lighting": "Diffuse green morning window key.",
@@ -1404,7 +1404,7 @@
       "sequence": "ACT III",
       "narration_ids": [],
       "dramatic_function": "Close the ecology montage with nature physically altering infrastructure.",
-      "story_goal": "Close the ecology montage with nature physically altering infrastructure.",
+      "story_goal": "Reveal recognisable bus body then tilt to trunk and canopy.",
       "obstacle": "Foliage can obscure the meaningful machine/plant intersection.",
       "meaningful_change": "Nature has transformed infrastructure; Mira returns to deliberate planting.",
       "subject": "Tree growing through a bus roof",
@@ -1433,18 +1433,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "B",
-          "visible_result": "u"
+          "action": "Establish Tree growing through a bus roof.",
+          "visible_result": "Trunk through roof is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "T",
-          "visible_result": "i"
+          "action": "Reveal recognisable bus body then tilt to trunk and canopy.",
+          "visible_result": "Bent bus body becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Nature has transformed infrastructure; Mira returns to deliberate planting. The exit state is clear."
         }
       ],
       "lighting": "Pale daylight, muted green and rust.",
@@ -1477,7 +1477,7 @@
         "n11"
       ],
       "dramatic_function": "Show Mira deliberately renewing Nana’s garden with one seed action.",
-      "story_goal": "Show Mira deliberately renewing Nana’s garden with one seed action.",
+      "story_goal": "Open tin, choose seed, press once, cover, withdraw and hold as rain begins.",
       "obstacle": "A modulo-driven gesture or hidden hand/soil contact makes the story action look robotic.",
       "meaningful_change": "One seed is planted; rain begins; S13 follows same location.",
       "subject": "Mira kneeling, tin, one seed and old Pico",
@@ -1506,18 +1506,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Establish Mira kneeling, tin, one seed and old Pico.",
+          "visible_result": "Hand/seed contact is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "P",
-          "visible_result": "r"
+          "action": "Open tin, choose seed, press once, cover, withdraw and hold as rain begins.",
+          "visible_result": "Tin becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "H",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "One seed is planted; rain begins; S13 follows same location. The exit state is clear."
         }
       ],
       "lighting": "Ash-grey overcast, damp earth and clean rain onset.",
@@ -1553,7 +1553,7 @@
         "n12"
       ],
       "dramatic_function": "Visualise patient time and outward growth from Roof 41.",
-      "story_goal": "Visualise patient time and outward growth from Roof 41.",
+      "story_goal": "Hold geography while seasons change and greenery spreads from original roof.",
       "obstacle": "Uniform instant growth or changing geography destroys time and place.",
       "meaningful_change": "Growth spreads outward; Act IV reveals mature city.",
       "subject": "Sprout, snow, spring and connected rooftops",
@@ -1582,18 +1582,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "S",
-          "visible_result": "p"
+          "action": "Establish Sprout, snow, spring and connected rooftops.",
+          "visible_result": "Original sprout is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "S",
-          "visible_result": "n"
+          "action": "Hold geography while seasons change and greenery spreads from original roof.",
+          "visible_result": "Seasonal change becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "G",
-          "visible_result": "r"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Growth spreads outward; Act IV reveals mature city. The exit state is clear."
         }
       ],
       "lighting": "Grey-green to snow white to spring, exposure controlled.",
@@ -1628,7 +1628,7 @@
         "n13"
       ],
       "dramatic_function": "Reveal the transformed city as nature integrated with infrastructure.",
-      "story_goal": "Reveal the transformed city as nature integrated with infrastructure.",
+      "story_goal": "Recall S01 tower grammar but shift visual dominance to canopies, transit and public life.",
       "obstacle": "A high-density aerial can become another repeated window-grid wallpaper.",
       "meaningful_change": "Same city remains, now green and functional.",
       "subject": "Same New Veyra with forested towers, transit and holo-koi",
@@ -1657,18 +1657,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "O",
-          "visible_result": "l"
+          "action": "Establish Same New Veyra with forested towers, transit and holo-koi.",
+          "visible_result": "Green tower crowns/transit is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Recall S01 tower grammar but shift visual dominance to canopies, transit and public life.",
+          "visible_result": "Recognizable skyline becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "C",
-          "visible_result": "a"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Same city remains, now green and functional. The exit state is clear."
         }
       ],
       "lighting": "Warm dusk amber and emerald; residual neon restrained.",
@@ -1703,7 +1703,7 @@
       "sequence": "ACT IV",
       "narration_ids": [],
       "dramatic_function": "Prove the restored city works through integrated public transit.",
-      "story_goal": "Prove the restored city works through integrated public transit.",
+      "story_goal": "Show continuous rail, support piers and train moving through canopy.",
       "obstacle": "A moving train may look like a floating prop disconnected from track.",
       "meaningful_change": "Transit is a functioning connected system.",
       "subject": "Tram on rail over canopy bridge",
@@ -1732,18 +1732,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "R",
-          "visible_result": "a"
+          "action": "Establish Tram on rail over canopy bridge.",
+          "visible_result": "Tram and rails is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "T",
-          "visible_result": "r"
+          "action": "Show continuous rail, support piers and train moving through canopy.",
+          "visible_result": "Bridge piers/canopy becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "T",
-          "visible_result": "r"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Transit is a functioning connected system. The exit state is clear."
         }
       ],
       "lighting": "Dusk amber, emerald foliage, practical train lights.",
@@ -1775,7 +1775,7 @@
       "sequence": "ACT IV",
       "narration_ids": [],
       "dramatic_function": "Offer a restrained lyrical accent in the transformed city.",
-      "story_goal": "Offer a restrained lyrical accent in the transformed city.",
+      "story_goal": "Follow one koi through a designed lantern/leaf corridor.",
       "obstacle": "Multiple equal holograms and glow could turn the frame into noise.",
       "meaningful_change": "Lyrical detail leads into community life.",
       "subject": "One holo-koi among lanterns and leaves",
@@ -1804,18 +1804,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "L",
-          "visible_result": "a"
+          "action": "Establish One holo-koi among lanterns and leaves.",
+          "visible_result": "Single koi silhouette is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "K",
-          "visible_result": "o"
+          "action": "Follow one koi through a designed lantern/leaf corridor.",
+          "visible_result": "Lantern light becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "K",
-          "visible_result": "o"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Lyrical detail leads into community life. The exit state is clear."
         }
       ],
       "lighting": "Deep dusk blue, amber lanterns and restrained cyan hologram.",
@@ -1848,7 +1848,7 @@
         "n14"
       ],
       "dramatic_function": "Show community restored through Mira and Yuna in the familiar market.",
-      "story_goal": "Show community restored through Mira and Yuna in the familiar market.",
+      "story_goal": "Track pair in foreground; produce, children and mossy engine support the relationship.",
       "obstacle": "Façades, crowd or engine may overwhelm the central relationship; missing paper pot breaks screenplay continuity.",
       "meaningful_change": "Community is lived again; public acts follow in S15b/c.",
       "subject": "Mira age 38, Yuna age 8 and paper pot",
@@ -1877,18 +1877,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "R",
-          "visible_result": "e"
+          "action": "Establish Mira age 38, Yuna age 8 and paper pot.",
+          "visible_result": "Mira/Yuna with pot is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "P",
-          "visible_result": "a"
+          "action": "Track pair in foreground; produce, children and mossy engine support the relationship.",
+          "visible_result": "Real produce becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "T",
-          "visible_result": "h"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Community is lived again; public acts follow in S15b/c. The exit state is clear."
         }
       ],
       "lighting": "Warm dusk, natural skin, real produce hues.",
@@ -1924,7 +1924,7 @@
       "sequence": "ACT IV",
       "narration_ids": [],
       "dramatic_function": "Show renewal through an ordinary act of generosity toward wildlife.",
-      "story_goal": "Show renewal through an ordinary act of generosity toward wildlife.",
+      "story_goal": "Frame hand release, seeds landing and birds approaching.",
       "obstacle": "A seated extra and disconnected birds could fail to communicate the act.",
       "meaningful_change": "Care is ordinary civic behaviour.",
       "subject": "Veteran scattering seeds for sparrows",
@@ -1953,18 +1953,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "V",
-          "visible_result": "e"
+          "action": "Establish Veteran scattering seeds for sparrows.",
+          "visible_result": "Hand releasing seed is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "H",
-          "visible_result": "a"
+          "action": "Frame hand release, seeds landing and birds approaching.",
+          "visible_result": "Sparrows becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "S",
-          "visible_result": "p"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Care is ordinary civic behaviour. The exit state is clear."
         }
       ],
       "lighting": "Soft late-day green and warm edge light.",
@@ -1997,7 +1997,7 @@
       "sequence": "ACT IV",
       "narration_ids": [],
       "dramatic_function": "Show a new generation’s ease with animals in shared green space.",
-      "story_goal": "Show a new generation’s ease with animals in shared green space.",
+      "story_goal": "Children lower to puppy height; Tama responds; hands and paws stay grounded.",
       "obstacle": "Intersecting hands, floating puppy or repetitive bounce makes the scene feel synthetic.",
       "meaningful_change": "Generational play prepares Yuna’s role in S16.",
       "subject": "Children and puppy Tama",
@@ -2026,18 +2026,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "C",
-          "visible_result": "h"
+          "action": "Establish Children and puppy Tama.",
+          "visible_result": "Tama’s face/tail is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "T",
-          "visible_result": "a"
+          "action": "Children lower to puppy height; Tama responds; hands and paws stay grounded.",
+          "visible_result": "Children’s hands/faces becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "P",
-          "visible_result": "u"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Generational play prepares Yuna’s role in S16. The exit state is clear."
         }
       ],
       "lighting": "Warm park light, soft contrast, restrained clothing accents.",
@@ -2072,7 +2072,7 @@
         "n15"
       ],
       "dramatic_function": "Complete generational handoff: Yuna plants and receives the seed tin.",
-      "story_goal": "Complete generational handoff: Yuna plants and receives the seed tin.",
+      "story_goal": "Separate Yuna’s planting from Mira’s transfer; place cord around Yuna and hold result.",
       "obstacle": "Duplicate tin, hidden transfer or simultaneous unclear action destroys the payoff.",
       "meaningful_change": "Yuna owns and wears tin; S17 preserves state.",
       "subject": "Mira, Yuna, tin, restored crate and Tama",
@@ -2101,18 +2101,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Y",
-          "visible_result": "u"
+          "action": "Establish Mira, Yuna, tin, restored crate and Tama.",
+          "visible_result": "Tin transfer is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "M",
-          "visible_result": "i"
+          "action": "Separate Yuna’s planting from Mira’s transfer; place cord around Yuna and hold result.",
+          "visible_result": "Yuna planting becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "Y",
-          "visible_result": "u"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Yuna owns and wears tin; S17 preserves state. The exit state is clear."
         }
       ],
       "lighting": "Warm dusk, green leaves and amber sky.",
@@ -2151,7 +2151,7 @@
         "n16b"
       ],
       "dramatic_function": "Resolve the tomato motif through Mira/Yuna, then widen to stars.",
-      "story_goal": "Resolve the tomato motif through Mira/Yuna, then widen to stars.",
+      "story_goal": "Hold intimate shared beat, then rise only after final line reinterprets the motif.",
       "obstacle": "A distant static tableau or premature rise erases the emotional beat.",
       "meaningful_change": "Final line completes motif; title resolves against stars.",
       "subject": "Mira and Yuna seated at roof edge; rising lanterns",
@@ -2180,18 +2180,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "B",
-          "visible_result": "e"
+          "action": "Establish Mira and Yuna seated at roof edge; rising lanterns.",
+          "visible_result": "Mira/Yuna together is the primary read and the entry state is understandable."
         },
         {
           "at": 0.5,
-          "action": "L",
-          "visible_result": "a"
+          "action": "Hold intimate shared beat, then rise only after final line reinterprets the motif.",
+          "visible_result": "Lanterns rising becomes legible as the principal visual action develops."
         },
         {
           "at": 1,
-          "action": "R",
-          "visible_result": "i"
+          "action": "Resolve the shot and hand off the resulting state to the next unit.",
+          "visible_result": "Final line completes motif; title resolves against stars. The exit state is clear."
         }
       ],
       "lighting": "Deep blue night, warm lanterns, restrained fireflies.",
