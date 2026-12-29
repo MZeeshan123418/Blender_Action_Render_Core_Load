@@ -32,6 +32,7 @@ FONT_SANS_B = os.environ.get('PRODUCTION_FONT_SANS_BOLD') or _first_font(
 )
 FPS_RATE = Fraction(int(timeline.FPS), 1) / Fraction(str(getattr(timeline, 'FPS_BASE', 1.0)))
 FPS_TEXT = str(FPS_RATE.numerator) if FPS_RATE.denominator == 1 else f'{FPS_RATE.numerator}/{FPS_RATE.denominator}'
+FPS_FLOAT = float(FPS_RATE)
 FRAME_W, FRAME_H = 1280, 536
 
 
@@ -122,7 +123,7 @@ def main():
     render_kinds = {'shot', 'unit', 'segment', 'simulation', 'scene'}
     for (sid, kind, start, dur, narr, act, desc) in layout:
         if kind in render_kinds:
-            nf = int(round(dur * FPS))
+            nf = int(round(dur * FPS_FLOAT))
             chunks = sorted(by.get(sid, []))
             f = 1
             for (f0, f1, path) in chunks:
@@ -162,7 +163,7 @@ def main():
             fh.write(f"file '{os.path.abspath(p)}'\n")
     print('segments', len(segments), 'total', round(sum(r[3] for r in layout), 1), 's')
     concat = os.path.join(a.work, 'concat.mp4')
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'libx264', '-crf', '10', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', str(FPS), concat])
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'libx264', '-crf', '10', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', FPS_TEXT, concat])
     from scripts.pipeline.finish import build_filter_chain
     grading = master.get('grading', {})
     vf = build_filter_chain(scale_filter, pad_filter, grading, preview=a.preview)

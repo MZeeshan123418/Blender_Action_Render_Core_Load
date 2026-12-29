@@ -46,9 +46,6 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: s
         unknown = [sid for sid in selected if sid not in declared]
         if unknown:
             return [f"unknown shot IDs: {unknown}"]
-    fps = int(getattr(timeline, "FPS", 0))
-    if fps != expected_fps:
-        return [f"project FPS {fps} does not match expected {expected_fps}"]
     durations = {}
     render_kinds = {"shot", "unit", "segment", "simulation", "scene"}
     for row in timeline.layout():

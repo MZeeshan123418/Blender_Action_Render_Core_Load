@@ -17,10 +17,10 @@ def expected_contract(project_root: Path, resolution_percentage: int = 100) -> d
     module_name = spec["timeline_module"]
     sys.path.insert(0, str(root))
     timeline = importlib.import_module(module_name)
-    fps = int(timeline.FPS)
+    fps = Fraction(int(timeline.FPS), 1) / Fraction(str(getattr(timeline, 'FPS_BASE', 1.0)))
     layout = timeline.layout()
     total_seconds = sum(float(row[3]) for row in layout)
-    frames = int(round(total_seconds * fps))
+    frames = int(round(total_seconds * float(fps)))
     master = spec.get("master", {})
     width = int(master.get("width", 1920))
     height = int(master.get("height", 1080))
@@ -28,7 +28,7 @@ def expected_contract(project_root: Path, resolution_percentage: int = 100) -> d
     return {
         "fps": fps_text,
         "expected_frames": frames,
-        "expected_duration": frames / fps,
+        "expected_duration": frames / float(fps),
         "width": width,
         "height": height,
         "resolution_percentage": resolution_percentage,
@@ -71,7 +71,7 @@ def verify(project_root: Path, master_path: Path, resolution_percentage: int = 1
         if count != expected["expected_frames"]:
             errors.append(f"video has {count} frames; expected {expected['expected_frames']}")
         rate = Fraction(stream.get("avg_frame_rate", stream.get("r_frame_rate", "0/1")))
-        if rate != Fraction(expected["fps"], 1):
+        if rate != Fraction(expected["fps"]):
             errors.append(f"video frame rate is {rate}; expected {expected['fps']}")
         if stream.get("width") != expected["width"] or stream.get("height") != expected["height"]:
             errors.append(
@@ -85,7 +85,7 @@ def verify(project_root: Path, master_path: Path, resolution_percentage: int = 1
     format_info = metadata.get("format", {})
     try:
         duration = float(format_info.get("duration", 0))
-        tolerance = max(1.0 / expected["fps"], 0.05)
+        tolerance = max(1.0 / float(Fraction(expected["fps"])), 0.05)
         if abs(duration - expected["expected_duration"]) > tolerance:
             errors.append(
                 f"master duration is {duration:.3f}s; expected "
