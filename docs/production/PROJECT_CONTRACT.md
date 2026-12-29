@@ -1,0 +1,63 @@
+# Project Contract
+
+The renderer supports a common render-unit pipeline for narrative animation, cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations. Each project declares its format and content logic; the renderer does not assume every project is a feature film.
+
+## Project root
+
+```
+production/project.json        machine-readable project metadata
+production/                     briefs, visual bible, source register and shot/unit cards
+film/                           timeline, screenplay, narration (Seeds of Ash example)
+cityfilm/                       existing procedural Seeds of Ash scene builder
+scripts/                        project-specific unit builders and other commands
+assets/                         public-safe assets only; normally generated/cached
+build/                          ignored working outputs
+```
+
+## Project manifest
+
+`production/project.json` declares a stable ID/title, format, frame rate, resolution, render engine, timeline module, builder entry point and deliverables. The accompanying JSON Schema validates the structural contract. A real project also keeps a project brief, visual bible, source register, render-unit cards and quality-gate evidence.
+
+## Timeline contract
+
+The planner and chunk verifier import the module named by `timeline_module` in `production/project.json`. A conforming module exposes:
+
+- `FPS`: integer frame rate.
+- `UNITS`: preferred ordered list of render-unit records whose first item is a unique, safe unit ID. For legacy narrative projects, `SHOTS` is accepted as an alias.
+- `layout()`: ordered rows shaped as `(id, kind, start_seconds, duration_seconds, cues, group, description)`.
+
+Renderable `kind` values are `shot`, `unit`, `segment`, `simulation` and `scene`. Non-rendered editorial events may use `title` or `credits`. Durations from `layout()` are authoritative; do not infer them from minimum shot lengths or narration metadata independently.
+
+For backward compatibility, the matrix field and workflow input are still named `shot` / `shots`. They now represent **render-unit IDs**. New projects should document their IDs as units or segments.
+
+## Builder contract
+
+The builder named by `builder.entrypoint` is project-specific. It must accept the selected render-unit ID followed by `--out build` and deterministically write a Blender scene to:
+
+`build/shots/<UNIT_ID>.blend`
+
+The folder name is a compatibility convention for the existing farm; it does not restrict the content format. A cartoon scene, lesson segment or scientific simulation unit may use the same output contract. The current `scripts/build_shot.py` is specific to the cityfilm example and must not be reused as a generic builder.
+
+## Assembly contract
+
+The current assembler consumes the common `layout()` contract, encoded unit chunks and project metadata:
+- `master.width`, `master.height` and `master.fit` define the final canvas and contain/cover behavior;
+- `title_subtitle` and `credits` customize title/credit cards;
+- `narration_manifest` points to an optional project-relative narration JSON;
+- `build/audio/mix.wav` is included when present.
+
+The final master is checked by `scripts/pipeline/verify_master.py` against the declared frame count, frame rate, canvas dimensions and duration. A complete build is not accepted solely because FFmpeg returned exit code zero.
+
+A project can use editorial events in its layout for title/credit cards. Specialized outputs that are not a continuous video (for example a data package or interactive simulation) need a separate, explicitly tested finalizer rather than being forced into this MP4 assembler.
+
+## Extension path
+
+A new format should add:
+1. research-backed project brief and visual bible;
+2. a project-specific timeline module conforming to the unit contract;
+3. a deterministic unit builder conforming to the scene-output contract;
+4. any project-specific asset adapters, rigs, simulations and caches;
+5. optional narration/audio/assembly configuration;
+6. tests and visual validation for its own subject matter.
+
+Do not claim a generic plug-in system until it exists and has tests. Extend the contract through explicit, tested entry points rather than hidden assumptions.

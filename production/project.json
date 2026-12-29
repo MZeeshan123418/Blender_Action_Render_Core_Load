@@ -1,0 +1,54 @@
+{
+  "schema_version": "1.0",
+  "id": "seeds-of-ash",
+  "title": "Seeds of Ash",
+  "format": "narrative_animation",
+  "description": "A procedural animated short film about seeds, memory and a city growing back.",
+  "frame_rate": 24,
+  "resolution": {
+    "width": 1280,
+    "height": 536
+  },
+  "aspect_ratio": "2.388:1",
+  "render_engine": "BLENDER_EEVEE_NEXT",
+  "timeline_module": "film.timeline",
+  "builder": {
+    "kind": "shot",
+    "entrypoint": "scripts/build_shot.py",
+    "cli_contract": "shot-id --out build"
+  },
+  "deliverables": [
+    "H.264 MP4 master",
+    "SRT subtitles",
+    "QA contact sheets"
+  ],
+  "asset_profiles": [
+    "public_cc0",
+    "private_store"
+  ],
+  "quality_gates": [
+    "research",
+    "visual_development",
+    "vertical_slice",
+    "asset_rights",
+    "shot_review",
+    "technical_delivery",
+    "release_clearance"
+  ],
+  "title_subtitle": "a procedural short film",
+  "narration_manifest": "film/narration.json",
+  "credits": [
+    "written, built and animated procedurally",
+    "cityfilm pipeline · Blender 4.5 · rendered on GitHub Actions",
+    "Narration: Mira, old · z-ai voices",
+    "Music and sound design: procedural (numpy/scipy)",
+    "Original characters and hero designs: cityfilm procedural toolkit",
+    "Natural assets: Poly Haven CC0, adapted for this film",
+    "Nana’s tomatoes were real."
+  ],
+  "master": {
+    "width": 1920,
+    "height": 1080,
+    "fit": "contain"
+  }
+}

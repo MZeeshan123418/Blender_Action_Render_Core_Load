@@ -1,0 +1,25 @@
+name: quality
+
+on:
+  push:
+    branches: [main, "director/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-and-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+      - name: Python syntax
+        run: python3 -m compileall -q cityfilm film kit scripts tests
+      - name: Project contract and planner tests
+        run: python3 -m unittest discover -s tests -v
+      - name: Validate project manifest
+        run: python3 scripts/pipeline/validate_project.py --project-root .

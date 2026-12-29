@@ -1,42 +1,65 @@
-# SEEDS OF ASH
+# Blender Production Renderer — Seeds of Ash
 
-*A short animated film — written, built, animated and rendered from code, on a foundation of CC0 natural assets.*
+*The public render engine and an example animated-film project.*
 
-In a vertical neon megacity where soil is corporate property, a girl keeps a forbidden rooftop garden and a
-tin of heirloom seeds. When a silent war levels the city, the seeds outlive everything — and years later they
-turn the ruins into the first garden city the world has seen in a century.
+This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is a real project and regression example; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
 
-- **Runtime** ≈ 5 min · 2.39:1 · 24 fps · English narration
-- **Pipeline**: Blender 4.5 (headless, EEVEE on Mesa software GL) driven by a pure-Python procedural toolkit (`cityfilm/`).
-- **Natural assets**: environment lighting, ground and material surfaces, and natural models come from the CC0
-  Designer Kit (Poly Haven HDRIs/PBR/scans — `kit/`), adapted per-project through `cityfilm/assets.py`
-  (HDRI worlds, metre-UV PBR materials, decimated instanced trees/rocks) with graceful procedural fallbacks.
-  CI re-fetches the kit from upstream at render time; no asset files live in this repo.
-- **Render farm**: GitHub Actions renders the film shot by shot in chunks — see `.github/workflows/render.yml`.
+## System architecture
 
-## Layout
+| Repository | Role | Visibility |
+|---|---|---|
+| Blender-Store | Canonical asset vault, source assets, private references, provenance and internal production standards | Private |
+| This repository | Blender tooling, public project code, render orchestration, QA/assembly and explicitly public-safe assets | Public |
 
-| Path | What |
+**Private assets never belong in this repository.** The public manual workflow uses the public-safe CC0 kit only. A private caller in Blender-Store invokes the reusable render workflow with a read-only caller token; private assets and artifacts remain in that private caller's workflow context. See docs/architecture/ASSET_BOUNDARIES.md.
+
+## Current film
+
+- Runtime target: approximately 5 minutes.
+- Render frame: 1280×536, 24 fps, approximately 2.39:1.
+- Scene toolkit: Blender EEVEE and the cityfilm procedural environment/character/rig/vehicle/FX modules.
+- Timeline: film/timeline.py is the declared project timeline and the authoritative shot layout.
+- Public natural assets: kit/ fetches a public-safe Poly Haven profile; cityfilm/assets.py adapts natural models, HDRIs and PBR textures with procedural fallback.
+- Render farm: validate the declared project, build one scene per selected unit, parallelize frame chunks, verify coverage and assemble a picture master.
+
+The existing film's contract is declared in production/project.json. New projects select their own timeline and builder; see docs/production/PROJECT_CONTRACT.md.
+
+## Repository map
+
+| Path | Responsibility |
 |---|---|
-| `film/screenplay.md` | the screenplay |
-| `film/narration_lines.py`, `film/narration.json` | narration text and measured durations |
-| `film/timeline.py` | shot list, durations, narration placement (single source of truth) |
-| `cityfilm/` | procedural toolkit: rigs (`rig`, `human`, `quad`), sets, look, fx, vehicles, camera, shots, asset adaptation (`assets.py`) |
-| `kit/` | Designer Kit manifest + fetch/optimizer (CC0, Poly Haven) |
-| `scripts/build_shot.py`, `build_all.sh` | build a shot's scene to `build/shots/<ID>.blend` (+ QA stills) |
-| `scripts/render_chunk.py` | resumable PNG frame renderer for one shot |
-| `scripts/audio/` | narration (TTS) and the procedural score & sound design |
-| `scripts/post/assemble.py` | chunks → intertitles → graded 1080p master with sound |
-| `assets/fonts/` | fonts for the neon signage (OFL) |
+| AGENTS.md | Mandatory implementor/agent operating standards |
+| docs/ | Asset boundaries, render farm, project contract, production and QA standards |
+| production/project.json | Machine-readable Seeds of Ash project manifest |
+| schemas/project.schema.json | Project manifest JSON Schema |
+| film/ | Screenplay, narration and authoritative timeline |
+| cityfilm/ | Procedural scene, character, rig, environment, look, vehicles and asset adaptation |
+| kit/ | Public-safe asset catalog, downloader, optimizer, acquisition policy and manifest schema |
+| scripts/pipeline/ | Project planning, Blender installer, asset sync/QA, chunk verification and final-master QA |
+| scripts/build_shot.py | Seeds of Ash-specific scene builder |
+| scripts/render_chunk.py | Frame-range rendering |
+| scripts/post/assemble.py | Chunk validation/assembly, title cards and subtitles |
+| scripts/audio/ | Narration preparation and procedural sound/music tools |
+| .github/workflows/render.yml | Public manual entry point; public-safe assets only |
+| .github/workflows/render-reusable.yml | Reusable worker/assembly pipeline |
+| .github/workflows/quality.yml | Static, project-contract and unit tests |
 
-## Reproduce
+## Run a public render
 
-```bash
-python3 kit/fetch_kit.py --out assets            # fetch the CC0 kit (md5-verified)
-blender -b -P kit/optimize.py -- --assets assets  # decimate scans to film scale
-scripts/build_all.sh                             # build every shot + QA stills
-python3 scripts/audio/make_narration.py          # narration (needs the z-ai CLI)
-python3 scripts/audio/make_audio.py               # score, sound design, mix
-# render: GitHub Actions → "render" workflow (or locally with xvfb-run)
-python3 scripts/post/assemble.py --chunks build/chunks
-```
+Open **Actions → render → Run workflow**. Choose all for the full timeline or comma-separated render-unit IDs for a partial run. The current input is still named shots for compatibility. The planner validates IDs and bounds before creating the matrix. A full-timeline run triggers the picture-master assembler.
+
+Outputs:
+- Per-unit MP4 chunk artifacts with short retention.
+- production-picture-master after full timeline coverage and encoded metadata pass.
+
+The workflow creates a **picture master**. It includes narration/music only when a project audio mix is available at build/audio/mix.wav; audio creation remains a separate production stage.
+
+## Local workflow
+
+Run scripts/pipeline/validate_project.py, then scripts/pipeline/plan_chunks.py. For the public profile, use kit/fetch_kit.py and kit/optimize.py. Build the current film with scripts/build_all.sh, generate narration with scripts/audio/make_narration.py (requires the configured z-ai CLI), generate score/mix with scripts/audio/make_audio.py, and assemble with scripts/post/assemble.py.
+
+The production baseline is pinned to Blender 4.5.18. The official Blender build listing checked on 2026-12-29 also shows newer stable builds; this project stays on 4.5.18 until the compatibility gate in docs/decisions/0001_blender-version-policy.md passes.
+
+## Quality and creative direction
+
+A successful render job is not proof of visual quality. Follow docs/production/PRODUCTION_STANDARDS.md and docs/qa/VALIDATION.md: actual frame review, contact sheets, full-speed playback, rights verification and release clearance are required.

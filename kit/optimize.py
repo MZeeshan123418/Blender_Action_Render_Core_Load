@@ -8,11 +8,13 @@ argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 ASSETS = 'assets'
 MAX_TRIS = 45000
 MAX_TEX = 1024
+FORCE = False
 i = 0
 while i < len(argv):
     if argv[i] == '--assets': ASSETS = argv[i + 1]
     if argv[i] == '--max-tris': MAX_TRIS = int(argv[i + 1])
     if argv[i] == '--max-tex': MAX_TEX = int(argv[i + 1])
+    if argv[i] == '--force': FORCE = True
     i += 2
 MDIR = os.path.join(ASSETS, 'models')
 
@@ -43,9 +45,14 @@ for mid in sorted(os.listdir(MDIR)):
     d = os.path.join(MDIR, mid)
     src = os.path.join(d, mid + '_2k.gltf')
     out = os.path.join(d, mid + '_lite.glb')
-    if os.path.exists(out) or not os.path.exists(src):
-        print(f'SKIP {mid}', flush=True)
+    if not os.path.exists(src):
+        print(f'NO SOURCE {mid}', flush=True)
         continue
+    if os.path.exists(out) and not FORCE:
+        print(f'SKIP {mid} (already optimized; pass --force to rebuild)', flush=True)
+        continue
+    if os.path.exists(out) and FORCE:
+        os.remove(out)
     obs = import_gltf(src)
     if not obs:
         print(f'EMPTY {mid}', flush=True)

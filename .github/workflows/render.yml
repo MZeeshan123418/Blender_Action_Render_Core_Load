@@ -1,147 +1,55 @@
 name: render
 
-# Renders the film shot by shot: a plan job splits the requested shots into frame chunks, then one job per chunk
-# builds the shot scene from source, renders it with Blender EEVEE on a virtual display, encodes and uploads it.
+# Public/manual entry point. This wrapper can only use the public-safe CC0 asset profile.
+# Private assets are available exclusively through Blender-Store's private caller workflow.
 on:
   workflow_dispatch:
     inputs:
       shots:
-        description: Comma-separated shot ids (S01,S02a,...) or 'all'
-        default: 'all'
+        description: Comma-separated render-unit IDs (for example S01,S02a) or all
+        required: true
+        default: all
+        type: string
       chunk:
-        description: Frames per job
-        default: '120'
+        description: Frames per worker job (1–600)
+        required: true
+        default: 60
+        type: number
       spp:
-        description: EEVEE samples per pixel
-        default: '4'
+        description: EEVEE samples (1–128)
+        required: true
+        default: 4
+        type: number
       pct:
-        description: Resolution percentage (100 = 1280x536)
-        default: '100'
+        description: Resolution percentage (1–100)
+        required: true
+        default: 100
+        type: number
       ref:
-        description: Git ref to render
+        description: Project/renderer branch, tag or commit
+        required: true
         default: main
+        type: string
+      max_parallel:
+        description: Maximum concurrent workers (1–20)
+        required: true
+        default: 12
+        type: number
 
 permissions:
   contents: read
 
 jobs:
-  plan:
-    runs-on: ubuntu-latest
-    outputs:
-      matrix: ${{ steps.plan.outputs.matrix }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.ref }}
-      - id: plan
-        run: |
-          python3 - <<'EOF' > matrix.json
-          import json, sys, math
-          sys.path.insert(0, '.')
-          from film import timeline
-          shots = "${{ github.event.inputs.shots }}"
-          chunk = int("${{ github.event.inputs.chunk }}")
-          ids = [s[0] for s in timeline.SHOTS] if shots.strip() == 'all' else [x.strip() for x in shots.split(',') if x.strip()]
-          out = []
-          for sid in ids:
-              nf = int(round(timeline.dur(sid)[4] * timeline.FPS))
-              f = 1
-              while f <= nf:
-                  f1 = min(f + chunk - 1, nf)
-                  out.append(f'{sid}:{f}:{f1}')
-                  f = f1 + 1
-          print(json.dumps({'include': [{'chunk': c} for c in out]}))
-          EOF
-          echo "matrix=$(cat matrix.json)" >> "$GITHUB_OUTPUT"
-          echo "chunks: $(cat matrix.json | tr -d '\n' | head -c 400)"
   render:
-    needs: plan
-    runs-on: ubuntu-latest
-    timeout-minutes: 350
-    strategy:
-      fail-fast: false
-      max-parallel: 20
-      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
-    env:
-      BLENDER_DIR: /home/runner/.cache/blender-4.5.18-linux-x64
-      CHUNK: ${{ matrix.chunk }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.ref }}
-      - name: Cache asset kit (CC0)
-        uses: actions/cache@v4
-        with:
-          path: assets
-          key: kit-${{ hashFiles('kit/manifest.json') }}
-      - name: Fetch asset kit (CC0, Poly Haven)
-        run: |
-          python3 kit/fetch_kit.py --out assets
-          du -sh assets
-      - name: Machine info
-        run: |
-          nproc; free -g | head -2; df -h / | tail -1; lscpu | grep -E "Model name" | head -1
-      - name: Cache Blender
-        id: cache-blender
-        uses: actions/cache@v4
-        with:
-          path: /home/runner/.cache/blender-4.5.18-linux-x64
-          key: blender-4.5.18
-      - name: Install Blender
-        if: steps.cache-blender.outputs.cache-hit != 'true'
-        run: |
-          set -e
-          mkdir -p /home/runner/.cache && cd /home/runner/.cache
-          for url in \
-            https://download.blender.org/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz \
-            https://mirrors.aliyun.com/blender/release/Blender4.5/blender-4.5.18-linux-x64.tar.xz ; do
-            if curl --fail --retry 4 --retry-delay 5 -SL -o blender.tar.xz "$url"; then break; fi
-          done
-          [ -s blender.tar.xz ] || { echo "download failed"; exit 1; }
-          echo "1109ac2261edee8d1074283ddefc6f150a7590e1d6c73ac00144ce64cc81ffad  blender.tar.xz" | sha256sum -c - || { echo "checksum mismatch"; rm -f blender.tar.xz; exit 1; }
-          [ $(stat -c%s blender.tar.xz) -eq 377791068 ] || { echo "size mismatch"; rm -f blender.tar.xz; exit 1; }
-          tar -xf blender.tar.xz && rm blender.tar.xz
-      - name: Install display and GL (software rendering)
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 ffmpeg >/dev/null
-          glxinfo -B | head -8 || true
-      - name: Optimize kit models to film scale
-        run: |
-          xvfb-run -a -s "-screen 0 1280x540x24" /home/runner/.cache/blender-4.5.18-linux-x64/blender --background --factory-startup --python-exit-code 1 --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
-          find assets/models -name "*_lite.glb" | wc -l
-      - name: Parse chunk
-        id: c
-        run: |
-          S=$(echo $CHUNK | cut -d: -f1); F0=$(echo $CHUNK | cut -d: -f2); F1=$(echo $CHUNK | cut -d: -f3)
-          echo "shot=$S" >> "$GITHUB_OUTPUT"
-          echo "f0=$F0" >> "$GITHUB_OUTPUT"
-          echo "f1=$F1" >> "$GITHUB_OUTPUT"
-          echo "$S $F0 $F1"
-      - name: Build shot scene
-        env:
-          CITYFILM_ASSETS: ${{ github.workspace }}/assets
-        run: |
-          $BLENDER_DIR/blender --background --factory-startup --python-exit-code 1 --python scripts/build_shot.py -- "${{ steps.c.outputs.shot }}" --out build
-          ls -la build/shots
-      - name: Render chunk
-        run: |
-          xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
-            $BLENDER_DIR/blender --background build/shots/${{ steps.c.outputs.shot }}.blend --python-exit-code 1 --python scripts/render_chunk.py -- \
-            build/frames ${{ steps.c.outputs.f0 }} ${{ steps.c.outputs.f1 }} --spp ${{ github.event.inputs.spp }} --pct ${{ github.event.inputs.pct }}
-          ls build/frames | wc -l
-      - name: Encode chunk
-        run: |
-          mkdir -p build/chunks
-          S=${{ steps.c.outputs.shot }}; F0=${{ steps.c.outputs.f0 }}; F1=${{ steps.c.outputs.f1 }}
-          ffmpeg -y -v error -framerate 24 -start_number $F0 -i build/frames/${S}_f%04d.png -frames:v $((F1-F0+1)) \
-            -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p -g 24 -keyint_min 24 -sc_threshold 0 \
-            -x264-params "open-gop=0" build/chunks/${S}_${F0}_${F1}.mp4
-          ffprobe -v error -show_entries stream=nb_frames,width,height -of csv=p=0 build/chunks/${S}_${F0}_${F1}.mp4
-      - name: Upload chunk
-        uses: actions/upload-artifact@v4
-        with:
-          name: chunk-${{ steps.c.outputs.shot }}-${{ steps.c.outputs.f0 }}-${{ steps.c.outputs.f1 }}
-          path: build/chunks/*.mp4
-          retention-days: 3
-          if-no-files-found: error
+    uses: ./.github/workflows/render-reusable.yml
+    with:
+      renderer_ref: ${{ inputs.ref }}
+      project_repository: ${{ github.repository }}
+      project_ref: ${{ inputs.ref }}
+      asset_mode: public_cc0
+      shots: ${{ inputs.shots }}
+      chunk_size: ${{ inputs.chunk }}
+      samples: ${{ inputs.spp }}
+      resolution_percentage: ${{ inputs.pct }}
+      max_parallel: ${{ inputs.max_parallel }}
+      blender_version: "4.5.18"

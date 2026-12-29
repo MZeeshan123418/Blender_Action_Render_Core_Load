@@ -15,9 +15,9 @@ jobs:
     env:
       BLENDER_DIR: /home/runner/.cache/blender-4.5.18-linux-x64
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
       - name: Cache asset kit (CC0)
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: assets
           key: kit-${{ hashFiles('kit/manifest.json') }}
@@ -34,7 +34,7 @@ jobs:
           nproc; free -g | head -2; df -h / | tail -1; lscpu | grep -E "Model name|Thread|Core" | head -4; cat /proc/cpuinfo | grep -m1 "model name"
       - name: Cache Blender
         id: cache-blender
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: /home/runner/.cache/blender-4.5.18-linux-x64
           key: blender-4.5.18
@@ -69,7 +69,7 @@ jobs:
         run: |
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             $BLENDER_DIR/blender --background build/shots/S02a.blend --python-exit-code 1 --python scripts/probe/cycles_bench.py 2>&1 | grep -E "CYCLES|Error"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         with:
           name: bench-stills
           path: build/bench/*.png
