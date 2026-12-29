@@ -36,12 +36,13 @@ def discover_builder_ids(root: Path) -> set[str]:
             if not any(isinstance(t, ast.Name) and t.id == "BUILDERS" for t in targets):
                 continue
             value_node = node.value
-            try:
-                value = ast.literal_eval(value_node)
-            except (ValueError, TypeError):
-                continue
-            if isinstance(value, dict):
-                found.update(str(key) for key in value)
+            # Builder values are function-name AST nodes, so literal_eval of the
+            # entire mapping is intentionally avoided; extract only constant keys.
+            if isinstance(value_node, ast.Dict):
+                found.update(
+                    key.value for key in value_node.keys
+                    if isinstance(key, ast.Constant) and isinstance(key.value, str)
+                )
     return found
 
 
