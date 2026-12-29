@@ -130,9 +130,12 @@ def build_S15b(sh):
                       geom.sphere('bh', 1, 6, 4, (0, 0.06, 0.08), scale=(0.03, 0.03, 0.03), mat=M.flat('sparrow_h', 0x4A3A2A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, 0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, -0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc)])
-        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/float(sh.sc.render.fps))*1.2 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/24.0)*1.032 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(((frame-1)/24.0)*12.0 + {i * 0.7}))')):
+        fps = float(sh.sc.render.fps) / float(sh.sc.render.fps_base)
+        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/{fps:.8f})*1.2 + {i})'),
+                         (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/{fps:.8f})*1.032 + {i * 1.3})'),
+                         (2, f'0.05 + 0.06*max(0, sin(((frame-1)/{fps:.8f})*12.0 + {i * 0.7}))')):
             fc = b.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
-        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(((frame-1)/24.0)*0.72 + {i})'
+        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(((frame-1)/{fps:.8f})*0.72 + {i})'
         birds.append(b)
     _dusk_look(sh, exposure=0.0, fog_amount=0.15, mist=(10, 120))
     cam = sh.cam(lens=50, fstop=2.8)
