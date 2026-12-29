@@ -1,0 +1,27 @@
+{
+  "version": 1,
+  "policy": "Public repository binaries are opt-in. Any additional binary or source asset requires an explicit rights review, content hash and license record.",
+  "support_files": [
+    "assets/fonts/README.md",
+    "assets/fonts/LICENSES/OFL-Liberation-Fonts.txt",
+    "assets/fonts/LICENSES/OFL-Noto-CJK.txt"
+  ],
+  "assets": [
+    {
+      "path": "assets/fonts/LiberationSans-Bold.ttf",
+      "git_blob_sha1": "31ddaefd5fcd5360ce3274556ccad1720b74d746",
+      "license": "SIL Open Font License 1.1",
+      "license_file": "assets/fonts/LICENSES/OFL-Liberation-Fonts.txt",
+      "upstream_project": "https://github.com/liberationfonts/liberation-fonts",
+      "provenance": "font metadata inspected; exact original download URL not recovered; keep attribution and Reserved Font Name terms"
+    },
+    {
+      "path": "assets/fonts/NotoSansSC-Regular.ttf",
+      "git_blob_sha1": "b1756e5751e36af5e75869f15433dd1fd2fdc3e9",
+      "license": "SIL Open Font License 1.1",
+      "license_file": "assets/fonts/LICENSES/OFL-Noto-CJK.txt",
+      "upstream_project": "https://github.com/notofonts/noto-cjk",
+      "provenance": "font metadata inspected; exact original download URL not recovered; keep license and notice"
+    }
+  ]
+}
