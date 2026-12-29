@@ -30,7 +30,7 @@ def build_S10(sh):
     bake_walk(mira, 1, sh.nf, path, 0.78, start=0.3, act_mod=mod, key_every=1)
     ppath = anim.Path([(0.5, 1.6, 0), (0.5, -0.4, 0), (0.5, -7.4, 3.8)])
     for f in range(1, sh.nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         s = min(ppath.total, 0.95 * t + 0.2)
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, p.z), yaw, quad.gait(t, 0.5, 0.95, 1.0, lift=0.03, x=0.07)); pico.rig.key(f)
@@ -77,7 +77,7 @@ def build_S11a(sh):
     bake_walk(mira, 1, sh.nf, path, 0.95, start=0.0, act_mod=mod)
     ppath = anim.Path([(-3.6, A['y0'] + 2.5, 0), (-3.4, A['y0'] + 20, 0), (-2.6, A['y0'] + 37, 0)])
     for f in range(1, sh.nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         s = 0.9 * t
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, 0), yaw, quad.gait(t, 0.55, 0.9, 1.0, lift=0.025, x=0.07)); pico.rig.key(f)
@@ -128,7 +128,7 @@ def build_S11b(sh):
     d1 = quad.Quad(sh.ch, 'deer1', 'deer', dict(body=0x7A5A3A, antlers=False))
     d2 = quad.Quad(sh.ch, 'deer2', 'deer', dict(body=0x6A4A2A, antlers=True))
     for f in range(1, sh.nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         up = anim.ramp(f, 70, 110)
         d1.pose((-2.0, 0.5, 0), 2.4, dict(head=(0, 0.3, -0.8 + 0.9 * up), neck=(0, 0.25, -0.7 + 0.9 * up), tail_lift=0.3 * math.sin(t * 2.0)))
         d1.rig.key(f)
@@ -173,7 +173,7 @@ def build_S11c(sh):
     city.tower_field(coll, sh.mt, rng, 70, 30, 220, 0, -40, 40, 150, mat=sh.mt['facade_dark'], tiers=False, crown=False)
     foxes = [quad.Quad(sh.ch, f'fox{i}', 'fox', dict(body=0xC2551F, belly=0xE8DCC8)) for i in range(2)] + [quad.Quad(sh.ch, f'kit{i}', 'puppy', dict(body=0xD0703A, belly=0xF0E8D8)) for i in range(2)]
     for f in range(1, sh.nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         foxes[0].pose((1.0, 1.0, 0), 2.6, dict(head=(0.1 * math.sin(t * 0.8), 0.7, -0.1), neck=(0, 0.6, 0.6), wag=0.3, wag_t=t))
         foxes[0].rig.key(f)
         foxes[1].pose((2.6, 2.2, 0), 2.1, dict(body=(0, 0, -0.2), neck=(0, 0.2, 0.6), head=(0, 0.9, -0.3), paws={'bL': (-0.06, -0.08, 0.02), 'bR': (0.06, -0.08, 0.02), 'fL': (-0.06, 0.14, 0.02), 'fR': (0.06, 0.14, 0.02)}, wag=0.2, wag_t=t))
@@ -211,31 +211,68 @@ def build_S11d(sh):
 def build_S12(sh):
     sc = sh.sc
     A = SR.roof(sc, sh.coll, sh.lights, sh.rng, sh.mt, state='ruin', seed=21)
-    mira = heroes.mira(sh.ch, 'adult'); pico = heroes.pico(sh.ch, old=True)
+    mira = heroes.mira(sh.ch, 'adult')
+    pico = heroes.pico(sh.ch, old=True)
     tin = SR.props(sh.ch, sh.mt, 'tin')
     cr = A['crates'][0]
     nf = sh.nf
     kp = (cr[0] + 0.65, cr[1] - 0.55, 0.0)
     kyaw = 0.86
-    for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
-        cyc = (t - 1.2) / 3.0
-        phase = (cyc % 1.0) if cyc > 0 else 0.0
-        reach_tin = anim.smooth(min(phase / 0.35, 1.0)) if cyc > 0 else 0.0
-        press = anim.smooth(max(0.0, (phase - 0.35) / 0.35)) if cyc > 0 else 0.0
+
+    # One physical seed is visible on the soil, then disappears beneath the hand
+    # during one authored press. It is never driven by a looping modulo phase.
+    seed = geom.sphere(
+        'seed_s12', 0.012, 8, 6,
+        (kp[0] + 0.18, kp[1] - 0.12, 0.025),
+        scale=(1.5, 0.8, 0.55),
+        mat=M.flat('seed_s12_m', 0x5A3A1A, 0.95), coll=sh.coll
+    )
+
+    for f in range(1, nf + 1):
+        t = sh.seconds(f)
+        reach = anim.ramp(f, 44, 78)
+        press = anim.ramp(f, 78, 94)
+        recover = anim.ramp(f, 104, 140)
         a = anim.kneel(t, mira.H)
-        a['head'] = (0.55, 0.1, 0)
-        a['lean'] = 0.3
-        a['hands'] = {'L': (-0.12, 0.18, 0.62), 'R': (0.06, 0.34 + 0.08 * press - 0.1 * reach_tin, 0.52 - 0.04 * press + 0.22 * reach_tin)}
-        a['hands']['R'] = (0.1, 0.3 + 0.08 * press, 0.5 - 0.02 * press)
-        mira.pose((kp[0], kp[1], 0), kyaw, a); mira.rig.key(f)
-        pico.pose((cr[0] + 1.9, cr[1] - 1.3, 0), 2.5, dict(head=(0, 0.6, -0.15), neck=(0, 0.5, 0.7), wag=0.2, wag_t=t)); pico.rig.key(f)
+        a['head'] = (0.32 + 0.16 * reach * (1.0 - recover), 0.1, 0.0)
+        a['lean'] = 0.16 + 0.18 * reach - 0.12 * recover
+        a['hands'] = {
+            'L': (-0.12, 0.18, 0.62),
+            'R': (
+                0.10,
+                0.32 + 0.30 * reach - 0.22 * recover,
+                0.53 - 0.29 * press + 0.26 * recover,
+            ),
+        }
+        mira.pose((kp[0], kp[1], 0), kyaw, a)
+        mira.rig.key(f)
+        pico.pose(
+            (cr[0] + 1.9, cr[1] - 1.3, 0), 2.5,
+            dict(head=(0, 0.6, -0.15), neck=(0, 0.5, 0.7),
+                 wag=0.12, wag_t=t)
+        )
+        pico.rig.key(f)
+
+    # Open the tin once, hold it open through the seed action, then leave it open.
     tt = (mira.rig.arm.matrix_world @ mira.rig.rest['hand.L'] @ Matrix.Translation((0, mira.rig.len['hand.L'] * 0.6, 0))).translation
-    tin.location = tt + Vector((0, 0, -0.02)); mira.rig.attach(tin, 'hand.L')
+    tin.location = tt + Vector((0, 0, -0.02))
+    mira.rig.attach(tin, 'hand.L')
+    lid = next((o for o in tin.children if o.name.startswith('tin_lid')), None)
+    if lid is not None:
+        closed = lid.location.copy()
+        opened = closed + Vector((0, 0.09, 0.025))
+        for frame, loc in ((1, closed), (42, closed), (62, opened), (nf, opened)):
+            lid.location = loc
+            lid.keyframe_insert(data_path='location', frame=frame)
+    for frame, scale in ((1, (1, 1, 1)), (78, (1, 1, 1)), (94, (0.01, 0.01, 0.01)), (nf, (0.01, 0.01, 0.01))):
+        seed.scale = scale
+        seed.keyframe_insert(data_path='scale', frame=frame)
+
     rain = fx.rain(sh.fxc, (-14, -10, 0, 14, 10, 14), density=0.06, seed=8)
     em = bpy.data.materials['rain'].node_tree.nodes['Emission'].inputs['Strength']
     for f, v in ((1, 0.0), (200, 0.0), (nf, 0.35)):
-        em.default_value = v; em.keyframe_insert('default_value', frame=f)
+        em.default_value = v
+        em.keyframe_insert('default_value', frame=f)
     _fog_look(sh, exposure=0.1, fog_amount=0.35, mist=(10, 380))
     cam = sh.cam(lens=45, fstop=2.8)
     C.move(cam, [((cr[0] + 2.6, cr[1] - 2.3, 1.05), (cr[0] + 0.2, cr[1] - 0.15, 0.65)), ((cr[0] + 2.0, cr[1] - 1.8, 0.95), (cr[0] + 0.25, cr[1] - 0.1, 0.6))], 1, nf, ease=anim.smoother, shake=0.006, freq=0.5, seed=81)

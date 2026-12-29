@@ -12,7 +12,26 @@ def build_S09a(sh):
     A = SH.shelter(sc, sh.coll, sh.lights, sh.rng, sh.mt, length=40.0, stair=False)
     nf = sh.nf
     rng = sh.rng
-    # people sitting on bunks (lower and upper tiers)
+    # A visible change of performer state makes the seven-year span legible.
+    # Both variants share one mark and the same shot geography; only one is rendered
+    # at a time, avoiding ghosting/double exposure of skinned meshes.
+    mira = heroes.mira(sh.ch, 'teen', name='mira_teen')
+    mira_later = heroes.mira(sh.ch, 'adult', name='mira_adult')
+    pico = heroes.pico(sh.ch, old=False)
+    pico_later = heroes.pico(sh.ch, old=True)
+    switch = max(4, (int(nf * 0.54) // 2) * 2)
+
+    def visibility(mesh, states):
+        for frame, hidden in states:
+            mesh.hide_render = hidden
+            mesh.keyframe_insert(data_path='hide_render', frame=frame)
+
+    visibility(mira.rig.mesh, ((1, False), (switch - 2, False), (switch, True), (nf, True)))
+    visibility(mira_later.rig.mesh, ((1, True), (switch - 2, True), (switch, False), (nf, False)))
+    visibility(pico.rig.mesh, ((1, False), (switch - 2, False), (switch, True), (nf, True)))
+    visibility(pico_later.rig.mesh, ((1, True), (switch - 2, True), (switch, False), (nf, False)))
+
+    # People on the bunks establish a shared, cramped shelter community.
     for i, (x, y, z, tier, s) in enumerate(A['bunks']):
         if rng.random() < 0.45 and abs(y - 16) > 2.5:
             yaw = D2R * 90 * (-1 if x < 0 else 1)
@@ -23,30 +42,52 @@ def build_S09a(sh):
                 a['head'] = (0.15 + 0.05 * math.sin(t * 0.7 + seed), 0.1 * math.sin(t * 0.3 + seed), 0)
                 a['hands'] = {'L': (-0.07, 0.2, seat + 0.09), 'R': (0.07, 0.2, seat + 0.09)}
                 return a
-            if tier == 0:
-                crowd.stander(sh.crowdc, rng, 1, nf, x - s * 0.25, y, yaw, H=H, act_fn=fn)
-            else:
-                crowd.stander(sh.crowdc, rng, 1, nf, x - s * 0.25, y, yaw, H=H, act_fn=fn)
-    # teen Mira kneels at the grow shelves tending lettuce; Pico lies on a bunk
-    mira = heroes.mira(sh.ch, 'teen')
+            crowd.stander(sh.crowdc, rng, 1, nf, x - s * 0.25, y, yaw, H=H, act_fn=fn)
+
     sx, sy = A['shelves'][1]
+    bx, by, bz, tier, width = A['bunks'][9]
     for f in range(1, nf + 1, 2):
-        t = (f - 1) / 24.0
-        a = anim.crouch(t, mira.H, depth=0.55)
-        a['hands'] = {'L': (-0.25, 0.42 + 0.06 * math.sin(t * 1.3), 1.15 + 0.1 * math.sin(t * 0.9)), 'R': (0.05, 0.45, 0.75 + 0.08 * math.cos(t * 1.1))}
+        t = sh.seconds(f)
+        active_mira = mira if f < switch else mira_later
+        active_pico = pico if f < switch else pico_later
+        depth = 0.55 if f < switch else 0.42
+        a = anim.crouch(t, active_mira.H, depth=depth)
+        a['hands'] = {
+            'L': (-0.25, 0.42 + 0.045 * math.sin(t * 0.55), 1.12),
+            'R': (0.05, 0.45, 0.72 + 0.035 * math.cos(t * 0.5)),
+        }
         a['head'] = (0.35, 0.2, 0.0)
-        mira.pose((sx + 0.95, sy - 0.2, 0), D2R * 90, a); mira.rig.key(f)
-    pico = heroes.pico(sh.ch, old=False)
-    bx, by, bz, tier, s = A['bunks'][9]
-    for f in range(1, nf + 1, 4):
-        t = (f - 1) / 24.0
-        pico.pose((bx - s * 0.05, by, bz + 0.14), D2R * 90, dict(body=(0, 0, -0.22), neck=(0, 0.2, 0.6), head=(0, 0.9, -0.1), wag=0.1, wag_t=t, tail_lift=-0.9,
-                                                                  paws={'bL': (-0.07, -0.08, 0.02), 'bR': (0.07, -0.08, 0.02), 'fL': (-0.07, 0.14, 0.02), 'fR': (0.07, 0.14, 0.02)}))
-        pico.rig.key(f)
-    sh.look(res=(1280, 536), spp=4, glare=(0.9, 7, 0.25), fog=((0.05, 0.06, 0.07), 0.25), mist=(4, 60), exposure=0.2, look='AgX - Medium High Contrast')
+        active_mira.pose((sx + 0.95, sy - 0.2, 0), D2R * 90, a)
+        active_mira.rig.key(f)
+
+        active_pico.pose(
+            (bx - width * 0.05, by, bz + 0.14), D2R * 90,
+            dict(body=(0, 0, -0.22), neck=(0, 0.2, 0.6),
+                 head=(0, 0.9, -0.1), wag=0.04 if f >= switch else 0.1,
+                 wag_t=t, tail_lift=-0.9,
+                 paws={'bL': (-0.07, -0.08, 0.02), 'bR': (0.07, -0.08, 0.02),
+                       'fL': (-0.07, 0.14, 0.02), 'fR': (0.07, 0.14, 0.02)})
+        )
+        active_pico.rig.key(f)
+
+    # Shelter light subtly changes around the state transition; the set remains fixed.
+    for light in A['tubes']:
+        light.data.energy = 60
+        light.data.keyframe_insert(data_path='energy', frame=1)
+        light.data.energy = 46
+        light.data.keyframe_insert(data_path='energy', frame=switch - 2)
+        light.data.energy = 60
+        light.data.keyframe_insert(data_path='energy', frame=switch)
+
+    sh.look(res=(1280, 536), spp=4, glare=(0.9, 7, 0.25),
+            fog=((0.05, 0.06, 0.07), 0.25), mist=(4, 60),
+            exposure=0.2, look='AgX - Medium High Contrast')
     look.interior(sc, sh.lights, power=60)
-    cam = sh.cam(lens=26)
-    C.move(cam, [((0.3, 31.0, 1.65), (-0.6, 16, 1.4)), ((0.2, 24.0, 1.6), (-0.6, 14, 1.4)), ((0.1, 18.5, 1.55), (-0.5, 12, 1.35))], 1, nf, ease=anim.smoother, shake=0.008, freq=0.6, seed=31)
+    cam = sh.cam(lens=32)
+    C.move(cam, [((0.3, 31.0, 1.65), (-0.6, 16, 1.4)),
+                 ((0.2, 24.0, 1.6), (-0.6, 14, 1.4)),
+                 ((0.1, 18.5, 1.55), (-0.5, 12, 1.35))],
+            1, nf, ease=anim.smoother, shake=0.004, freq=0.5, seed=31)
     return sh
 
 
@@ -57,7 +98,7 @@ def build_S09b(sh):
     bx, by, bz, tier, s = A['bunks'][11]      # lower bunk, left wall, around y=14.4
     seat = bz + 0.12
     yaw = D2R * 90
-    nana = heroes.nana(sh.ch); mira = heroes.mira(sh.ch, 'teen')
+    nana = heroes.nana(sh.ch); mira = heroes.mira(sh.ch, 'adult')
     npos = (bx - s * 0.2, by, 0.0); mpos = (bx - s * 0.2, by + 1.25, 0.0)
     tr_a = SR.props(sh.ch, sh.mt, 'trowel'); tr_b = SR.props(sh.ch, sh.mt, 'trowel')
     f_take = 150
@@ -65,7 +106,7 @@ def build_S09b(sh):
         for f, sv in ((1, s0), (f_take - 1, s0), (f_take, 1.0 - s0)):
             ob.scale = (sv, sv, sv); ob.keyframe_insert('scale', frame=f)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         a = anim.sit(t, nana.H, seat_h=seat)
         a['head'] = (0.5, 0.05, 0.08)
         a['hands'] = {'R': (0.08, 0.22, seat + 0.06), 'L': (-0.07, 0.22, seat + 0.06)}

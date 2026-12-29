@@ -73,7 +73,7 @@ def build_S15(sh):
     nature.tree(sh.coll, rng, 4.6, A['y0'] + 48.0, 3.0, height=5.5, spread=2.2, kind='round', leaf='d', trunk_r=0.2, detail=0)
     kids = [crowd.Hm.Human(sh.ch, f'kid{i}', rng.uniform(1.05, 1.25), age='child', cloth=rng.choice([0xE07A2A, 0x2A7A9A, 0x9A3A6A]), pants=0x3A3A4A, skin=crowd.pick(rng, 'skin'), hair=crowd.pick(rng, 'hair'), style='short', seed=20 + i) for i in range(2)]
     for f in range(1, sh.nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         for i, kid in enumerate(kids):
             x, y = (1.0 - 4.5 + i * 0.8, A['y0'] + 48 - i * 1.2)
             up = 0.9 + 0.08 * math.sin(t * 2.0 + i)
@@ -81,8 +81,8 @@ def build_S15(sh):
             kid.rig.key(f)
     P = SS.people(sc, sh.crowdc, rng, sh.mt, 1, sh.nf, A, n=16, umbrella_p=0.0, vendors=True, both_north=False)
     mira = heroes.mira(sh.ch, 'adult'); yuna = heroes.yuna(sh.ch); tama = heroes.tama(sh.ch)
+    prop_attached(sh, 'pot', yuna, 'hand.R')  # Yuna visibly carries her paper seedling pot
     path = anim.Path([(-2.6, A['y0'] - 4, 0), (-2.4, A['y0'] + 20, 0), (-1.6, A['y0'] + 42, 0)])
-    pot = prop_attached(sh, 'pot', mira, 'hand.L') if False else None
     def mod(f, act, p, yaw):
         act['hands'] = dict(act['hands']); act['hands']['L'] = (-0.22, 0.12, 0.95)
         act['head'] = (0.0, 0.35 * anim.ramp(f, 160, 260) * (1 - anim.ramp(f, 330, 400)), 0)
@@ -96,7 +96,7 @@ def build_S15(sh):
     bake_walk(yuna, 1, sh.nf, ypath, 0.95, start=0.3, act_mod=ymod)
     tpath = anim.Path([(-1.0, A['y0'] - 5.5, 0), (-0.8, A['y0'] + 18, 0), (-0.2, A['y0'] + 40, 0)])
     for f in range(1, sh.nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         s = 0.95 * t
         if s < tpath.total:
             p, yaw = tpath.at(s)
@@ -117,7 +117,7 @@ def build_S15b(sh):
     vet = crowd.Hm.Human(sh.ch, 'vet', 1.74, width=1.05, cloth=0x3A4A3A, pants=0x2A2A2A, hair=0x9A9A9A, style='cap', skin=0xC8956E, seed=77)
     nf = sh.nf
     for f in range(1, nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         throw = anim.ramp(f, 30, 44) * (1 - anim.ramp(f, 46, 60)) + anim.ramp(f, 90, 104) * (1 - anim.ramp(f, 106, 120))
         a = anim.sit(t, vet.H, seat_h=0.45)
         a['hands'] = {'R': (0.15 + 0.1 * throw, 0.3 + 0.25 * throw, 0.7 + 0.25 * throw), 'L': (-0.1, 0.25, 0.6)}
@@ -152,7 +152,7 @@ def build_S15c(sh):
     tama = heroes.tama(sh.ch)
     nf = sh.nf
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         for i, kid in enumerate(kids):
             a = anim.crouch(t, kid.H, depth=0.7 + 0.1 * math.sin(t * 1.3 + i))
             a['hands'] = {'R': (0.15, 0.35 + 0.05 * math.sin(t * 4 + i), 0.55 + 0.05 * math.cos(t * 4 + i)), 'L': (-0.1, 0.3, 0.6)}
@@ -182,7 +182,7 @@ def build_S16(sh):
             ob.scale = (sv, sv, sv); ob.keyframe_insert('scale', frame=f)
     mp = (cr[0] + 0.6, cr[1] - 0.6 - 0.55, 0.0)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         press = anim.ramp(f, 30, 44) * (1 - anim.ramp(f, 46, 60))
         y = anim.crouch(t, yuna.H, depth=0.85)
         y['hands'] = {'R': (0.06, 0.34 + 0.08 * press, 0.58 - 0.05 * press), 'L': (0.22, 0.28, 0.66)}
@@ -224,7 +224,7 @@ def build_S17(sh):
     ey, eyaw = A['edges']['s']
     sp = (0.8, ey + 0.25); syaw = math.pi
     for f in range(1, nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         a = anim.sit(t, mira.H, seat_h=1.1)
         a['hands'] = {'L': (-0.1, 0.25, 1.15), 'R': (0.1, 0.25, 1.15)}
         a['feet'] = {'L': (-0.1, -0.45, -0.6, 0.0), 'R': (0.1, -0.45, -0.6, 0.0)}

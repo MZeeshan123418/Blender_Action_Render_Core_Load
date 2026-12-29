@@ -87,13 +87,13 @@ def build_S03(sh):
         p, yaw = ppath.at(s)
         pico.pose((p.x, p.y, 0), yaw, quad_gait((f - 1) / 24.0, 0.5, pspd, 1.0)); pico.rig.key(f)
     for f in range(max(f_arrive + 1, 1), nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         # head up toward Mira while petted, then follow her
         up = anim.ramp(f, f_arrive, f_arrive + 12) * (1 - anim.ramp(f, f_pet1, f_pet1 + 20))
         pico.pose((pico_meet.x, pico_meet.y, 0), 0.6 + 0.3 * up, dict(neck=(0, 0.5 - 0.3 * up, 0.8 + 0.2 * up), head=(0, 0.6, 0.2 + 0.5 * up),
                                                                    wag=0.9, wag_t=t, tail_lift=0.3 + 0.4 * up)); pico.rig.key(f)
     for f in range(f_pet0 + 1, f_pet1 + 1):  # petting
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         crouch = anim.crouch(t, mira.H, depth=1.0)
         crouch['head'] = (0.55, 0.15, 0)
         head_w = pico.head_world
@@ -115,7 +115,7 @@ def build_S03(sh):
         mira.pose((p.x, p.y, 0), yaw, act); mira.rig.key(f)
     f_end_walk = min(nf, f_w2)
     for f in range(f_end_walk + 1, nf + 1):  # tend the tomatoes
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         crouch = anim.crouch(t, mira.H, depth=0.7)
         crouch['head'] = (0.5, 0.3, 0)
         crouch['hands'] = {'L': (0.2, 0.4 + 0.05 * math.sin(t * 1.7), 0.75 + 0.05 * math.sin(t * 2.3)), 'R': (-0.05, 0.45, 0.72 + 0.05 * math.cos(t * 1.9))}
@@ -141,7 +141,7 @@ def build_S04(sh):
         for f, s in ((1, scale0), (f_on - 1, scale0), (f_on, 1.0 - scale0)):
             ob.scale = (s, s, s); ob.keyframe_insert('scale', frame=f)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         reach = anim.ramp(f, f_reach0, f_reach1)
         back = anim.ramp(f, f_on + 6, f_on + 40)
         a = anim.idle(t, nana.H, 5)
@@ -188,7 +188,7 @@ def build_S04b(sh):
             o.scale = (1.6 * s, 0.5 * s, 0.3 * s); o.keyframe_insert('scale', frame=f)
         stem.scale = (1, 1, max(h, 0.001)); stem.keyframe_insert('scale', frame=f)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         press = anim.ramp(f, 20, 36) * (1 - anim.ramp(f, 56, 72))
         a = anim.crouch(t, mira.H, depth=0.85)
         a['hands'] = {'R': (0.06, 0.36 + 0.06 * press, 0.62 - 0.06 * press), 'L': (0.22, 0.3, 0.66)}

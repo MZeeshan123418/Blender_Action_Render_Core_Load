@@ -14,7 +14,7 @@ class Shot:
             raise KeyError(f"shot {sid!r} is missing from timeline.layout()")
         self.nf = int(round(shot_row[3] * timeline.FPS))
         self.sc = bc.empty_scene(sid)
-        self.sc.render.fps = 24
+        self.sc.render.fps = timeline.FPS
         self.sc.frame_start, self.sc.frame_end = 1, self.nf
         self.coll = bc.get_coll('SET')
         self.lights = bc.get_coll('LIGHTS')
@@ -33,7 +33,7 @@ class Shot:
         return look.finish(self.sc, **kw)
 
     def seconds(self, f):
-        return (f - 1) / 24.0
+        return (f - 1) / float(timeline.FPS)
 
     def save(self, path):
         self.sc.frame_set(1)
@@ -54,8 +54,8 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
     period = anim.walk_period(speed, ch.H, run)
     out = {}
     for f in range(int(f0), int(f1) + 1, key_every):
-        t = t0 + (f - f0) / 24.0
-        s = start + speed * (f - f0) / 24.0
+        t = t0 + (f - f0) / float(timeline.FPS)
+        s = start + speed * (f - f0) / float(timeline.FPS)
         p, yaw = path.at(s)
         act = anim.gait(t, period, speed, ch.H, width=ch.width, run=run, duty=0.38 if run else 0.62)
         if act_mod:
@@ -68,7 +68,7 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
 
 def bake_still(ch, f0, f1, root, yaw, act_fn, key_every=2, yaw_fn=None):
     for f in range(int(f0), int(f1) + 1, key_every):
-        act = act_fn(f, (f - 1) / 24.0)
+        act = act_fn(f, (f - 1) / float(timeline.FPS))
         ch.pose(root, yaw_fn(f) if yaw_fn else yaw, act)
         ch.rig.key(f)
 

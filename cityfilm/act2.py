@@ -88,7 +88,7 @@ def build_S06(sh):
     per_n = anim.walk_period(sp_n, nana.H)
     per_m = anim.walk_period(sp_n, mira.H)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         p, yaw = path_n.at(sp_n * t)
         mp_ = Vector((p.x - 0.55, p.y - 0.75, 0))
         mira_w = mp_ + Vector((0.0, 0.05, 0.95))
@@ -98,8 +98,7 @@ def build_S06(sh):
         nana.pose((p.x, p.y, 0), yaw, act_n); nana.rig.key(f)
         act_m = anim.gait(t + 0.3, per_m, sp_n, mira.H, width=mira.width, arm=0.5)
         act_m['hands'] = dict(act_m['hands']); act_m['hands']['R'] = (0.05, 0.12, 1.0 - 0.02 * math.sin(t * 12))
-        act_m['hands']['L'] = (-0.14, -0.1, 0.5)  # the tin clutched at the chest
-        act_m['hands']['L'] = (-0.03, 0.12, 0.98)
+        act_m['hands']['L'] = (-0.14, -0.1, 0.5)  # one authoritative chest-level tin-clutch pose
         act_m['head'] = (0.1, 0.0, 0)
         mira.pose((mp_.x, mp_.y, 0), yaw, act_m); mira.rig.key(f)
         pp, pyaw = (p.x + 1.1, p.y + 1.5, 0), yaw
@@ -113,6 +112,7 @@ def build_S06(sh):
         act_v['hands'] = dict(act_v['hands']); act_v['hands']['L'] = to_local(po + Vector((0.1, 0.3, 1.05)), vo, oyaw)
         act_v['head'] = (0.05, -0.4, 0)
         vol.pose((vo.x, vo.y, 0), oyaw, act_v); vol.rig.key(f)
+    prop_attached(sh, 'tin', mira, 'hand.L')
     sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.03), 0.5), mist=(8, 150), exposure=0.0)
     look.night(sc, sh.lights, key_power=0.5, accents=[])
     cam = sh.cam(lens=28)
@@ -224,7 +224,7 @@ def build_S08(sh):
     nf = sh.nf
     mpath = anim.Path([(0, 70, 0), (0, 10, 0)])
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         p, yaw = mpath.at(3.5 * t)
         act = quad.gait(t, 3.2, 3.5, 42.0, duty=0.78, lift=0.04, x=0.14 * 42.0)
         act['neck'] = (0, 0.3, 0.0); act['head'] = (0, 1.0, -0.25)

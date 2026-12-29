@@ -168,4 +168,28 @@ def props(coll, mt, kind):
         for o in (h, b):
             o.parent = root
         return root
+    if kind == 'pot':
+        # Paper seedling pot; local origin is the grip point at the rim.
+        root = bc.empty('paper_pot', coll, (0, 0, 0), 0.08)
+        paper = M.flat('paper_pot_m', 0x9A7650, 0.95)
+        rim = M.flat('paper_pot_rim_m', 0xB38A5A, 0.9)
+        soil = M.flat('paper_pot_soil_m', 0x493321, 0.98)
+        leaf = M.flat('paper_pot_leaf_m', 0x397A32, 0.85)
+        body = geom.cyl('paper_pot_body', 0.075, 0.14, 8, r_top=0.105,
+                        loc=(0, 0, -0.12), mat=paper, coll=coll, pivot='center')
+        lip = geom.cyl('paper_pot_lip', 0.108, 0.012, 8,
+                       loc=(0, 0, -0.05), mat=rim, coll=coll, pivot='center')
+        dirt = geom.cyl('paper_pot_dirt', 0.078, 0.006, 10,
+                        loc=(0, 0, -0.043), mat=soil, coll=coll, pivot='center')
+        stem = geom.cyl('paper_pot_stem', 0.004, 0.075, 6,
+                        loc=(0, 0, 0.015), mat=leaf, coll=coll)
+        leaf_a = geom.sphere('paper_pot_leaf_a', 0.035, 8, 5,
+                             (0.026, 0, 0.075), scale=(1.3, 0.45, 0.25),
+                             mat=leaf, coll=coll)
+        leaf_b = geom.sphere('paper_pot_leaf_b', 0.032, 8, 5,
+                             (-0.025, 0.01, 0.06), scale=(1.2, 0.45, 0.24),
+                             mat=leaf, coll=coll)
+        for ob in (body, lip, dirt, stem, leaf_a, leaf_b):
+            ob.parent = root
+        return root
     return None
