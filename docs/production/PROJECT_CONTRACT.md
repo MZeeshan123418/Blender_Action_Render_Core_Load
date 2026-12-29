@@ -72,3 +72,7 @@ The renderer contract is generic, but every creative project must declare its ow
 The current Seeds of Ash records are one project example, not universal defaults for all films. New projects must author their own data instead of copying IDs, characters, runtime, palette or story logic.
 
 The sidecar records do not make an artistic approval automatic. They align intent and implementation and allow CI to reject missing or contradictory production instructions. Actual images, animation, sound and edit still require human review.
+
+
+## Visual review workflow
+The optional `creative-review-preview` workflow builds selected render units and creates a sample contact sheet using the pinned Blender build and public CC0 asset cache. It is a diagnostic workflow intended to expose design, staging, continuity and artifact problems early. Its stills are not a substitute for an assembled full-speed sequence, final sound mix, director review or release QA.

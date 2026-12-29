@@ -47,3 +47,9 @@ Every render-unit ID must have exactly one card in timeline order. The card must
 Creative validators can test the completeness and consistency of this data. They cannot evaluate whether the staging is moving, the design is original, a character is sympathetic, a shot feels appropriately paced, or the cut is emotionally earned. Those questions require actual image/playback review.
 
 Project status must remain `development_prototype` until an actual preview has been reviewed. `final_master_approved` is not an automated job state; it requires signed human picture, sound, factual, rights and technical approvals for the exact delivery file.
+
+
+## Reproducible visual review pack
+After the creative-quality branch is reviewed and its workflow is available in the default branch, run `Actions → creative-review-preview → Run workflow`. Start with `S03,S09a,S12,S15,S16,S17`: relationship/staging, seven-year continuity, one-shot planting, market prop ownership, generational handoff and finale.
+
+The workflow validates the project and creative contract, checks selected IDs, fetches the public-safe asset kit, uses the pinned Blender installer, builds each selected scene and renders 3 or 5 evenly spaced QA stills. It uploads a contact sheet, stills and a provenance manifest. This is a **preview review pack**, not a final render or visual approval. Reviewers must inspect the images and play the resulting scenes at full speed; the manifest records the limitations.

@@ -1,0 +1,173 @@
+name: creative-review-preview
+
+on:
+  workflow_dispatch:
+    inputs:
+      shots:
+        description: Comma-separated render-unit IDs; defaults to story-critical review coverage
+        required: true
+        type: string
+        default: "S03,S09a,S12,S15,S16,S17"
+      resolution_width:
+        description: QA still width in pixels (height follows 1280x536 framing)
+        required: true
+        type: number
+        default: 960
+      frames_per_shot:
+        description: Samples per shot (start, middle, end)
+        required: true
+        type: choice
+        options:
+          - "3"
+          - "5"
+        default: "3"
+      samples:
+        description: EEVEE render samples
+        required: true
+        type: number
+        default: 4
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Build representative visual-review pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    env:
+      BLENDER_BIN: /home/runner/.cache/blender-4.5.18-linux-x64/blender
+      CITYFILM_ASSETS: ${{ github.workspace }}/assets
+      REVIEW_SHOTS: ${{ inputs.shots }}
+      REVIEW_WIDTH: ${{ inputs.resolution_width }}
+      REVIEW_FRAMES: ${{ inputs.frames_per_shot }}
+      REVIEW_SAMPLES: ${{ inputs.samples }}
+    steps:
+      - name: Check out exact project revision
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # actions/checkout v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate input bounds and creative contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re
+          from film import timeline
+          shots = [s.strip() for s in os.environ["REVIEW_SHOTS"].split(",") if s.strip()]
+          if not shots or len(shots) != len(set(shots)):
+              raise SystemExit("Provide a non-empty, duplicate-free shot list.")
+          if any(not re.fullmatch(r"[A-Z][A-Za-z0-9]{1,15}", s) for s in shots):
+              raise SystemExit("Shot IDs contain unsupported characters.")
+          available = {str(row[0]) for row in timeline.layout() if len(row) > 1 and row[1] in {"shot", "unit", "segment", "simulation", "scene"}}
+          missing = sorted(set(shots) - available)
+          if missing:
+              raise SystemExit(f"Unknown render-unit IDs: {missing}")
+          width = int(os.environ["REVIEW_WIDTH"])
+          samples = int(os.environ["REVIEW_SAMPLES"])
+          frames = int(os.environ["REVIEW_FRAMES"])
+          if not 480 <= width <= 1920:
+              raise SystemExit("resolution_width must be 480..1920")
+          if not 1 <= samples <= 32:
+              raise SystemExit("samples must be 1..32")
+          if frames not in (3, 5):
+              raise SystemExit("frames_per_shot must be 3 or 5")
+          print("Selected review shots:", ", ".join(shots))
+          PY
+          python3 scripts/pipeline/validate_project.py --project-root .
+          python3 scripts/pipeline/validate_creative.py --project-root .
+
+      - name: Install headless display and render dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
+
+      - name: Cache public CC0 asset kit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: assets
+          key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
+
+      - name: Fetch and validate CC0 assets
+        run: |
+          set -euo pipefail
+          python3 kit/fetch_kit.py --out assets
+          du -sh assets
+
+      - name: Cache pinned Blender
+        id: blender-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: /home/runner/.cache/blender-4.5.18-linux-x64
+          key: creative-review-blender-4.5.18
+
+      - name: Install verified Blender 4.5.18
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: bash scripts/pipeline/install_blender.sh 4.5.18
+
+      - name: Optimize cached kit for preview
+        run: |
+          xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
+            "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+            --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
+
+      - name: Build and render selected shot samples
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build/qa
+          IFS=',' read -r -a shots <<< "$REVIEW_SHOTS"
+          for shot in "${shots[@]}"; do
+            shot="$(echo "$shot" | xargs)"
+            echo "=== BUILD AND QA: $shot ==="
+            xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
+              "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
+              --python scripts/build_shot.py -- "$shot" --qa "$REVIEW_FRAMES" \
+              --res "$REVIEW_WIDTH" --spp "$REVIEW_SAMPLES" --out build
+          done
+
+      - name: Create review contact sheet and provenance record
+        env:
+          BLENDER_BIN: ${{ env.BLENDER_BIN }}
+        run: |
+          set -euo pipefail
+          montage build/qa/*_f*.png -set label '%f' -font DejaVu-Sans \
+            -pointsize 12 -geometry 480x201+10+18 -tile 3x \
+            -background '#20242b' build/qa/contact-sheet.png
+          python3 - <<'PY'
+          import json, os, subprocess
+          from pathlib import Path
+          blender = subprocess.check_output([os.environ["BLENDER_BIN"], "--version"], text=True).splitlines()[0]
+          frames = sorted(p.name for p in Path("build/qa").glob("*_f*.png"))
+          record = {
+              "status": "preview_rendered_not_visually_approved",
+              "project": "seeds-of-ash",
+              "commit": os.environ["GITHUB_SHA"],
+              "blender": blender,
+              "shots": [s.strip() for s in os.environ["REVIEW_SHOTS"].split(",") if s.strip()],
+              "resolution_width": int(os.environ["REVIEW_WIDTH"]),
+              "frames_per_shot": int(os.environ["REVIEW_FRAMES"]),
+              "samples": int(os.environ["REVIEW_SAMPLES"]),
+              "frames": frames,
+              "review_required": [
+                  "thumbnail and first/second/third visual read",
+                  "full-resolution silhouette, anatomy, material and lighting",
+                  "full-speed animation and contact/weight",
+                  "adjacent-shot continuity and prop ownership",
+                  "story/narration alignment and emotional effectiveness"
+              ]
+          }
+          Path("build/review-manifest.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+          print(f"REVIEW PACK: {len(frames)} stills from {len(record['shots'])} shots")
+          PY
+
+      - name: Upload review-only stills and manifest
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
+        with:
+          name: creative-review-${{ github.sha }}
+          path: |
+            build/qa/*.png
+            build/review-manifest.json
+          if-no-files-found: error
+          retention-days: 7
