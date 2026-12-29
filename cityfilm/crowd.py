@@ -4,6 +4,7 @@ from mathutils import Vector, Matrix
 from . import bcommon as bc, geom, anim, human as Hm
 from . import materials as M
 from .rig import UP, fwd, rgt
+from film import timeline
 
 PALETTES = dict(
     coat=[0x35465A, 0x5A2A2A, 0x2A4A3A, 0x6A5A3A, 0x3A2A4A, 0x8A8A8A, 0x1A1A1A, 0x7A3A2A, 0x2A3A5A, 0x8A7A5A, 0x4A2A2A, 0x2A5A5A],
@@ -50,9 +51,9 @@ def pedestrian(coll, rng, f0, f1, path, speed=None, offset=0.0, start=0.0, umbre
     period = anim.walk_period(speed, H, run)
     t0 = rng.uniform(0, period)
     for f in range(int(f0), int(f1) + 1):
-        t = (f - f0) / 24.0
+        t = (f - f0) / float(timeline.FPS)
         s = start + speed * t
-        p, yaw = path.at(s)
+        p, yaw = path.at(s, end_behavior='exit')
         act = anim.gait(t0 + t, period, speed, H, width=ch.width, run=run, duty=0.38 if run else 0.62)
         act['pelvis'] = (act['pelvis'][0], act['pelvis'][1], act['pelvis'][2] + (p.z if hasattr(p, 'z') else 0))
         if umb:

@@ -161,25 +161,57 @@ def crouch(t, H, depth=1.0):
 
 
 class Path:
-    """Polyline path with arclength parameter: position + heading at distance s."""
+    """Polyline with arclength sampling and an explicit endpoint policy.
 
-    def __init__(self, pts, loop=False):
+    end_behavior is hold (intentional mark), exit (continue on the first/last
+    tangent so the object leaves the path naturally), loop (wrap; use only
+    outside camera view), or error (fail on an out-of-domain sample).
+    """
+
+    def __init__(self, pts, loop=False, end_behavior='hold'):
         self.pts = [Vector(p) for p in pts]
-        self.loop = loop
+        if len(self.pts) < 2:
+            raise ValueError("Path requires at least two points")
+        self.loop = bool(loop)
+        self.end_behavior = 'loop' if self.loop else end_behavior
+        if self.end_behavior not in {'hold', 'exit', 'loop', 'error'}:
+            raise ValueError("end_behavior must be hold, exit, loop or error")
         self.seg = [(self.pts[i + 1] - self.pts[i]).length for i in range(len(self.pts) - 1)]
+        if any(length <= 1e-8 for length in self.seg):
+            raise ValueError("Path cannot contain zero-length segments")
         self.total = sum(self.seg)
 
-    def at(self, s):
-        if self.loop and self.total > 0:
+    def at(self, s, end_behavior=None):
+        policy = end_behavior or self.end_behavior
+        if policy not in {'hold', 'exit', 'loop', 'error'}:
+            raise ValueError("unknown path endpoint policy")
+        s = float(s)
+        if not math.isfinite(s):
+            raise ValueError("path distance must be finite")
+        if policy == 'loop':
             s = s % self.total
-        s = max(0.0, min(s, self.total - 1e-6))
+        elif s < 0.0 or s > self.total:
+            if policy == 'error':
+                raise ValueError(f"path sample {s:.4f} outside 0..{self.total:.4f} m")
+            if policy == 'exit':
+                if s < 0.0:
+                    d = self.pts[1] - self.pts[0]
+                    p = self.pts[0] + d * (s / self.seg[0])
+                else:
+                    d = self.pts[-1] - self.pts[-2]
+                    p = self.pts[-1] + d * ((s - self.total) / self.seg[-1])
+                yaw = math.atan2(d.x, d.y)
+                return p, yaw
+            s = max(0.0, min(s, self.total))
+        s = min(s, self.total - 1e-9)
         acc = 0.0
-        for i, L in enumerate(self.seg):
-            if s <= acc + L or i == len(self.seg) - 1:
-                k = (s - acc) / L if L > 0 else 0.0
+        for i, length in enumerate(self.seg):
+            if s <= acc + length or i == len(self.seg) - 1:
+                k = (s - acc) / length
                 p = self.pts[i].lerp(self.pts[i + 1], k)
                 d = self.pts[i + 1] - self.pts[i]
-                yaw = math.atan2(d.x, d.y)   # heading: forward=(−sin yaw, cos yaw)
+                yaw = math.atan2(d.x, d.y)
                 return p, yaw
-            acc += L
-        return self.pts[-1], 0.0
+            acc += length
+        d = self.pts[-1] - self.pts[-2]
+        return self.pts[-1], math.atan2(d.x, d.y)

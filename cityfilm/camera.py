@@ -2,6 +2,7 @@
 import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, anim
+from film import timeline
 
 D2R = math.pi / 180
 
@@ -48,7 +49,7 @@ def move(cam, keys, f0, f1, ease=anim.smoother, shake=0.0, freq=1.0, seed=0, rol
         s = ease(u)
         p, t = _cr(pos, s), _cr(tgt, s)
         if shake:
-            w = f / 24.0
+            w = (f - 1) / float(timeline.FPS)
             p = p + Vector((shake * (math.sin(w * 1.7 * freq + ph[0]) * 0.6 + math.sin(w * 3.9 * freq + ph[1]) * 0.4),
                             shake * (math.sin(w * 1.3 * freq + ph[2]) * 0.6 + math.sin(w * 4.7 * freq + ph[3]) * 0.4),
                             shake * (math.sin(w * 2.1 * freq + ph[4]) * 0.5 + math.sin(w * 5.3 * freq + ph[5]) * 0.5)))
