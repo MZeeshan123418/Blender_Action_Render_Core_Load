@@ -102,7 +102,7 @@ def impulse_shake(cam, events):
             amp = float(amplitude[axis])
             terms.append(
                 f"({amp:.5f}*exp(-({age})/{decay:.5f})*"
-                f"sin(({age})*{TAU*frequency:.5f}+{phase:.4f})*({gate}))"
+                f"sin(({age})*{(2*math.pi)*frequency:.5f}+{phase:.4f})*({gate}))"
             )
         fc = rig.driver_add('location', axis)
         fc.driver.type = 'SCRIPTED'
