@@ -30,7 +30,7 @@ def _street_base(sh, variant='night', people=True, n=22, umb=0.35, run=False, pr
     P = {}
     if people:
         P = SS.people(sc, sh.crowdc, rng, sh.mt, 1, sh.nf, A, n=n, umbrella_p=umb, run=run)
-    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5, scene=sh.sc)
+    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.045, seed=5, scene=sh.sc)
     for i in range(6):
         V.flyer(sh.coll, sh.mt, sh.rng.uniform(-30, 30), sh.rng.uniform(-60, 80), sh.rng.uniform(40, 110), yaw=sh.rng.uniform(-0.3, 0.3), trail=True, size=sh.rng.uniform(1.5, 2.5))
     look.night(sc, sh.lights, key_power=0.9, accents=[((-9, -52, 12), (1.0, 0.25, 0.6), 900, 12), ((9, -40, 12), (0.2, 0.8, 1.0), 700, 10), ((0, -24, 9), (1.0, 0.6, 0.2), 400, 6)])

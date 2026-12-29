@@ -77,8 +77,8 @@ def rain(coll, box, density=0.07, seed=0, length=(0.25, 0.5), width=0.006,
     if not (x0<x1 and y0<y1 and z0<z1):
         raise ValueError("rain box must have positive volume")
     depsgraph = bpy.context.evaluated_depsgraph_get() if scene is not None else None
-    if scene is not None and depsgraph.scene != scene:
-        raise RuntimeError("rain occlusion requires the active dependency graph for the supplied scene")
+    if scene is not None and bpy.context.scene != scene:
+        raise RuntimeError("rain occlusion requires the supplied scene to be active in Blender context")
     rng = random.Random(seed)
     count = int((x1-x0)*(y1-y0)*(z1-z0)*density)
     verts,faces,uvs = [],[],[]
@@ -129,17 +129,17 @@ def drift(coll, mt, name, n, box, size=(0.02,0.05), speed=0.3, seed=0, mat=None,
         raise ValueError("direction must be fall, rise or hover")
     speed = _positive(speed,"speed")
     height = z1-z0
-    boundary_life = height/speed if direction != 'hover' else float('inf')
-    life = min(float(lifetime),boundary_life) if lifetime is not None else (boundary_life if direction != 'hover' else 8.0)
-    life = _positive(life,"lifetime")
-    fade = min(_positive(fade_seconds,"fade_seconds"),life*0.22)
+    requested_life = _positive(lifetime,"lifetime") if lifetime is not None else (8.0 if direction == 'hover' else height/speed)
+    # Reserve the longest possible travel for the slowest particle so no particle
+    # exits the declared horizontal domain before its fade is complete.
+    max_size = max(float(size[0]),float(size[1]))
+    slowest_speed = speed*0.78
+    life = min(requested_life, height/slowest_speed) if direction != 'hover' else requested_life
+    fade_seconds = _positive(fade_seconds,"fade_seconds")
     rng = random.Random(seed)
     mat = mat or M.flat('flake',0xEEEEEE,0.6)
     t = seconds_expr()
     obs = []
-    # Spawn only inside the domain's safe interior: maximum drift, sway and radius
-    # are reserved as margins so no particle exits the declared x/y bounds.
-    max_size = max(float(size[0]),float(size[1]))
     margin_x = abs(float(wind[0]))*life + abs(float(sway)) + max_size*1.5
     margin_y = abs(float(wind[1]))*life + abs(float(sway))*0.7 + max_size*1.5
     if margin_x*2 >= (x1-x0) or margin_y*2 >= (y1-y0):
@@ -149,8 +149,10 @@ def drift(coll, mt, name, n, box, size=(0.02,0.05), speed=0.3, seed=0, mat=None,
         ph = rng.random()
         size_m = rng.uniform(*size)
         local_speed = speed*rng.uniform(0.78,1.22)
-        age = f"fmod({t}+{ph*life:.6f},{life:.6f})"
-        envelope = _fade(age,life,fade)
+        particle_life = min(requested_life,height/local_speed) if direction != 'hover' else requested_life
+        fade = min(fade_seconds,particle_life*0.22)
+        age = f"fmod({t}+{ph*particle_life:.6f},{particle_life:.6f})"
+        envelope = _fade(age,particle_life,fade)
         xexpr = f"{x:.4f}+{float(wind[0]):.4f}*({age})+{float(sway):.4f}*sin(({age})*0.7+{ph*TAU:.4f})"
         yexpr = f"{y:.4f}+{float(wind[1]):.4f}*({age})+{float(sway)*0.7:.4f}*cos(({age})*0.53+{ph*4.1:.4f})"
         if direction == 'fall':
@@ -257,7 +259,7 @@ def fireball(coll,lights,mt,center,r=6.0,f=1.0,duration_seconds=1.6,
         angle=TAU*i/5
         puff=geom.sphere('smoke',1,7,5,(center[0]+math.cos(angle)*r*0.3,center[1]+math.sin(angle)*r*0.3,center[2]),mat=smoke_material,coll=coll)
         puff.visible_shadow=False
-        for fr,sc,rise in ((f+1,0.05,0.0),(f+smoke_frames*0.5,1.3,r*1.6),(f+smoke_frames,2.2,r*3.5)):
+        for fr,sc,rise in ((f,0.01,0.0),(f+1,0.05,0.0),(f+smoke_frames*0.45,1.3,r*1.6),(f+smoke_frames,2.2,r*3.5),(f+smoke_frames+int(FPS*0.8),0.01,r*4.2)):
             puff.scale=(r*sc*0.8,r*sc*0.8,r*sc*0.6)
             puff.location=(center[0]+math.cos(angle)*r*0.4*sc,center[1]+math.sin(angle)*r*0.4*sc,center[2]+rise)
             puff.keyframe_insert('scale',frame=fr)
