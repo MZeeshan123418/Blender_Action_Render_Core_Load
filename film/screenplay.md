@@ -1,7 +1,7 @@
 # SEEDS OF ASH
 ### A short film — screenplay (shooting draft 1)
 
-**Genre:** animated drama / science-fiction · **Runtime target:** ~7 min · **Format:** 2.39:1 widescreen, 24 fps
+**Genre:** animated drama / science-fiction · **Runtime target:** ~5 min 23 sec including end credits · **Format:** 2.39:1 widescreen, 24 fps
 **Language:** English narration, no lip-sync dialogue · **Tone:** rain, neon, ash, green — quiet and hopeful.
 
 ---
@@ -32,10 +32,12 @@ And then, slowly, the green.
 
 | Act | Time | Title card | World |
 |---|---|---|---|
-| I | 0:00–1:45 | — | Cyberpunk city (rain, neon) |
-| II | 1:45–3:30 | *the silent war* | Warfare × cyberpunk; underground |
-| III | 3:30–5:25 | *after the rain* | Ruins × nature (peace) |
-| IV | 5:25–7:15 | *green within* | Natural × cyberpunk (green city) |
+| I | 0:00–1:13 | — | Cyberpunk city (rain, neon) |
+| II | 1:13–2:41 | *the silent war* | Warfare × cyberpunk; underground |
+| III | 2:41–3:55 | *after the rain* | Ruins × nature (peace) |
+| IV | 3:55–5:11 | *green within* | Natural × cyberpunk (green city) |
+
+*Act boundaries are rounded to the nearest second. The final 12 seconds are end credits; calculated total runtime is 5:23.33.*
 
 ---
 
@@ -101,7 +103,9 @@ Nobody declared the Silent War. It just arrived — the way weather does.
 *Fluorescent rows. Bunks. People grow lettuce under lamps in plastic trays. Time: Mira ages; Pico's muzzle goes grey; Nana lies still and Mira, 20 now, closes her grandmother's hand around the trowel.*
 
 **NARRATOR (V.O.)**
-They told us it would be over by spring. It lasted seven years.\n\nSeven years under the street. We grew lettuce in plastic trays and called it a garden. Pico learned to sleep through the shelling. Nana never did.
+They told us it would be over by spring. It lasted seven years.
+
+Seven years under the street. We grew lettuce in plastic trays and called it a garden. Pico learned to sleep through the shelling. Nana never did.
 
 *(beat)*
 

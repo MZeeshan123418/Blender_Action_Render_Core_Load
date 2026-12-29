@@ -60,9 +60,11 @@ def layout():
         nd = sum(_MAN[n]['dur'] for n in narr) + (1.0 if len(narr) > 1 else 0.0)
         d = max(mn, pre + nd + post)
         lines, tt = [], pre
-        for n in narr:
+        for index, n in enumerate(narr):
             lines.append((n, tt, _MAN[n]['dur']))
-            tt += _MAN[n]['dur'] + 1.0
+            tt += _MAN[n]['dur']
+            if index < len(narr) - 1:
+                tt += 1.0
         nfr = int(round(d * FPS))
         out.append((sid, 'shot', t, nfr / FPS, lines, act, desc))
         t += nfr / FPS
