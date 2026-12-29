@@ -1,16 +1,13 @@
 #!/usr/bin/env python3
-"""Run a small baked rigid-body drop test inside Blender 4.5.
+"""Bake a tiny rigid-body drop and verify the saved cache in a fresh Blender process.
 
-This validates Blender's solver, collection wiring, cache bake and deterministic
-replay in isolation. It does not certify any narrative shot's physics.
+This validates an isolated Blender solver/cache path. It does not certify any film shot.
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
-import os
-import sys
 from pathlib import Path
 
 import bpy
@@ -18,11 +15,15 @@ from mathutils import Vector
 
 
 def parse_args():
+    argv = bpy.app.handlers.persistent.__module__ if False else None  # keep module free of CLI side effects
+    import sys
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     parser = argparse.ArgumentParser()
     parser.add_argument("--blend-out", default="build/physics-probe.blend")
     parser.add_argument("--report", default="build/physics-probe.json")
     parser.add_argument("--frame-end", type=int, default=96)
+    parser.add_argument("--replay-only", action="store_true")
+    parser.add_argument("--expected-report", default="build/physics-probe.json")
     return parser.parse_args(argv)
 
 
@@ -41,8 +42,70 @@ def add_rigid_body(obj, body_type):
         raise RuntimeError(f"failed to add {body_type} rigid body to {obj.name}")
 
 
-def main():
-    args = parse_args()
+def replay_saved_cache(args):
+    scene = bpy.context.scene
+    world = scene.rigidbody_world
+    cube = bpy.data.objects.get("probe_drop_cube")
+    if world is None or cube is None or cube.rigid_body is None:
+        raise RuntimeError("saved probe scene is missing its rigid-body world or active cube")
+    cache = world.point_cache
+    if not cache.is_baked:
+        raise RuntimeError("fresh Blender process did not find a baked rigid-body cache")
+    if cache.is_outdated:
+        raise RuntimeError("saved rigid-body cache is marked outdated")
+    if cache.is_frame_skip:
+        raise RuntimeError("saved rigid-body cache reports skipped frames")
+
+    expected_path = Path(args.expected_report)
+    expected = json.loads(expected_path.read_text(encoding="utf-8"))
+    expected_positions = expected.get("frame_positions_m", {})
+    if not expected_positions:
+        raise RuntimeError("first-pass report contains no per-frame reference positions")
+    frames = sorted(int(frame) for frame in expected_positions)
+    if cache.frame_start != scene.frame_start or cache.frame_end != scene.frame_end:
+        raise RuntimeError("saved cache range does not match the reopened scene range")
+
+    # Visit every frame in a deterministic non-sequential order. If the saved cache
+    # is missing or depends on an in-memory simulation state, this replay will fail.
+    count = len(frames)
+    replay_order = sorted(frames, key=lambda frame: ((frame * 37) % count, -frame))
+    max_error = 0.0
+    checked = 0
+    sample_positions = {}
+    for frame in replay_order:
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        actual = tuple(float(v) for v in cube.matrix_world.translation)
+        reference = tuple(float(v) for v in expected_positions[str(frame)])
+        error = math.sqrt(sum((actual[i] - reference[i]) ** 2 for i in range(3)))
+        max_error = max(max_error, error)
+        checked += 1
+        if frame in {scene.frame_start, scene.frame_end, scene.frame_end // 2}:
+            sample_positions[str(frame)] = list(actual)
+
+    deterministic = max_error <= 1e-5
+    report = {
+        "status": "fresh_process_replay_pass" if deterministic else "fresh_process_replay_failed",
+        "scope": "reopened .blend and baked rigid-body cache; isolated solver test, not film-shot approval",
+        "blender_version": bpy.app.version_string,
+        "cache_baked_after_reopen": cache.is_baked,
+        "cache_outdated_after_reopen": cache.is_outdated,
+        "cache_frame_skip": cache.is_frame_skip,
+        "cache_frame_start": cache.frame_start,
+        "cache_frame_end": cache.frame_end,
+        "frames_checked_out_of_order": checked,
+        "replay_max_error_m": max_error,
+        "sample_positions_m": sample_positions,
+    }
+    output = Path(args.report)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("PHYSICS FRESH-PROCESS REPLAY " + json.dumps(report, sort_keys=True), flush=True)
+    if not deterministic:
+        raise SystemExit(2)
+
+
+def build_and_bake(args):
     blend_path = Path(args.blend_out).resolve()
     report_path = Path(args.report).resolve()
     blend_path.parent.mkdir(parents=True, exist_ok=True)
@@ -108,6 +171,8 @@ def main():
         raise RuntimeError(f"rigid-body cache bake failed: {result}")
     if not cache.is_baked:
         raise RuntimeError("rigid-body point cache did not report is_baked=True")
+    if cache.is_frame_skip:
+        raise RuntimeError("rigid-body cache reports skipped frames")
 
     sequential = {}
     for frame in range(scene.frame_start, scene.frame_end + 1):
@@ -115,25 +180,11 @@ def main():
         bpy.context.view_layer.update()
         sequential[frame] = tuple(float(v) for v in cube.matrix_world.translation)
 
-    # Re-evaluate frames in a deliberately non-sequential order.
-    replay_order = [scene.frame_end, scene.frame_start, scene.frame_end // 2,
-                    scene.frame_start + 7, scene.frame_end - 3]
-    replay = {}
-    max_error = 0.0
-    for frame in replay_order:
-        scene.frame_set(frame)
-        bpy.context.view_layer.update()
-        point = tuple(float(v) for v in cube.matrix_world.translation)
-        replay[frame] = point
-        error = math.sqrt(sum((point[i] - sequential[frame][i]) ** 2 for i in range(3)))
-        max_error = max(max_error, error)
-
     final_z = sequential[scene.frame_end][2]
     settled = 0.20 <= final_z <= 0.32
-    deterministic = max_error <= 1e-5
     report = {
-        "status": "solver_probe_pass" if settled and deterministic else "solver_probe_failed",
-        "scope": "isolated rigid-body smoke test; not a narrative shot or visual quality approval",
+        "status": "solver_bake_pass_pending_fresh_process_replay" if settled else "solver_probe_failed",
+        "scope": "isolated rigid-body smoke test; fresh-process replay is a separate mandatory step",
         "blender_version": bpy.app.version_string,
         "frame_rate": scene.render.fps,
         "fps_base": scene.render.fps_base,
@@ -146,6 +197,7 @@ def main():
             "cache_baked": cache.is_baked,
             "cache_frame_start": cache.frame_start,
             "cache_frame_end": cache.frame_end,
+            "cache_frame_skip": cache.is_frame_skip,
         },
         "objects": [
             {"name": floor.name, "type": floor.rigid_body.type, "shape": floor.rigid_body.collision_shape},
@@ -154,17 +206,27 @@ def main():
         ],
         "sampled_positions_m": {str(k): list(v) for k, v in sequential.items()
                                  if k in {1, 8, 16, 24, 32, 48, 72, scene.frame_end}},
-        "replay_order": replay_order,
-        "replay_max_error_m": max_error,
+        "frame_positions_m": {str(k): list(v) for k, v in sequential.items()},
         "final_center_z_m": final_z,
         "settled_on_floor": settled,
-        "deterministic_replay": deterministic,
+        "fresh_process_replay_required": True,
     }
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print("PHYSICS PROBE " + json.dumps(report, sort_keys=True), flush=True)
-    if not settled or not deterministic:
+    print("PHYSICS BAKE PROBE " + json.dumps({
+        "status": report["status"], "cache_baked": cache.is_baked,
+        "final_center_z_m": final_z, "frame_count": len(sequential),
+    }, sort_keys=True), flush=True)
+    if not settled:
         raise SystemExit(2)
+
+
+def main():
+    args = parse_args()
+    if args.replay_only:
+        replay_saved_cache(args)
+    else:
+        build_and_bake(args)
 
 
 if __name__ == "__main__":

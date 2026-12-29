@@ -33,12 +33,22 @@ def animated_in_chain(obj):
         data = current.animation_data
         if data and (data.action is not None or len(data.drivers) > 0):
             return True
+        shape_keys = getattr(getattr(current, "data", None), "shape_keys", None)
+        shape_anim = getattr(shape_keys, "animation_data", None)
+        if shape_anim and (shape_anim.action is not None or len(shape_anim.drivers) > 0):
+            return True
+        particle_systems = getattr(current, "particle_systems", None)
+        if particle_systems and len(particle_systems) > 0:
+            return True
         current = current.parent
     return False
 
 
 def is_simulated(obj):
     if obj.rigid_body is not None:
+        return True
+    particle_systems = getattr(obj, "particle_systems", None)
+    if particle_systems and len(particle_systems) > 0:
         return True
     return any(mod.type in {"CLOTH", "FLUID", "SOFT_BODY"} for mod in obj.modifiers)
 

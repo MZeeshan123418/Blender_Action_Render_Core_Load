@@ -83,10 +83,9 @@ def impulse_shake(cam, events):
     """
     if not events:
         return cam
-    scene = cam.id_data
     rig = bpy.data.objects.new('camera_impulse_rig', None)
     rig.empty_display_type = 'PLAIN_AXES'
-    collection = cam.users_collection[0] if cam.users_collection else scene.collection
+    collection = cam.users_collection[0] if cam.users_collection else bpy.context.scene.collection
     collection.objects.link(rig)
     # The identity parent preserves the already-authored world-space camera path.
     cam.parent = rig

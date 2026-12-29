@@ -115,6 +115,11 @@ jobs:
             "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python scripts/pipeline/physics_probe.py -- \
             --blend-out build/physics-probe.blend --report build/physics-probe.json
+          xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
+            "$BLENDER_BIN" --background build/physics-probe.blend --python-exit-code 1 \
+            --python scripts/pipeline/physics_probe.py -- \
+            --replay-only --expected-report build/physics-probe.json \
+            --report build/physics-probe-replay.json
 
       - name: Optimize cached kit for preview
         run: |
@@ -186,6 +191,7 @@ jobs:
             build/qa/*-motion.json
             build/physics-probe.blend
             build/physics-probe.json
+            build/physics-probe-replay.json
             build/review-manifest.json
           if-no-files-found: error
           retention-days: 7

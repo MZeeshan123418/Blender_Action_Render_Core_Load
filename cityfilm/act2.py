@@ -238,7 +238,7 @@ def build_S07c(sh):
         fx.light_pulse(L, 700, 0.85, i * 0.7, lo=0.6)
         for k in range(3):
             smoke_puff(sh.fxc, (x, y, 2.0 + k * 3), r=1.2, f=1, duration_seconds=8.0)
-    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 1.0), size=(0.01, 0.03), speed=0.55, direction='rise', lifetime=7.0, wind=(0.08, 0.025), fade_seconds=0.8, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.12)
+    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 6.0), size=(0.01, 0.03), speed=0.55, direction='rise', lifetime=7.0, wind=(0.08, 0.025), fade_seconds=0.8, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.12)
     look.night(sc, sh.lights, key_power=0.25, accents=[])
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.03, 0.02), 0.4), mist=(10, 300), exposure=0.2)
     cam = sh.cam(lens=35)
