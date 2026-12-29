@@ -338,18 +338,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Nana offers tin; Mira receives it.",
-          "visible_result": "Tin and Nana’s hand is the primary read and the entry state is understandable."
+          "action": "Nana reaches into her cardigan pocket and brings the unique seed tin into view.",
+          "visible_result": "The tin is visibly Nana’s; the audience recognizes it as a specific keepsake."
         },
         {
           "at": 0.5,
-          "action": "Nana takes tin from cardigan; Mira receives cord at chest height.",
-          "visible_result": "Mira receiving becomes legible as the principal visual action develops."
+          "action": "Nana offers the cord and Mira receives it with both hands.",
+          "visible_result": "Nana’s and Mira’s hands contact the same tin in one readable action."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Ownership moves visibly to Mira; planting is reserved for S04b. The exit state is clear."
+          "action": "Nana releases the tin; Mira holds it at chest height and looks down.",
+          "visible_result": "Ownership transfers to Mira without a cut or unexplained prop change."
         }
       ],
       "lighting": "Warm practical key, soft fill, restrained metal highlight.",
@@ -409,18 +409,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira’s fingertip, one seed, soil and sprout.",
-          "visible_result": "Seed and fingertip is the primary read and the entry state is understandable."
+          "action": "A single seed rests on the dark soil beside Mira’s fingertip.",
+          "visible_result": "The seed scale and its position on the soil are clear."
         },
         {
           "at": 0.5,
-          "action": "Press one seed into soil; hold a restrained grow-lamp time passage to first sprout.",
-          "visible_result": "Soil texture becomes legible as the principal visual action develops."
+          "action": "Mira presses that seed below the soil surface once.",
+          "visible_result": "Fingertip contact, soil compression and disappearance of the seed are readable."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "One seed is planted; the alert interrupts the quiet. The exit state is clear."
+          "action": "A restrained time passage reveals the first sprout under the grow lamp.",
+          "visible_result": "The sprout is visibly connected to the planted seed; there is no repeated hand gesture."
         }
       ],
       "lighting": "Warm practical grow lamp; no magical burst.",
@@ -556,18 +556,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Nana, Mira, Pico, volunteer and old woman.",
-          "visible_result": "Nana/Mira link and tin is the primary read and the entry state is understandable."
+          "action": "The crowd turns and begins flowing toward one shelter route.",
+          "visible_result": "The travel direction and family’s route become clear before the action accelerates."
         },
         {
           "at": 0.5,
-          "action": "Nana leads Mira; Mira protects tin; Pico keeps pace; volunteer supports old woman.",
-          "visible_result": "Volunteer helping old woman becomes legible as the principal visual action develops."
+          "action": "Nana leads Mira by the hand; Mira holds the tin against her chest while Pico follows.",
+          "visible_result": "The tin and linked hands stay visible; the rescue pair remains separate in depth."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Family moves toward shelter as destruction escalates. The exit state is clear."
+          "action": "The volunteer supports the old woman as the family clears toward the stairs.",
+          "visible_result": "The rescue completes as a distinct secondary action; no character or prop teleports."
         }
       ],
       "lighting": "Red warning bounce over rain-dark street.",
@@ -994,18 +994,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira tending lettuce, Pico sleeping, shelter survivors.",
-          "visible_result": "Mira’s tending hands is the primary read and the entry state is understandable."
+          "action": "Establish the enclosed shelter routine: Mira tends one lettuce tray while Pico sleeps nearby.",
+          "visible_result": "The substitute garden and shared living conditions are immediately legible."
         },
         {
           "at": 0.5,
-          "action": "Show daily cultivation and elapsed-time cues while narration describes the long shelter years.",
-          "visible_result": "Pico asleep becomes legible as the principal visual action develops."
+          "action": "The same geography holds while character and light states progress from teen Mira/younger Pico to adult Mira/older Pico.",
+          "visible_result": "Elapsed time is shown by performer age, dog age, shelter condition and lighting—not narration alone."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Seven years pass; Mira reaches 20; Pico ages; Nana’s decline is prepared. The exit state is clear."
+          "action": "Return attention to Mira’s tending hands and Pico resting as the seven-year passage ends.",
+          "visible_result": "The shelter routine has a visible cost and Nana’s later decline is prepared."
         }
       ],
       "lighting": "Fluorescent green-blue; controlled flicker and visible time cues.",
@@ -1070,18 +1070,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Nana, Mira age 20 and wooden trowel.",
-          "visible_result": "Trowel and hands is the primary read and the entry state is understandable."
+          "action": "Nana’s hand rests around the trowel beside her bunk.",
+          "visible_result": "The tool is recognisable and still belongs to Nana before the transfer."
         },
         {
           "at": 0.5,
-          "action": "Mira takes trowel from Nana’s still hand; hold on Mira’s response.",
-          "visible_result": "Nana’s stillness becomes legible as the principal visual action develops."
+          "action": "Mira places her hand on the handle and takes the trowel from Nana.",
+          "visible_result": "The hand-to-hand contact makes the inheritance explicit."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Trowel passes to Mira; Nana is absent thereafter. The exit state is clear."
+          "action": "Mira holds the trowel in stillness beside Nana’s bed.",
+          "visible_result": "The trowel now belongs to Mira; the loss is allowed to register without forced melodrama."
         }
       ],
       "lighting": "Muted fluorescent soft top light.",
@@ -1506,18 +1506,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira kneeling, tin, one seed and old Pico.",
-          "visible_result": "Hand/seed contact is the primary read and the entry state is understandable."
+          "action": "Mira opens the tin and selects one seed while Pico watches.",
+          "visible_result": "The unique tin and chosen seed are visible before the planting action."
         },
         {
           "at": 0.5,
-          "action": "Open tin, choose seed, press once, cover, withdraw and hold as rain begins.",
-          "visible_result": "Tin becomes legible as the principal visual action develops."
+          "action": "Mira reaches down and presses the seed into the soil once; the hand withdraws.",
+          "visible_result": "Contact and soil response are readable; the planting gesture does not repeat."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "One seed is planted; rain begins; S13 follows same location. The exit state is clear."
+          "action": "Rain begins as Mira holds beside the planted crate and Pico remains with her.",
+          "visible_result": "The act has a consequence and the shot resolves into the same Roof 41 continuity."
         }
       ],
       "lighting": "Ash-grey overcast, damp earth and clean rain onset.",
@@ -1877,18 +1877,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira age 38, Yuna age 8 and paper pot.",
-          "visible_result": "Mira/Yuna with pot is the primary read and the entry state is understandable."
+          "action": "Real produce and the familiar market awning establish that the old street has changed.",
+          "visible_result": "The audience recognizes the market location from Act I, now with real food."
         },
         {
           "at": 0.5,
-          "action": "Track pair in foreground; produce, children and mossy engine support the relationship.",
-          "visible_result": "Real produce becomes legible as the principal visual action develops."
+          "action": "Mira and Yuna walk side by side; Yuna visibly carries the paper pot in her hand.",
+          "visible_result": "The pair is the first read and the pot stays attached and unobstructed."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Community is lived again; public acts follow in S15b/c. The exit state is clear."
+          "action": "They pass the moss-covered siege engine as the market life continues around them.",
+          "visible_result": "The old threat becomes a changed landmark; Yuna still owns the pot."
         }
       ],
       "lighting": "Warm dusk, natural skin, real produce hues.",
@@ -2101,18 +2101,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira, Yuna, tin, restored crate and Tama.",
-          "visible_result": "Tin transfer is the primary read and the entry state is understandable."
+          "action": "Yuna kneels and plants one seed in the restored rooftop crate.",
+          "visible_result": "The planting is a single physical action with visible soil contact."
         },
         {
           "at": 0.5,
-          "action": "Separate Yuna’s planting from Mira’s transfer; place cord around Yuna and hold result.",
-          "visible_result": "Yuna planting becomes legible as the principal visual action develops."
+          "action": "Mira removes the seed tin and places its cord around Yuna’s neck.",
+          "visible_result": "One unique tin transfers through clear hand/cord contact."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Yuna owns and wears tin; S17 preserves state. The exit state is clear."
+          "action": "Yuna wears the tin as Tama digs nearby; Mira holds the moment.",
+          "visible_result": "The new keeper state is unmistakable and carries into S17."
         }
       ],
       "lighting": "Warm dusk, green leaves and amber sky.",
@@ -2180,18 +2180,18 @@
       "action_beats": [
         {
           "at": 0,
-          "action": "Establish Mira and Yuna seated at roof edge; rising lanterns.",
-          "visible_result": "Mira/Yuna together is the primary read and the entry state is understandable."
+          "action": "Hold on Mira and Yuna seated together at the roof edge; Yuna wears the tin.",
+          "visible_result": "The relationship and inheritance are readable before the camera widens."
         },
         {
           "at": 0.5,
-          "action": "Hold intimate shared beat, then rise only after final line reinterprets the motif.",
-          "visible_result": "Lanterns rising becomes legible as the principal visual action develops."
+          "action": "Lanterns begin to rise while the first narration line lands.",
+          "visible_result": "The image grows in scale without covering either face or interrupting the intimate beat."
         },
         {
           "at": 1,
-          "action": "Resolve the shot and hand off the resulting state to the next unit.",
-          "visible_result": "Final line completes motif; title resolves against stars. The exit state is clear."
+          "action": "On the final line the camera rises to the transformed city and stars, then holds for the title.",
+          "visible_result": "The emotional handoff is the cause of the wider ending; the final thought has room to resolve."
         }
       ],
       "lighting": "Deep blue night, warm lanterns, restrained fireflies.",
