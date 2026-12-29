@@ -133,8 +133,7 @@ def build_S07(sh):
         fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, duration_seconds=2.5, light_power=40000)
         for k in range(6):
             smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8, duration_seconds=3.0)
-    # Cause-led dust front: each puff travels through the avenue from an impact,
-    # expands under drag, then fades before its finite street-domain lifetime ends.
+    # Cause-led dust front: deterministic puffs travel down the open avenue.
     smoke_material = smoke_mat()
     for impact_index, (ix, iy, iz, hit_frame) in enumerate(targets):
         for k in range(12):
@@ -143,6 +142,8 @@ def build_S07(sh):
                      1.2 + sh.rng.uniform(0.0, 1.8))
             lateral = lane * sh.rng.uniform(7.0, 15.0)
             travel_seconds = sh.rng.uniform(2.0, 3.2)
+            sx = sh.rng.uniform(0.9, 1.1)
+            sy = sh.rng.uniform(0.9, 1.1)
             puff = geom.sphere('shock_dust', 1, 7, 5, start, mat=smoke_material, coll=sh.fxc)
             puff.visible_shadow = False
             puff.rotation_euler = (sh.rng.uniform(-0.2,0.2), sh.rng.uniform(-0.2,0.2), 0)
@@ -150,7 +151,6 @@ def build_S07(sh):
                 fr = int(round(hit_frame + u * travel_seconds * sh.sc.render.fps))
                 if fr > sh.nf + 1:
                     continue
-                # Low pressure/dust front travels toward the camera along the open avenue.
                 ease = 1.0 - math.exp(-3.2 * u)
                 px = start[0] + lateral * ease
                 py = start[1] - 110.0 * ease
@@ -158,8 +158,7 @@ def build_S07(sh):
                 envelope = min(1.0, u / 0.15, (1.0 - u) / 0.18)
                 size_ = (0.12 + 1.1 * math.sin(math.pi * min(u, 0.999))) * max(0.01, envelope)
                 puff.location = (px, py, pz)
-                puff.scale = (size_ * sh.rng.uniform(0.9,1.1),
-                              size_ * sh.rng.uniform(0.9,1.1), size_ * 0.65)
+                puff.scale = (size_ * sx, size_ * sy, size_ * 0.65)
                 puff.keyframe_insert('location', frame=fr)
                 puff.keyframe_insert('scale', frame=fr)
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.05, 0.04), 0.4), mist=(10, 500), exposure=0.1)
@@ -180,7 +179,7 @@ def smoke_mat():
 
 def smoke_puff(coll, center, r=6.0, f=1.0, duration_seconds=2.5, dark=0.06):
     """Finite art-directed smoke puff: source, buoyant rise, expansion, dissipation."""
-    frames = max(3, int(round(float(duration_seconds) * 24.0)))
+    frames = max(3, int(round(float(duration_seconds) * float(sh.sc.render.fps))))
     s = geom.sphere('smoke', 1, 7, 5, center, mat=smoke_mat(), coll=coll)
     s.visible_shadow = False
     for fr, scale_, rise in (
