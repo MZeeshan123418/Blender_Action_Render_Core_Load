@@ -48,7 +48,8 @@ def build_S14c(sh):
         koi.location = p; koi.rotation_euler = (0, 0.12 * math.sin(f * 0.07), yaw)
         koi.keyframe_insert('location', frame=f); koi.keyframe_insert('rotation_euler', frame=f)
     for i in range(12):
-        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), (z0 := sh.rng.uniform(150, 230)), size=1.2, rise=0.55, duration=10.0, ceiling_z=z0 + 7.0, wind=(0.8, -0.25), ph=sh.rng.random())
+        z0 = sh.rng.uniform(150, 230)
+        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), z0, size=1.2, rise=0.55, duration=10.0, ceiling_z=z0 + 7.0, wind=(0.8, -0.25), ph=sh.rng.random())
     _dusk_look(sh, exposure=0.0, fog_amount=0.2, mist=(60, 700))
     cam = sh.cam(lens=50)
     C.move(cam, [((20, -80, 195), (-10, 20, 198)), ((12, -50, 198), (0, -10, 198))], 1, sh.nf, ease=anim.smoother, shake=0.0, seed=103)

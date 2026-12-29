@@ -15,6 +15,7 @@ class Shot:
         self.nf = int(round(shot_row[3] * timeline.FPS))
         self.sc = bc.empty_scene(sid)
         self.sc.render.fps = timeline.FPS
+        self.sc.render.fps_base = 1.0  # authored seconds use the declared project frame rate
         self.sc.frame_start, self.sc.frame_end = 1, self.nf
         self.coll = bc.get_coll('SET')
         self.lights = bc.get_coll('LIGHTS')
