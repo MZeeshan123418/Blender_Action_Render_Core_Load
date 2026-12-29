@@ -14,7 +14,7 @@ def probe(path: Path) -> dict:
     result = subprocess.run(cmd, check=True, capture_output=True, text=True)
     return json.loads(result.stdout)
 
-def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: int,
+def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: str | int,
            resolution_percentage: int = 100) -> list[str]:
     root = project_root.resolve()
     try:
@@ -29,6 +29,14 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: i
         timeline = importlib.import_module(module_name)
     except Exception as exc:
         return [f"cannot import declared timeline module {module_name!r}: {exc}"]
+    timeline_rate = Fraction(int(timeline.FPS), 1) / Fraction(str(getattr(timeline, "FPS_BASE", 1.0)))
+    try:
+        requested_rate = Fraction(str(expected_fps))
+    except (ValueError, ZeroDivisionError):
+        return [f"invalid expected FPS: {expected_fps!r}"]
+    if requested_rate != timeline_rate:
+        return [f"requested FPS {requested_rate} does not match timeline effective FPS {timeline_rate}"]
+    fps = timeline_rate
     unit_rows = getattr(timeline, "UNITS", None) or getattr(timeline, "SHOTS", [])
     declared = [str(row[0]) for row in unit_rows]
     if shots_arg.strip().lower() == "all":
@@ -45,7 +53,7 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: i
     render_kinds = {"shot", "unit", "segment", "simulation", "scene"}
     for row in timeline.layout():
         if len(row) >= 4 and row[1] in render_kinds and row[0] in selected:
-            durations[str(row[0])] = int(round(float(row[3]) * fps))
+            durations[str(row[0])] = int(round(float(row[3]) * float(fps)))
     errors = []
     seen = {sid: [] for sid in selected}
     for path in sorted(chunks_dir.glob("*.mp4")):
@@ -89,7 +97,7 @@ def verify(project_root: Path, chunks_dir: Path, shots_arg: str, expected_fps: i
                 if count != last - first + 1:
                     errors.append(f"{path.name}: encoded {count} frames; expected {last - first + 1}")
                 rate = Fraction(stream.get("avg_frame_rate", stream.get("r_frame_rate", "0/1")))
-                if rate != Fraction(fps, 1):
+                if rate != fps:
                     errors.append(f"{path.name}: frame rate {rate} does not match {fps}")
                 if stream.get("width") != expected_width or stream.get("height") != expected_height:
                     errors.append(f"{path.name}: resolution {stream.get('width')}x{stream.get('height')} does not match {expected_width}x{expected_height}")
@@ -109,7 +117,7 @@ def main() -> int:
     parser.add_argument("--project-root", default=".")
     parser.add_argument("--chunks", required=True)
     parser.add_argument("--shots", default="all")
-    parser.add_argument("--fps", type=int, default=24)
+    parser.add_argument("--fps", default="24")
     parser.add_argument("--resolution-percentage", type=int, default=100)
     args = parser.parse_args()
     if not 1 <= args.resolution_percentage <= 100:

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Validate production/project.json and its declared timeline/build entry point."""
 from __future__ import annotations
-import argparse, importlib, json, re, sys
+import argparse, importlib, json, math, re, sys
+from fractions import Fraction
 from pathlib import Path
 
 def validate(project_root: Path) -> list[str]:
@@ -31,8 +32,13 @@ def validate(project_root: Path) -> list[str]:
                "documentary_visualization", "scientific_simulation", "motion_graphics", "hybrid"}
     if data["format"] not in allowed:
         errors.append(f"unsupported format: {data['format']}")
-    if not isinstance(data["frame_rate"], int) or not 1 <= data["frame_rate"] <= 120:
-        errors.append("frame_rate must be an integer between 1 and 120")
+    if isinstance(data["frame_rate"], bool) or not isinstance(data["frame_rate"], int) or not 1 <= data["frame_rate"] <= 32767:
+        errors.append("frame_rate must be an integer numerator between 1 and 32767")
+    frame_rate_base = data.get("frame_rate_base", 1.0)
+    if isinstance(frame_rate_base, bool) or not isinstance(frame_rate_base, (int, float)) or not math.isfinite(float(frame_rate_base)) or not 0.00001 <= float(frame_rate_base) <= 1000000:
+        errors.append("frame_rate_base must be a finite positive Blender FPS base")
+    elif isinstance(data.get("frame_rate"), int) and data["frame_rate"] / float(frame_rate_base) > 120:
+        errors.append("effective project FPS must not exceed 120")
     resolution = data["resolution"]
     if not isinstance(resolution, dict) or any(
         not isinstance(resolution.get(k), int) or not 64 <= resolution[k] <= 16384
@@ -47,10 +53,19 @@ def validate(project_root: Path) -> list[str]:
         try:
             module = importlib.import_module(module_name)
             timeline_fps = getattr(module, "FPS", None)
-            if not isinstance(timeline_fps, int):
-                errors.append("timeline module must expose integer FPS")
-            elif isinstance(data["frame_rate"], int) and timeline_fps != data["frame_rate"]:
-                errors.append(f"project frame_rate {data['frame_rate']} does not match timeline FPS {timeline_fps}")
+            timeline_base = getattr(module, "FPS_BASE", 1.0)
+            if isinstance(timeline_fps, bool) or not isinstance(timeline_fps, int) or not 1 <= timeline_fps <= 32767:
+                errors.append("timeline module must expose integer FPS numerator")
+            if isinstance(timeline_base, bool) or not isinstance(timeline_base, (int, float)) or not math.isfinite(float(timeline_base)) or float(timeline_base) <= 0:
+                errors.append("timeline FPS_BASE must be finite and positive")
+            elif isinstance(data.get("frame_rate"), int) and isinstance(timeline_fps, int):
+                declared_rate = Fraction(data["frame_rate"], 1) / Fraction(str(frame_rate_base))
+                timeline_rate = Fraction(timeline_fps, 1) / Fraction(str(timeline_base))
+                if declared_rate != timeline_rate:
+                    errors.append(f"project effective FPS {declared_rate} does not match timeline effective FPS {timeline_rate}")
+            if isinstance(data.get("frame_rate_base", 1.0), (int, float)) and isinstance(timeline_base, (int, float)):
+                if abs(float(data.get("frame_rate_base", 1.0)) - float(timeline_base)) > 1e-9:
+                    errors.append("project frame_rate_base does not match timeline FPS_BASE")
             if not callable(getattr(module, "layout", None)):
                 errors.append("timeline module must expose layout()")
             else:
@@ -88,6 +103,19 @@ def validate(project_root: Path) -> list[str]:
                     errors.append(f"master.{key} must be an integer between 64 and 16384")
             if master.get("fit", "contain") not in {"contain", "cover"}:
                 errors.append("master.fit must be contain or cover")
+            grading = master.get("grading", {})
+            if not isinstance(grading, dict):
+                errors.append("master.grading must be an object")
+            else:
+                allowed_grading = {"contrast": (0.0, 2.0, 1.0), "saturation": (0.0, 2.0, 1.0),
+                                   "brightness": (-1.0, 1.0, 0.0), "grain": (0.0, 100.0, 0.0)}
+                unknown = set(grading) - set(allowed_grading)
+                if unknown:
+                    errors.append(f"master.grading contains unsupported keys: {sorted(unknown)}")
+                for key, (low, high, default) in allowed_grading.items():
+                    value = grading.get(key, default)
+                    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or not low <= float(value) <= high:
+                        errors.append(f"master.grading.{key} must be a finite number in {low}..{high}")
     narration_manifest = data.get("narration_manifest")
     if narration_manifest is not None:
         if not isinstance(narration_manifest, str) or not narration_manifest:

@@ -2,6 +2,7 @@
 """Create a bounded, deterministic Actions matrix from the declared project timeline."""
 from __future__ import annotations
 import argparse, importlib, json, os, re, sys
+from fractions import Fraction
 from pathlib import Path
 
 SHOT_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,31}$")
@@ -27,9 +28,13 @@ def build_plan(project_root: Path, shots_arg: str, chunk_size: int, max_chunks: 
         timeline = importlib.import_module(module_name)
     except Exception as exc:
         raise ValueError(f"cannot import declared timeline module {module_name!r}: {exc}") from exc
-    fps = int(getattr(timeline, "FPS", 0))
-    if not 1 <= fps <= 120:
-        raise ValueError(f"invalid project FPS: {fps}")
+    fps_numerator = int(getattr(timeline, "FPS", 0))
+    fps_base = Fraction(str(getattr(timeline, "FPS_BASE", 1.0)))
+    if fps_numerator < 1 or fps_base <= 0:
+        raise ValueError("timeline FPS numerator and FPS_BASE must be positive")
+    fps = Fraction(fps_numerator, 1) / fps_base
+    if not 1 <= float(fps) <= 120:
+        raise ValueError(f"invalid effective project FPS: {fps}")
     unit_rows = getattr(timeline, "UNITS", None) or getattr(timeline, "SHOTS", [])
     declared = [str(row[0]) for row in unit_rows]
     if not declared or len(declared) != len(set(declared)):
@@ -53,7 +58,7 @@ def build_plan(project_root: Path, shots_arg: str, chunk_size: int, max_chunks: 
     render_kinds = {"shot", "unit", "segment", "simulation", "scene"}
     for row in timeline.layout():
         if len(row) >= 4 and row[1] in render_kinds:
-            frames = int(round(float(row[3]) * fps))
+            frames = int(round(float(row[3]) * float(fps)))
             if frames <= 0:
                 raise ValueError(f"render unit {row[0]} has a non-positive duration")
             durations[str(row[0])] = frames
@@ -77,7 +82,9 @@ def build_plan(project_root: Path, shots_arg: str, chunk_size: int, max_chunks: 
             "Increase chunk-size or select fewer shots."
         )
     full_timeline = len(selected) == len(declared) and set(selected) == set(declared)
-    return {"fps": fps, "shot_count": len(selected), "chunk_count": len(chunks),
+    fps_text = str(fps.numerator) if fps.denominator == 1 else f"{fps.numerator}/{fps.denominator}"
+    return {"fps": fps_text, "fps_numerator": fps.numerator, "fps_denominator": fps.denominator,
+            "fps_float": float(fps), "shot_count": len(selected), "chunk_count": len(chunks),
             "full_timeline": full_timeline,
             "shot_matrix": [{"shot": sid} for sid in selected],
             "include": [{"chunk": item["chunk"]} for item in chunks], "chunks": chunks}

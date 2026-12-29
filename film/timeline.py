@@ -3,6 +3,11 @@
 import json, os
 
 FPS = 24
+FPS_BASE = 1.0  # effective playback rate is FPS / FPS_BASE
+
+
+def effective_fps():
+    return float(FPS) / float(FPS_BASE)
 HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, 'narration.json'), encoding='utf-8') as _narration_file:
     _MAN = json.load(_narration_file)
