@@ -70,9 +70,13 @@ class PipelineContractTests(unittest.TestCase):
             (root / "production").mkdir(parents=True)
             (root / "demo").mkdir(parents=True)
             (root / "demo" / "__init__.py").write_text("", encoding="utf-8")
+            (root / "production" / "project.json").write_text(
+                json.dumps({"timeline_module": "demo.timeline", "frame_rate": 24, "frame_rate_base": 1.001}),
+                encoding="utf-8",
+            )
             (root / "demo" / "timeline.py").write_text(
-                "FPS = 24\\nFPS_BASE = 1.001\\nUNITS = [('LESSON001',)]\\n"
-                "def layout(): return [('LESSON001', 'segment', 0.0, 10.0, [], 1, 'lesson')]\\n",
+                "FPS = 24\nFPS_BASE = 1.001\nUNITS = [('LESSON001',)]\n"
+                "def layout(): return [('LESSON001', 'segment', 0.0, 10.0, [], 1, 'lesson')]\n",
                 encoding="utf-8",
             )
             result = self.run_script("plan_chunks.py", "--project-root", str(root),
