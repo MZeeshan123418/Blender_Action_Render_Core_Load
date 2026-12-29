@@ -23,7 +23,8 @@ def gait(t, period, speed, s, duty=0.62, lift=0.03, trot=True, x=None, stance=1.
     u = (t / period) % 1.0
     s_len = speed * duty * period
     ph = ph or ({'bL': 0.0, 'fR': 0.0, 'fL': 0.5, 'bR': 0.5} if trot else {'bL': 0.0, 'fL': 0.25, 'bR': 0.5, 'fR': 0.75})
-    ankle_height = (0.04 * s) if ankle_height is None else float(ankle_height)\n    lx = (x if x is not None else 0.075 * s) * stance
+    ankle_height = (0.04 * s) if ankle_height is None else float(ankle_height)
+    lx = (x if x is not None else 0.075 * s) * stance
     paws = {}
     for lg, p0 in ph.items():
         tau = (u + p0) % 1.0
