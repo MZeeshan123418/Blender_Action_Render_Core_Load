@@ -1,6 +1,6 @@
 """camera — shot camera with smooth moves, handheld noise, DOF. Keys are baked per frame."""
 import bpy, math, random
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from . import bcommon as bc, anim
 from film import timeline
 
@@ -72,6 +72,41 @@ def move(cam, keys, f0, f1, ease=anim.smoother, shake=0.0, freq=1.0, seed=0, rol
         if cam.data.dof.use_dof:
             cam.data.dof.focus_distance = max(d.length, 0.1)
             cam.data.keyframe_insert('dof.focus_distance', frame=f)
+    return cam
+
+
+def impulse_shake(cam, events):
+    """Add bounded, decaying impact impulses through a parent rig.
+
+    events are (frame, amplitude_xyz_metres, decay_seconds, frequency_hz).
+    Base camera keys remain untouched; offsets never accumulate from a prior frame.
+    """
+    if not events:
+        return cam
+    scene = cam.id_data
+    rig = bpy.data.objects.new('camera_impulse_rig', None)
+    rig.empty_display_type = 'PLAIN_AXES'
+    collection = cam.users_collection[0] if cam.users_collection else scene.collection
+    collection.objects.link(rig)
+    # The identity parent preserves the already-authored world-space camera path.
+    cam.parent = rig
+    cam.matrix_parent_inverse = Matrix.Identity(4)
+    for axis, phase in enumerate((0.0, 1.7, 2.8)):
+        terms = []
+        for start_frame, amplitude, decay, frequency in events:
+            decay = max(float(decay), 0.01)
+            frequency = max(float(frequency), 0.01)
+            start_time = (float(start_frame) - 1.0) / float(timeline.FPS)
+            age = f"max(0,((frame-1)/{float(timeline.FPS):.8f}-{start_time:.8f}))"
+            gate = f"max(0,min(1,(frame-{int(start_frame)}+1)/2.0))"
+            amp = float(amplitude[axis])
+            terms.append(
+                f"({amp:.5f}*exp(-({age})/{decay:.5f})*"
+                f"sin(({age})*{TAU*frequency:.5f}+{phase:.4f})*({gate}))"
+            )
+        fc = rig.driver_add('location', axis)
+        fc.driver.type = 'SCRIPTED'
+        fc.driver.expression = '+'.join(terms) if terms else '0.0'
     return cam
 
 

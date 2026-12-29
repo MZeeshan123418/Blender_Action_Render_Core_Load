@@ -133,22 +133,39 @@ def build_S07(sh):
         fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, duration_seconds=2.5, light_power=40000)
         for k in range(6):
             smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8, duration_seconds=3.0)
-    # shockwave dust racing toward the camera from the first hit
-    dust = M.organic('dust', 0x4A4640, 0x5C564E, scale=1.0, rough=1.0)
-    for k in range(10):
-        o = geom.sphere('shock', 1, 7, 5, (30, 130, 20), scale=(1, 1, 1), mat=smoke_mat(), coll=sh.fxc)
-        o.visible_shadow = False
-        for f, p, s in ((1, (30, 130, 20), 1), (36, (30, 130, 20), 1), (110, (0, 15, 6), 6), (150, (0, -40, 4), 9)):
-            o.location = Vector(p) + Vector((sh.rng.uniform(-15, 15), sh.rng.uniform(-15, 15), sh.rng.uniform(-5, 15)))
-            o.scale = (s, s, s * 0.6); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+    # Cause-led dust front: each puff travels through the avenue from an impact,
+    # expands under drag, then fades before its finite street-domain lifetime ends.
+    smoke_material = smoke_mat()
+    for impact_index, (ix, iy, iz, hit_frame) in enumerate(targets):
+        for k in range(12):
+            lane = sh.rng.uniform(-1.0, 1.0)
+            start = (ix + sh.rng.uniform(-4.0, 4.0), iy + sh.rng.uniform(-2.0, 2.0),
+                     1.2 + sh.rng.uniform(0.0, 1.8))
+            lateral = lane * sh.rng.uniform(7.0, 15.0)
+            travel_seconds = sh.rng.uniform(2.0, 3.2)
+            puff = geom.sphere('shock_dust', 1, 7, 5, start, mat=smoke_material, coll=sh.fxc)
+            puff.visible_shadow = False
+            puff.rotation_euler = (sh.rng.uniform(-0.2,0.2), sh.rng.uniform(-0.2,0.2), 0)
+            for u in (0.0, 0.15, 0.55, 0.82, 1.0):
+                fr = int(round(hit_frame + u * travel_seconds * sh.sc.render.fps))
+                if fr > sh.nf + 1:
+                    continue
+                # Low pressure/dust front travels toward the camera along the open avenue.
+                ease = 1.0 - math.exp(-3.2 * u)
+                px = start[0] + lateral * ease
+                py = start[1] - 110.0 * ease
+                pz = start[2] + 0.65 * math.sin(math.pi * u) + 0.2 * u
+                envelope = min(1.0, u / 0.15, (1.0 - u) / 0.18)
+                size_ = (0.12 + 1.1 * math.sin(math.pi * min(u, 0.999))) * max(0.01, envelope)
+                puff.location = (px, py, pz)
+                puff.scale = (size_ * sh.rng.uniform(0.9,1.1),
+                              size_ * sh.rng.uniform(0.9,1.1), size_ * 0.65)
+                puff.keyframe_insert('location', frame=fr)
+                puff.keyframe_insert('scale', frame=fr)
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.05, 0.04), 0.4), mist=(10, 500), exposure=0.1)
     cam = sh.cam(lens=24)
-    C.move(cam, [((-2.0, 22, 1.3), (12, 90, 150)), ((-1.5, 24, 1.4), (-10, 120, 120))], 1, sh.nf, ease=anim.smoother, shake=0.02, freq=0.6, seed=4)
-    for f0 in (36, 66, 96):   # impact shakes
-        for f in range(f0, f0 + 10):
-            if f <= sh.nf:
-                cam.location = cam.location + Vector((sh.rng.uniform(-0.25, 0.25), sh.rng.uniform(-0.25, 0.25), sh.rng.uniform(-0.2, 0.2)))
-                cam.keyframe_insert('location', frame=f)
+    C.move(cam, [((-2.0, 22, 1.3), (12, 90, 150)), ((-1.5, 24, 1.4), (-10, 120, 120))], 1, sh.nf, ease=anim.smoother, shake=0.0, freq=0.6, seed=4)
+    C.impulse_shake(cam, [(36, (0.13, 0.08, 0.06), 0.48, 5.0), (66, (0.10, 0.07, 0.05), 0.52, 4.5), (96, (0.12, 0.08, 0.05), 0.55, 4.0)])
     return sh
 
 
@@ -161,13 +178,21 @@ def smoke_mat():
     return m
 
 
-def smoke_puff(coll, center, r=6.0, f=1.0, dur=60, dark=0.06):
+def smoke_puff(coll, center, r=6.0, f=1.0, duration_seconds=2.5, dark=0.06):
+    """Finite art-directed smoke puff: source, buoyant rise, expansion, dissipation."""
+    frames = max(3, int(round(float(duration_seconds) * 24.0)))
     s = geom.sphere('smoke', 1, 7, 5, center, mat=smoke_mat(), coll=coll)
     s.visible_shadow = False
-    for fr, sc_, z in ((f, 0.05, 0.0), (f + dur * 0.5, 0.9, r * 1.2), (f + dur, 1.6, r * 2.6)):
-        s.scale = (r * sc_ * 0.8, r * sc_ * 0.8, r * sc_ * 0.6)
-        s.location = (center[0], center[1], center[2] + z)
-        s.keyframe_insert('scale', frame=fr); s.keyframe_insert('location', frame=fr)
+    for fr, scale_, rise in (
+        (f, 0.01, 0.0),
+        (f + frames * 0.45, 0.9, r * 0.7),
+        (f + frames * 0.8, 1.35, r * 1.9),
+        (f + frames, 0.01, r * 2.5),
+    ):
+        s.scale = (r * scale_ * 0.8, r * scale_ * 0.8, r * scale_ * 0.6)
+        s.location = (center[0], center[1], center[2] + rise)
+        s.keyframe_insert('scale', frame=fr)
+        s.keyframe_insert('location', frame=fr)
     return s
 
 

@@ -20,7 +20,7 @@ def build_S14(sh):
                    color=sh.rng.choice([(0.4, 0.85, 1.0), (1.0, 0.6, 0.3), (1.0, 0.4, 0.7)]), ph=sh.rng.random() * 6)
     _dusk_look(sh, exposure=0.0, fog_amount=0.3, mist=(150, 1400))
     cam = sh.cam(lens=32)
-    C.move(cam, [((90, -620, 300), (0, 60, 150)), ((60, -480, 250), (0, 60, 150)), ((30, -340, 210), (10, 80, 160))], 1, sh.nf, ease=anim.smoother, shake=0.2, freq=0.4, seed=101, lens_keys=[32, 34, 36])
+    C.move(cam, [((90, -620, 300), (0, 60, 150)), ((60, -480, 250), (0, 60, 150)), ((30, -340, 210), (10, 80, 160))], 1, sh.nf, ease=anim.smoother, shake=0.025, freq=0.4, seed=101, lens_keys=[32, 34, 36])
     return sh
 
 
@@ -130,7 +130,7 @@ def build_S15b(sh):
                       geom.sphere('bh', 1, 6, 4, (0, 0.06, 0.08), scale=(0.03, 0.03, 0.03), mat=M.flat('sparrow_h', 0x4A3A2A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, 0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, -0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc)])
-        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/24.0)*1.2 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/24.0)*1.032 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(((frame-1)/24.0)*12.0 + {i * 0.7}))')):
+        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/float(sh.sc.render.fps))*1.2 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/24.0)*1.032 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(((frame-1)/24.0)*12.0 + {i * 0.7}))')):
             fc = b.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
         fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(((frame-1)/24.0)*0.72 + {i})'
         birds.append(b)
