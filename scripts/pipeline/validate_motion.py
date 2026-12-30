@@ -15,12 +15,7 @@ from pathlib import Path
 from typing import Any
 
 
-KNOWN_MODES = {
-    "authored_kinematic", "path_kinematic", "character_kinematic",
-    "rigid_body_baked", "cloth_baked", "fluid_baked",
-    "particle_field_bounded", "procedural_growth", "camera_kinematic", "hybrid",
-}
-REQUIRED_SHOT_FIELDS = (
+REQUIRED_UNIT_FIELDS = (
     "unit_id", "motion_mode", "current_model", "domain",
     "boundary_policy", "causal_chain", "interactions",
     "validation_evidence", "status",
@@ -78,7 +73,7 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
         if not isinstance(item, dict):
             continue
         uid = item.get("unit_id", "<unknown>")
-        for field in REQUIRED_SHOT_FIELDS:
+        for field in REQUIRED_UNIT_FIELDS:
             if field not in item:
                 errors.append(f"{uid}: missing {field}")
         if item.get("motion_mode") not in modes:
@@ -96,10 +91,10 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
                       "entry_exit_definition", "evidence_status"):
             if not isinstance(spec.get(field), str) or len(spec[field].strip()) < 8:
                 errors.append(f"{uid}: domain_spec.{field} must be explicit")
-        if spec.get("bounds_status") not in {"pending_blender_scene_probe", "measured_from_scene_probe"}:
+        if spec.get("bounds_status") not in {"pending_blender_scene_probe", "measured_from_scene_probe", "not_applicable"}:
             errors.append(f"{uid}: invalid domain bounds status")
-        if spec.get("bounds_status") == "pending_blender_scene_probe" and spec.get("world_bounds_m") is not None:
-            errors.append(f"{uid}: pending domain bounds must be null")
+        if spec.get("bounds_status") in {"pending_blender_scene_probe", "not_applicable"} and spec.get("world_bounds_m") is not None:
+            errors.append(f"{uid}: pending or not-applicable domain bounds must be null")
         if spec.get("bounds_status") == "measured_from_scene_probe":
             bounds = spec.get("world_bounds_m")
             if not isinstance(bounds, dict) or set(bounds) != {"min", "max"}:

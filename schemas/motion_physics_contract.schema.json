@@ -86,15 +86,15 @@
           },
           "domain": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "boundary_policy": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "causal_chain": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "interactions": {
             "type": "array",
@@ -247,15 +247,15 @@
           },
           "domain": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "boundary_policy": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "causal_chain": {
             "type": "string",
-            "minLength": 8
+            "minLength": 24
           },
           "interactions": {
             "type": "array",
