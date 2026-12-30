@@ -89,6 +89,7 @@ jobs:
         env:
           PROJECT_REPOSITORY: ${{ inputs.project_repository }}
           CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_IS_PRIVATE: ${{ github.event.repository.private }}
           ASSET_MODE: ${{ inputs.asset_mode }}
           ASSET_REPOSITORY: ${{ inputs.asset_repository }}
           ASSET_REF: ${{ inputs.asset_ref }}
@@ -119,6 +120,8 @@ jobs:
           if mode not in {"public_cc0", "private_store"}:
               raise SystemExit("ASSET_MODE must be public_cc0 or private_store")
           if mode == "private_store":
+              if os.environ.get("CALLER_IS_PRIVATE", "").lower() != "true":
+                  raise SystemExit("private_store mode is permitted only when the reusable workflow is called by a private repository")
               if os.environ["ASSET_REPOSITORY"].lower() != os.environ["CALLER_REPOSITORY"].lower():
                   raise SystemExit("private_store assets must be read from the caller repository using its read-only GITHUB_TOKEN")
               from pathlib import PurePosixPath
