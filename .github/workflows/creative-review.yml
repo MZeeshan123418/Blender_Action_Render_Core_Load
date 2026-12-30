@@ -144,24 +144,34 @@ jobs:
             --report build/physics-probe-replay.json
 
       - name: Cache public CC0 asset kit
+        id: asset-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: assets
           key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
 
-      - name: Fetch and validate CC0 assets
+      - name: Fetch public CC0 assets on cache miss
+        if: steps.asset-cache.outputs.cache-hit != 'true'
         run: |
           set -euo pipefail
           python3 kit/fetch_kit.py --out assets
           du -sh assets
 
-      - name: Optimize cached kit for preview
+      - name: Optimize public kit on cache miss
+        if: steps.asset-cache.outputs.cache-hit != 'true'
         run: |
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
 
+      - name: Validate prepared public assets
+        run: |
+          set -euo pipefail
+          python3 scripts/pipeline/sync_asset_manifest.py --assets assets
+          python3 scripts/pipeline/validate_asset_manifest.py --assets assets --catalog kit/manifest.json
+
       - name: Persist prepared public asset cache
+        if: steps.asset-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
         with:
           path: assets
