@@ -50,9 +50,6 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
     modes = set(contract.get("motion_modes", []))
     if not modes:
         errors.append("motion_modes must declare at least one supported mode")
-    unknown_modes = modes - KNOWN_MODES
-    if unknown_modes:
-        errors.append(f"motion_modes contains unsupported declarations: {sorted(unknown_modes)}")
     domain_policy = contract.get("domain_policy", {})
     for field in ("required_fields", "boundary_behaviors", "forbidden_defaults"):
         if not isinstance(domain_policy.get(field), list) or not domain_policy[field]:
@@ -112,7 +109,7 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
         if not isinstance(spec.get("forbidden_interactions"), list) or not spec["forbidden_interactions"]:
             errors.append(f"{uid}: domain_spec.forbidden_interactions must be non-empty")
         if item.get("status") not in {"design_contract_not_physics_approved", "design_contract_added_visual_and_solver_verification_pending", "solver_evidence_pending_visual_review"}:
-            errors.append(f"{uid}: status must remain unapproved until Blender and human review evidence exists")
+            errors.append(f"{uid}: status must remain pending until Blender and human review evidence exists")
     return errors
 
 

@@ -77,18 +77,8 @@
           },
           "motion_mode": {
             "type": "string",
-            "enum": [
-              "authored_kinematic",
-              "path_kinematic",
-              "character_kinematic",
-              "rigid_body_baked",
-              "cloth_baked",
-              "fluid_baked",
-              "particle_field_bounded",
-              "procedural_growth",
-              "camera_kinematic",
-              "hybrid"
-            ]
+            "minLength": 1,
+            "description": "A project-defined motion model registered in motion_modes."
           },
           "current_model": {
             "type": "string",
@@ -248,18 +238,8 @@
           },
           "motion_mode": {
             "type": "string",
-            "enum": [
-              "authored_kinematic",
-              "path_kinematic",
-              "character_kinematic",
-              "rigid_body_baked",
-              "cloth_baked",
-              "fluid_baked",
-              "particle_field_bounded",
-              "procedural_growth",
-              "camera_kinematic",
-              "hybrid"
-            ]
+            "minLength": 1,
+            "description": "A project-defined motion model registered in motion_modes."
           },
           "current_model": {
             "type": "string",
