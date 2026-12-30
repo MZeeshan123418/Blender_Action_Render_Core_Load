@@ -49,10 +49,36 @@ def replay_saved_cache(args):
     if world is None or cube is None or cube.rigid_body is None:
         raise RuntimeError("saved probe scene is missing its rigid-body world or active cube")
     cache = world.point_cache
+    diagnostics = {
+        "cache_is_baked": bool(cache.is_baked),
+        "cache_is_outdated": bool(cache.is_outdated),
+        "cache_is_frame_skip": bool(cache.is_frame_skip),
+        "cache_info": str(cache.info),
+        "cache_name": str(cache.name),
+        "cache_filepath": str(cache.filepath),
+        "cache_use_disk_cache": bool(cache.use_disk_cache),
+        "cache_use_external": bool(cache.use_external),
+        "cache_use_library_path": bool(cache.use_library_path),
+        "cache_frame_start": int(cache.frame_start),
+        "cache_frame_end": int(cache.frame_end),
+        "world_collection": world.collection.name if world.collection else None,
+        "rigid_body_objects": sorted(
+            obj.name for obj in bpy.data.objects if obj.rigid_body is not None
+        ),
+        "blend_filepath": bpy.data.filepath,
+    }
+    cache_folder = Path(bpy.path.abspath("//")) / ("blendcache_" + Path(bpy.data.filepath).stem)
+    diagnostics["cache_folder"] = str(cache_folder)
+    diagnostics["cache_folder_exists"] = cache_folder.is_dir()
+    diagnostics["cache_folder_files"] = (
+        sorted(path.name for path in cache_folder.iterdir() if path.is_file())[:12]
+        if cache_folder.is_dir() else []
+    )
+    print("PHYSICS CACHE REOPEN DIAGNOSTICS " + json.dumps(diagnostics, sort_keys=True), flush=True)
     if not cache.is_baked:
         raise RuntimeError("fresh Blender process did not find a baked rigid-body cache")
     if cache.is_outdated:
-        raise RuntimeError("saved rigid-body cache is marked outdated")
+        raise RuntimeError("saved rigid-body cache is marked outdated: " + json.dumps(diagnostics, sort_keys=True))
     if cache.is_frame_skip:
         raise RuntimeError("saved rigid-body cache reports skipped frames")
 
@@ -199,6 +225,8 @@ def build_and_bake(args):
             "substeps_per_frame": world.substeps_per_frame,
             "solver_iterations": world.solver_iterations,
             "cache_baked": cache.is_baked,
+            "cache_filepath": cache.filepath,
+            "cache_info": cache.info,
             "cache_uses_disk_cache": cache.use_disk_cache,
             "cache_outdated": cache.is_outdated,
             "cache_frame_start": cache.frame_start,
