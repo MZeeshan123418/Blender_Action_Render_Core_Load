@@ -62,7 +62,7 @@ def aerial(sc, coll, lights, rng, mt, variant='night', n=420, radius=900, center
         base = Vector((center[0], center[1], 0)) + n * off
         ph = rng.random()
         cycles_per_second = abs(speed) / span
-        seconds = f'((frame-1)/{float(timeline.FPS):.8f})'
+        seconds = f'((frame-1)/{float(timeline.effective_fps()):.8f})'
         tp = f'fmod(({seconds})*{cycles_per_second:.8f} + {ph:.3f}, 1.0)' if speed > 0 else f'(1.0 - fmod(({seconds})*{cycles_per_second:.8f} + {ph:.3f}, 1.0))'
         for axis in (0, 1):
             fc = f.driver_add('location', axis)

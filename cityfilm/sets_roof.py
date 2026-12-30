@@ -4,6 +4,7 @@ import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, geom, city, materials as M, nature, vehicles as V, fx, anim
 from . import assets as A
+from film import timeline
 D2R = math.pi / 180
 
 
@@ -135,9 +136,9 @@ def roof(sc, coll, lights, rng, mt, state='alive', size=(26, 20), city_radius=52
             n = Vector((math.cos(ang), -math.sin(ang), 0))
             base = n * rng2.uniform(-120, 120)
             cycles_per_frame = rng2.uniform(0.0015, 0.003)
-            cycles_per_second = cycles_per_frame * float(timeline.FPS)
+            cycles_per_second = cycles_per_frame * float(timeline.effective_fps())
             ph = rng2.random()
-            seconds = f'((frame-1)/{float(timeline.FPS):.8f})'
+            seconds = f'((frame-1)/{float(timeline.effective_fps()):.8f})'
             phase = f'fmod(({seconds})*{cycles_per_second:.7f}+{ph:.3f},1.0)'
             for axis in (0, 1):
                 fc = f.driver_add('location', axis)
