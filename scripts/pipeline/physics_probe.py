@@ -127,7 +127,7 @@ def prepare_scene(args):
         "blend": str(blend_path),
         "frame_start": scene.frame_start,
         "frame_end": scene.frame_end,
-        "motion_bake": "bpy.ops.rigidbody.bake_to_keyframes",
+        "motion_bake": "sequential_evaluated_transform_keyframing",
     }, sort_keys=True), flush=True)
 
 
@@ -135,13 +135,19 @@ def bake_saved_scene(args):
     scene, world, floor, cube = scene_objects()
     start, end = scene.frame_start, scene.frame_end
 
-    # Evaluate the physical system sequentially before asking Blender to bake
-    # its rigid-body transforms into ordinary animation data.
+    # Evaluate the physical system sequentially and capture the evaluated
+    # world-space matrices (the rigid-body solver does not write these back to
+    # the original object's editable transform channels).
     simulated = {}
+    solver_matrices = {}
     for frame in range(start, end + 1):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
-        simulated[frame] = tuple(float(v) for v in cube.matrix_world.translation)
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        evaluated_cube = cube.evaluated_get(depsgraph)
+        matrix = evaluated_cube.matrix_world.copy()
+        solver_matrices[frame] = matrix
+        simulated[frame] = tuple(float(v) for v in matrix.translation)
 
     final_z = simulated[end][2]
     settled = 0.20 <= final_z <= 0.32
@@ -150,20 +156,25 @@ def bake_saved_scene(args):
             f"rigid-body probe did not settle on the floor: center z={final_z:.6f} m"
         )
 
-    scene.frame_set(start)
-    bpy.context.view_layer.update()
-    bpy.ops.object.select_all(action="DESELECT")
-    cube.select_set(True)
-    bpy.context.view_layer.objects.active = cube
-    print("PHYSICS BAKE: invoking Bake to Keyframes", flush=True)
-    result = bpy.ops.rigidbody.bake_to_keyframes(frame_start=start, frame_end=end, step=1)
-    print("PHYSICS BAKE: operator returned " + str(result), flush=True)
-    if "FINISHED" not in result:
-        raise RuntimeError(f"rigidbody.bake_to_keyframes failed: {result}")
+    # Remove solver membership only after capturing the evaluated trajectory.
+    # Write transforms directly through the data API; the built-in UI operator
+    # requires an animation-editor context unavailable to headless CI workers.
+    remove_rigid_body(cube)
+    remove_rigid_body(floor)
+    cube.rotation_mode = "QUATERNION"
+    for frame in range(start, end + 1):
+        scene.frame_set(frame)
+        matrix = solver_matrices[frame]
+        cube.location = matrix.to_translation()
+        cube.rotation_quaternion = matrix.to_quaternion()
+        cube.scale = matrix.to_scale()
+        cube.keyframe_insert(data_path="location", frame=frame, group="Rigid Body Bake")
+        cube.keyframe_insert(data_path="rotation_quaternion", frame=frame, group="Rigid Body Bake")
+        cube.keyframe_insert(data_path="scale", frame=frame, group="Rigid Body Bake")
 
     action = cube.animation_data.action if cube.animation_data else None
     if action is None:
-        raise RuntimeError("Bake to Keyframes did not create an animation action")
+        raise RuntimeError("sequential transform sampling did not create an animation action")
     z_curve = next(
         (fc for fc in action.fcurves if fc.data_path == "location" and fc.array_index == 2),
         None,
@@ -171,15 +182,9 @@ def bake_saved_scene(args):
     if z_curve is None or len(z_curve.keyframe_points) < (end - start + 1):
         raise RuntimeError("rigid-body transform bake did not produce a full-frame Z curve")
 
-    # Linear segments preserve the sampled solver trajectory between integer frames.
     for curve in action.fcurves:
         for point in curve.keyframe_points:
             point.interpolation = "LINEAR"
-
-    # Remove solver membership only after the simulation has been baked. The
-    # saved scene must now be a deterministic keyframed asset, not a live solver.
-    remove_rigid_body(cube)
-    remove_rigid_body(floor)
 
     baked = {}
     for frame in range(start, end + 1):
@@ -215,7 +220,7 @@ def bake_saved_scene(args):
             "collision_shape": "BOX",
         },
         "bake": {
-            "method": "bpy.ops.rigidbody.bake_to_keyframes",
+            "method": "sequential_evaluated_transform_keyframing",
             "frame_start": start,
             "frame_end": end,
             "keyframes_per_location_axis": len(z_curve.keyframe_points),

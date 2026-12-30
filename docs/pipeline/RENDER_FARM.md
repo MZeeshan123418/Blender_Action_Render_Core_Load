@@ -10,7 +10,7 @@ Build one deterministic .blend scene for each selected render unit. The scene bu
 
 ## Prepare stateful simulations before chunking
 
-Stateful simulations are evaluated once across their full active interval before chunk workers start. Rigid-body trajectories are baked to ordinary transform keyframes for deterministic random-access rendering; compare baked curves with sequential solver samples and test the saved scene in a fresh Blender process. Cloth, soft-body and fluid simulations require their solver-specific immutable cache package and must pass fresh-process, non-sequential frame probes. Store cache/version hashes with the scene build artifact. A chunk worker must never be expected to reconstruct an unbaked simulation by jumping directly into the middle of its range.
+Stateful simulations are evaluated once across their full active interval before chunk workers start. Rigid-body trajectories are sampled sequentially and written to ordinary per-frame transform keyframes for deterministic random-access rendering; compare baked curves with sequential solver samples and test the saved scene in a fresh Blender process. Cloth, soft-body and fluid simulations require their solver-specific immutable cache package and must pass fresh-process, non-sequential frame probes. Store cache/version hashes with the scene build artifact. A chunk worker must never be expected to reconstruct an unbaked simulation by jumping directly into the middle of its range.
 
 ## Render independently
 

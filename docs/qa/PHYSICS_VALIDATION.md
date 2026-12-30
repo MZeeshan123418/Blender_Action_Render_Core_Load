@@ -14,7 +14,7 @@
 - [ ] Rigid Body World contains intended objects and constraints.
 - [ ] Collision shapes, mass, friction, restitution and damping are recorded.
 - [ ] Gravity, substeps, iterations and time scale are recorded.
-- [ ] For distributed rigid-body shots, run the solver sequentially and use Blender's Bake to Keyframes operator at step 1; save the resulting transform animation and remove live solver membership only after validating the baked curves.
+- [ ] For distributed rigid-body shots, run the solver sequentially, sample evaluated world transforms and write explicit per-frame location/rotation/scale keys at step 1; save the resulting transform animation and remove live solver membership only after validating the baked curves.
 - [ ] Reopen the baked rigid-body scene in a fresh Blender process and sample frames out of order; every sample must match the sequential solver reference within a declared tolerance.
 - [ ] Cloth, soft-body and fluid caches use their own solver-specific persistent cache path; verify saved cache existence, frame coverage, freshness and fresh-process replay separately.
 - [ ] Cloth anchors/colliders/self-collision policy/cache range are explicit.
@@ -39,4 +39,4 @@ Review first, middle, contact, final and adjacent-shot frames at normal speed an
 A human signs the review record. Solver completion is not a realism verdict.
 
 ### Pinned Blender 4.5.18 rigid-body note
-The current headless toolchain crashes when Python assigns `Scene.rigidbody_world.point_cache.use_disk_cache`. Do not use that property as the rigid-body farm strategy on the pinned 4.5.18 build. The automated smoke test uses Blender's supported `bpy.ops.rigidbody.bake_to_keyframes` operator instead, then verifies the ordinary transform curves from a fresh process. Revisit the disk-cache route only after a different pinned Blender build passes the same regression test. This limitation is specific to the pinned runtime and must not be generalized to cloth/fluid modifier caches.
+The current headless toolchain crashes when Python assigns `Scene.rigidbody_world.point_cache.use_disk_cache`. Do not use that property as the rigid-body farm strategy on the pinned 4.5.18 build. The automated smoke test samples evaluated solver matrices and writes exact-frame transform curves through Blender's data API, then verifies the ordinary transform curves from a fresh process. The built-in operator is not used because its internal keyframe insertion requires an animation-editor context absent in headless CI. Revisit the disk-cache route only after a different pinned Blender build passes the same regression test. This limitation is specific to the pinned runtime and must not be generalized to cloth/fluid modifier caches.
