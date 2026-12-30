@@ -5,6 +5,7 @@
   "format": "narrative_animation",
   "description": "A procedural animated short film about seeds, memory and a city growing back.",
   "frame_rate": 24,
+  "frame_rate_base": 1,
   "resolution": {
     "width": 1280,
     "height": 536
@@ -28,14 +29,19 @@
   ],
   "quality_gates": [
     "research",
+    "story_structure",
     "visual_development",
+    "storyboard_animatic",
     "vertical_slice",
     "asset_rights",
+    "continuity",
     "shot_review",
+    "picture_lock",
+    "sound_lock",
     "technical_delivery",
     "release_clearance"
   ],
-  "title_subtitle": "a procedural short film",
+  "title_subtitle": "a short film about memory, care and renewal",
   "narration_manifest": "film/narration.json",
   "credits": [
     "written, built and animated procedurally",
@@ -47,8 +53,25 @@
     "Nana’s tomatoes were real."
   ],
   "master": {
+    "grading": {
+      "contrast": 1,
+      "saturation": 1,
+      "brightness": 0,
+      "grain": 0
+    },
     "width": 1920,
     "height": 1080,
     "fit": "contain"
-  }
+  },
+  "production_status": "development_prototype",
+  "creative_approval_required": true,
+  "runtime_target_seconds": 323.3333333333,
+  "runtime_tolerance_seconds": 1,
+  "production_documents": {
+    "creative_contract": "production/creative_contract.json",
+    "shot_cards": "production/shot_cards.json",
+    "continuity_ledger": "production/continuity.json",
+    "motion_physics_contract": "production/motion_physics_contract.json"
+  },
+  "creative_validation_profile": "seeds_of_ash_narrative_v1"
 }

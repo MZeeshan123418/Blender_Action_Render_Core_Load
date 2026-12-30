@@ -92,7 +92,7 @@ def street(sc, coll, lights, rng, mt, variant='night', length=180.0, width=12.0,
             A['stalls'].append((x, y, side))
             A['vendors'].append((x - side * 0.9, y, D2R * 90 * side))
             if rng.random() < 0.5:
-                fx.steam(coll, x - side * 0.4, y, 1.05, n=4, h=2.2, r0=0.16, speed=0.012, seed=k)
+                fx.steam(coll, x - side * 0.4, y, 1.05, n=4, h=2.2, r0=0.16, speed=0.32, seed=k)
         for k in range(3):
             side = rng.choice([-1, 1])
             city.vending(coll, mt, side * (half - 0.6), y0 + 12 + k * 38, rot=D2R * 90 * side)

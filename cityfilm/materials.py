@@ -1,6 +1,7 @@
 """materials — node-based material library (no texture files; everything procedural)."""
 import bpy, colorsys
 from mathutils import Vector
+from film import timeline
 
 
 def _hex(c):
@@ -350,10 +351,12 @@ def screen(name, speed=1.0, c1=(0.1, 0.6, 1.0), c2=(1.0, 0.2, 0.6), strength=3.0
     mp = nt.n('ShaderNodeMapping')
     nt.t.links.new(uv.outputs[0], mp.inputs['Vector'])
     mp.inputs['Scale'].default_value = (cells, cells * 0.5, 1)
-    # scroll via a simple driver on the Y location
+    # Scroll uses seconds. At 24 fps, the legacy 0.02 units/frame becomes
+    # 0.48 mapping units/second; this preserves the previous timing and is FPS-safe.
     fc = mp.inputs['Location'].driver_add('default_value', 1)
     fc.driver.type = 'SCRIPTED'
-    fc.driver.expression = f"frame*{0.02 * speed}"
+    scroll_units_per_second = 0.02 * float(timeline.FPS) * float(speed)
+    fc.driver.expression = f"((frame-1)/{float(timeline.FPS):.8f})*{scroll_units_per_second:.8f}"
     nz = nt.n('ShaderNodeTexNoise')
     nt.t.links.new(mp.outputs[0], nz.inputs['Vector'])
     nz.inputs['Scale'].default_value = 1.0

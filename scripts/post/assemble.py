@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Final assembly: shot chunks (encoded on the render farm) -> intertitles -> graded 1080p film with sound.
 Usage: python3 scripts/post/assemble.py --chunks DIR [--out download/Seeds_of_Ash_1080p.mp4] [--mix build/audio/mix.wav]
-                               [--work build/assemble] [--crf 18] [--scale 1920x804] [--preview]
+                               [--work build/assemble] [--crf 18] [--scale 1920:804] [--preview]
 Chunks are named <SHOT>_<f0>_<f1>.mp4 (ffmpeg start/end frames, inclusive)."""
 import argparse, glob, importlib, json, os, re, subprocess, sys, shutil
+from fractions import Fraction
 HERE = os.path.dirname(os.path.abspath(__file__))
 # Keep renderer tooling reusable while resolving timeline/narration from the selected project.
 ROOT = os.path.abspath(os.environ.get('PRODUCTION_PROJECT_ROOT', os.path.dirname(os.path.dirname(HERE))))
@@ -29,7 +30,9 @@ FONT_SANS_B = os.environ.get('PRODUCTION_FONT_SANS_BOLD') or _first_font(
     os.path.join(ROOT, 'assets', 'fonts', 'LiberationSans-Bold.ttf'),
     '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
 )
-FPS = int(timeline.FPS)
+FPS_RATE = Fraction(int(timeline.FPS), 1) / Fraction(str(getattr(timeline, 'FPS_BASE', 1.0)))
+FPS_TEXT = str(FPS_RATE.numerator) if FPS_RATE.denominator == 1 else f'{FPS_RATE.numerator}/{FPS_RATE.denominator}'
+FPS_FLOAT = float(FPS_RATE)
 FRAME_W, FRAME_H = 1280, 536
 
 
@@ -57,7 +60,7 @@ def text_card(path, lines, dur, work, size=54, color='white', fade=0.8, bg='blac
     vf = ','.join(filters)
     if fade:
         vf += f",fade=t=in:st=0:d={fade},fade=t=out:st={dur - fade}:d={fade}"
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', f'color=c={bg}:s={W}x{H}:r={FPS}', '-t', str(dur), '-vf', vf,
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'lavfi', '-i', f'color=c={bg}:s={W}x{H}:r={FPS_TEXT}', '-t', str(dur), '-vf', vf,
          '-c:v', 'libx264', '-crf', '12', '-pix_fmt', 'yuv420p', path])
 
 
@@ -68,7 +71,7 @@ def main():
     ap.add_argument('--out', default=os.path.join(os.path.dirname(ROOT), 'download', 'Seeds_of_Ash_1080p.mp4'))
     ap.add_argument('--work', default=os.path.join(ROOT, 'build', 'assemble'))
     ap.add_argument('--crf', default='18')
-    ap.add_argument('--scale', default=None, help='legacy intermediate WxH override')
+    ap.add_argument('--scale', default=None, help='legacy intermediate WIDTH:HEIGHT override')
     ap.add_argument('--master-width', type=int, default=None)
     ap.add_argument('--master-height', type=int, default=None)
     ap.add_argument('--fit', choices=('contain', 'cover'), default=None)
@@ -120,7 +123,7 @@ def main():
     render_kinds = {'shot', 'unit', 'segment', 'simulation', 'scene'}
     for (sid, kind, start, dur, narr, act, desc) in layout:
         if kind in render_kinds:
-            nf = int(round(dur * FPS))
+            nf = int(round(dur * FPS_FLOAT))
             chunks = sorted(by.get(sid, []))
             f = 1
             for (f0, f1, path) in chunks:
@@ -160,17 +163,17 @@ def main():
             fh.write(f"file '{os.path.abspath(p)}'\n")
     print('segments', len(segments), 'total', round(sum(r[3] for r in layout), 1), 's')
     concat = os.path.join(a.work, 'concat.mp4')
-    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'libx264', '-crf', '10', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', str(FPS), concat])
+    run(['ffmpeg', '-y', '-v', 'error', '-f', 'concat', '-safe', '0', '-i', lst, '-c', 'libx264', '-crf', '10', '-preset', 'fast', '-pix_fmt', 'yuv420p', '-r', FPS_TEXT, concat])
+    from scripts.pipeline.finish import build_filter_chain
+    grading = master.get('grading', {})
+    vf = build_filter_chain(scale_filter, pad_filter, grading, preview=a.preview)
     if a.preview:
-        vf = f'{scale_filter},{pad_filter}'
         enc = ['-c:v', 'libx264', '-preset', 'fast', '-crf', '22']
     else:
-        vf = (f'{scale_filter},eq=contrast=1.03:saturation=1.06:brightness=0.0,'
-              f'vignette=PI/5,noise=alls=5:allf=t+u,{pad_filter}')
         enc = ['-c:v', 'libx264', '-preset', 'slow', '-crf', a.crf, '-tune', 'film', '-profile:v', 'high', '-level', '4.1']
     audio = ['-i', a.mix] if os.path.exists(a.mix) else []
     run(['ffmpeg', '-y', '-v', 'error', '-i', concat] + audio + ['-vf', vf] + enc +
-        ['-pix_fmt', 'yuv420p', '-r', str(FPS), '-movflags', '+faststart'] + (['-c:a', 'aac', '-b:a', '256k', '-shortest'] if audio else []) + [a.out])
+        ['-pix_fmt', 'yuv420p', '-r', FPS_TEXT, '-movflags', '+faststart'] + (['-c:a', 'aac', '-b:a', '256k', '-shortest'] if audio else []) + [a.out])
     # Narration cues are optional and project-configurable.
     srt = os.path.splitext(a.out)[0] + '.srt'
     narration_rel = PROJECT_SPEC.get('narration_manifest', 'film/narration.json')

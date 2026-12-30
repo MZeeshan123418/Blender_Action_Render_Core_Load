@@ -37,7 +37,18 @@
         "documentary_visualization",
         "scientific_simulation",
         "motion_graphics",
-        "hybrid"
+        "hybrid",
+        "product_visualization",
+        "architecture_visualization",
+        "real_time_experience",
+        "data_visualization",
+        "scientific_visualization",
+        "technical_visualization",
+        "immersive_experience",
+        "virtual_production",
+        "procedural_world",
+        "advertising",
+        "compositing_vfx"
       ]
     },
     "description": {
@@ -166,8 +177,128 @@
             "contain",
             "cover"
           ]
+        },
+        "grading": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "contrast": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "default": 1
+            },
+            "saturation": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2,
+              "default": 1
+            },
+            "brightness": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0
+            },
+            "grain": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 0
+            }
+          }
         }
       }
+    },
+    "production_status": {
+      "enum": [
+        "development_prototype",
+        "structurally_validated",
+        "preview_rendered",
+        "preview_reviewed",
+        "picture_approved",
+        "final_master_approved"
+      ]
+    },
+    "creative_approval_required": {
+      "type": "boolean"
+    },
+    "runtime_target_seconds": {
+      "type": "number",
+      "minimum": 1
+    },
+    "runtime_tolerance_seconds": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 60
+    },
+    "production_documents": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "motion_physics_contract"
+      ],
+      "properties": {
+        "creative_contract": {
+          "type": "string",
+          "minLength": 1
+        },
+        "shot_cards": {
+          "type": "string",
+          "minLength": 1
+        },
+        "continuity_ledger": {
+          "type": "string",
+          "minLength": 1
+        },
+        "motion_physics_contract": {
+          "type": "string",
+          "minLength": 1
+        },
+        "production_brief": {
+          "type": "string",
+          "minLength": 1
+        },
+        "render_unit_cards": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_continuity": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "creative_contract",
+            "shot_cards",
+            "continuity_ledger"
+          ]
+        },
+        {
+          "required": [
+            "production_brief",
+            "render_unit_cards",
+            "entity_continuity"
+          ]
+        }
+      ]
+    },
+    "frame_rate_base": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 1000000,
+      "default": 1,
+      "description": "Blender frame-rate base; effective playback rate is frame_rate / frame_rate_base."
+    },
+    "creative_validation_profile": {
+      "type": "string",
+      "enum": [
+        "seeds_of_ash_narrative_v1",
+        "generic_v1"
+      ],
+      "description": "Select the generic production contract or the Seeds of Ash narrative regression profile."
     }
   }
 }

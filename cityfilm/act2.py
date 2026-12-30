@@ -1,6 +1,7 @@
 """act2 — the Silent War: S05 signal, S06 panic, S07 lances, S07b drones, S07c roof burns, S08 siege engine, S08b high angle."""
 import bpy, math, random
 from mathutils import Vector
+from film import timeline
 from . import bcommon as bc, geom, city, look, sets_aerial as SA, sets_street as SS, sets_roof as SR, heroes, anim, fx, vehicles as V, nature, camera as C, crowd, quad
 from .shot import Shot, bake_walk, bake_still, to_local, prop_attached, backpack, armband
 from . import materials as M
@@ -37,7 +38,7 @@ def build_S05(sh):
     A = SS.street(sc, sh.coll, sh.lights, sh.rng, sh.mt, 'night', length=160, density=0.6)
     nature.planar_probe(sc, sh.coll, (0, A['y0'] + 40, 0.01), (16, 120))
     P = SS.people(sc, sh.crowdc, sh.rng, sh.mt, 1, sh.nf, A, n=14, umbrella_p=0.6, vendors=True, head_up=0.0)
-    rain = fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5)
+    rain = fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5, scene=sh.sc)
     em = bpy.data.materials['rain'].node_tree.nodes['Emission'].inputs['Strength']
     for f, v in ((1, 0.35), (80, 0.35), (120, 0.0)):
         em.default_value = v; em.keyframe_insert('default_value', frame=f)
@@ -64,7 +65,7 @@ def build_S06(sh):
     A = SS.street(sc, sh.coll, sh.lights, sh.rng, sh.mt, 'war', length=160, density=0.7)
     nature.planar_probe(sc, sh.coll, (0, A['y0'] + 40, 0.01), (16, 120))
     P = SS.people(sc, sh.crowdc, sh.rng, sh.mt, 1, sh.nf, A, n=26, umbrella_p=0.0, run=True, vendors=False, both_north=True)
-    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.08, seed=5)
+    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.08, seed=5, scene=sh.sc)
     alert_panels(sh.coll, sh.mt, sh.rng, n=6, f_on=1)
     red_lights(sh.lights, sh.rng, n=4, f_on=1)
     for i in range(3):
@@ -88,7 +89,7 @@ def build_S06(sh):
     per_n = anim.walk_period(sp_n, nana.H)
     per_m = anim.walk_period(sp_n, mira.H)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         p, yaw = path_n.at(sp_n * t)
         mp_ = Vector((p.x - 0.55, p.y - 0.75, 0))
         mira_w = mp_ + Vector((0.0, 0.05, 0.95))
@@ -98,8 +99,7 @@ def build_S06(sh):
         nana.pose((p.x, p.y, 0), yaw, act_n); nana.rig.key(f)
         act_m = anim.gait(t + 0.3, per_m, sp_n, mira.H, width=mira.width, arm=0.5)
         act_m['hands'] = dict(act_m['hands']); act_m['hands']['R'] = (0.05, 0.12, 1.0 - 0.02 * math.sin(t * 12))
-        act_m['hands']['L'] = (-0.14, -0.1, 0.5)  # the tin clutched at the chest
-        act_m['hands']['L'] = (-0.03, 0.12, 0.98)
+        act_m['hands']['L'] = (-0.14, -0.1, 0.5)  # one authoritative chest-level tin-clutch pose
         act_m['head'] = (0.1, 0.0, 0)
         mira.pose((mp_.x, mp_.y, 0), yaw, act_m); mira.rig.key(f)
         pp, pyaw = (p.x + 1.1, p.y + 1.5, 0), yaw
@@ -113,6 +113,7 @@ def build_S06(sh):
         act_v['hands'] = dict(act_v['hands']); act_v['hands']['L'] = to_local(po + Vector((0.1, 0.3, 1.05)), vo, oyaw)
         act_v['head'] = (0.05, -0.4, 0)
         vol.pose((vo.x, vo.y, 0), oyaw, act_v); vol.rig.key(f)
+    prop_attached(sh, 'tin', mira, 'hand.L')
     sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.03), 0.5), mist=(8, 150), exposure=0.0)
     look.night(sc, sh.lights, key_power=0.5, accents=[])
     cam = sh.cam(lens=28)
@@ -129,26 +130,42 @@ def build_S07(sh):
     red_lights(sh.lights, sh.rng, n=3, f_on=1)
     targets = [(30, 130, 150, 36), (-45, 190, 120, 66), (80, 70, 180, 96)]
     for i, (x, y, z, f) in enumerate(targets):
-        fx.lance(sh.fxc, sh.mt, (x - 60, y + 300, 700), (x, y, z), width=1.2, f=f, dur=14)
-        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, dur=60, light_power=40000)
+        fx.lance(sh.fxc, sh.mt, (x - 60, y + 300, 700), (x, y, z), width=1.2, f=f, duration_seconds=0.58)
+        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=16 + 6 * i, f=f + 1, duration_seconds=2.5, light_power=40000)
         for k in range(6):
-            smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8)
-    # shockwave dust racing toward the camera from the first hit
-    dust = M.organic('dust', 0x4A4640, 0x5C564E, scale=1.0, rough=1.0)
-    for k in range(10):
-        o = geom.sphere('shock', 1, 7, 5, (30, 130, 20), scale=(1, 1, 1), mat=smoke_mat(), coll=sh.fxc)
-        o.visible_shadow = False
-        for f, p, s in ((1, (30, 130, 20), 1), (36, (30, 130, 20), 1), (110, (0, 15, 6), 6), (150, (0, -40, 4), 9)):
-            o.location = Vector(p) + Vector((sh.rng.uniform(-15, 15), sh.rng.uniform(-15, 15), sh.rng.uniform(-5, 15)))
-            o.scale = (s, s, s * 0.6); o.keyframe_insert('location', frame=f); o.keyframe_insert('scale', frame=f)
+            smoke_puff(sh.fxc, (x + sh.rng.uniform(-8, 8), y + sh.rng.uniform(-8, 8), z + 4), r=8.0, f=f + 4 + k * 8, duration_seconds=3.0)
+    # Cause-led dust front: deterministic puffs travel down the open avenue.
+    smoke_material = smoke_mat()
+    for impact_index, (ix, iy, iz, hit_frame) in enumerate(targets):
+        for k in range(12):
+            lane = sh.rng.uniform(-1.0, 1.0)
+            start = (ix + sh.rng.uniform(-4.0, 4.0), iy + sh.rng.uniform(-2.0, 2.0),
+                     1.2 + sh.rng.uniform(0.0, 1.8))
+            lateral = lane * sh.rng.uniform(7.0, 15.0)
+            travel_seconds = sh.rng.uniform(2.0, 3.2)
+            sx = sh.rng.uniform(0.9, 1.1)
+            sy = sh.rng.uniform(0.9, 1.1)
+            puff = geom.sphere('shock_dust', 1, 7, 5, start, mat=smoke_material, coll=sh.fxc)
+            puff.visible_shadow = False
+            puff.rotation_euler = (sh.rng.uniform(-0.2,0.2), sh.rng.uniform(-0.2,0.2), 0)
+            for u in (0.0, 0.15, 0.55, 0.82, 1.0):
+                fr = int(round(hit_frame + u * travel_seconds * (sh.sc.render.fps / sh.sc.render.fps_base)))
+                if fr > sh.nf + 1:
+                    continue
+                ease = 1.0 - math.exp(-3.2 * u)
+                px = start[0] + lateral * ease
+                py = start[1] - 110.0 * ease
+                pz = start[2] + 0.65 * math.sin(math.pi * u) + 0.2 * u
+                envelope = min(1.0, u / 0.15, (1.0 - u) / 0.18)
+                size_ = (0.12 + 1.1 * math.sin(math.pi * min(u, 0.999))) * max(0.01, envelope)
+                puff.location = (px, py, pz)
+                puff.scale = (size_ * sx, size_ * sy, size_ * 0.65)
+                puff.keyframe_insert('location', frame=fr)
+                puff.keyframe_insert('scale', frame=fr)
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.05, 0.04), 0.4), mist=(10, 500), exposure=0.1)
     cam = sh.cam(lens=24)
-    C.move(cam, [((-2.0, 22, 1.3), (12, 90, 150)), ((-1.5, 24, 1.4), (-10, 120, 120))], 1, sh.nf, ease=anim.smoother, shake=0.02, freq=0.6, seed=4)
-    for f0 in (36, 66, 96):   # impact shakes
-        for f in range(f0, f0 + 10):
-            if f <= sh.nf:
-                cam.location = cam.location + Vector((sh.rng.uniform(-0.25, 0.25), sh.rng.uniform(-0.25, 0.25), sh.rng.uniform(-0.2, 0.2)))
-                cam.keyframe_insert('location', frame=f)
+    C.move(cam, [((-2.0, 22, 1.3), (12, 90, 150)), ((-1.5, 24, 1.4), (-10, 120, 120))], 1, sh.nf, ease=anim.smoother, shake=0.0, freq=0.6, seed=4)
+    C.impulse_shake(cam, [(36, (0.13, 0.08, 0.06), 0.48, 5.0), (66, (0.10, 0.07, 0.05), 0.52, 4.5), (96, (0.12, 0.08, 0.05), 0.55, 4.0)])
     return sh
 
 
@@ -161,13 +178,22 @@ def smoke_mat():
     return m
 
 
-def smoke_puff(coll, center, r=6.0, f=1.0, dur=60, dark=0.06):
+def smoke_puff(coll, center, r=6.0, f=1.0, duration_seconds=2.5, dark=0.06):
+    """Finite art-directed smoke puff: source, buoyant rise, expansion, dissipation."""
+    fps = float(sh.sc.render.fps) / float(sh.sc.render.fps_base)
+    frames = max(3, int(round(float(duration_seconds) * fps)))
     s = geom.sphere('smoke', 1, 7, 5, center, mat=smoke_mat(), coll=coll)
     s.visible_shadow = False
-    for fr, sc_, z in ((f, 0.05, 0.0), (f + dur * 0.5, 0.9, r * 1.2), (f + dur, 1.6, r * 2.6)):
-        s.scale = (r * sc_ * 0.8, r * sc_ * 0.8, r * sc_ * 0.6)
-        s.location = (center[0], center[1], center[2] + z)
-        s.keyframe_insert('scale', frame=fr); s.keyframe_insert('location', frame=fr)
+    for fr, scale_, rise in (
+        (f, 0.01, 0.0),
+        (f + frames * 0.45, 0.9, r * 0.7),
+        (f + frames * 0.8, 1.35, r * 1.9),
+        (f + frames, 0.01, r * 2.5),
+    ):
+        s.scale = (r * scale_ * 0.8, r * scale_ * 0.8, r * scale_ * 0.6)
+        s.location = (center[0], center[1], center[2] + rise)
+        s.keyframe_insert('scale', frame=fr)
+        s.keyframe_insert('location', frame=fr)
     return s
 
 
@@ -177,17 +203,23 @@ def build_S07b(sh):
     look.night(sc, sh.lights, key_power=0.35, accents=[])
     for k in range(3):
         x, y, z, f = 40 - k * 60, 120 + k * 140, 160, 30 + k * 40
-        fx.lance(sh.fxc, sh.mt, (x - 80, y + 300, 700), (x, y, z), width=1.5, f=f, dur=16)
-        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=18, f=f + 1, dur=90, light_power=60000)
+        fx.lance(sh.fxc, sh.mt, (x - 80, y + 300, 700), (x, y, z), width=1.5, f=f, duration_seconds=0.67)
+        fx.fireball(sh.fxc, sh.lights, sh.mt, (x, y, z), r=18, f=f + 1, duration_seconds=3.75, light_power=60000)
         for j in range(5):
-            smoke_puff(sh.fxc, (x + sh.rng.uniform(-10, 10), y + sh.rng.uniform(-10, 10), z + 6), r=10.0, f=f + 6 + j * 10, dur=120)
+            smoke_puff(sh.fxc, (x + sh.rng.uniform(-10, 10), y + sh.rng.uniform(-10, 10), z + 6), r=10.0, f=f + 6 + j * 10, duration_seconds=5.0)
     for i in range(60):
         d = V.drone(sh.fxc, sh.mt, 0, 0, 0, size=2.6, color=sh.mt['neon_red'])
         lane_y = -120 + (i % 12) * 40
         z = 120 + (i // 12) * 25
-        sp = 0.0016 + (i % 3) * 0.0003
-        for axis, ex in ((0, f'-700 + 1400 * fmod(frame*{sp:.5f} + {i * 0.13:.3f}, 1.0)'), (1, f'{lane_y}'), (2, f'{z}')):
+        sp = 0.0016 + (i % 3) * 0.0003  # legacy cycles/frame converted to cycles/second
+        fps = float(sc.render.fps) / float(sc.render.fps_base)
+        cycles_per_second = sp * fps
+        phase = f'fmod(((frame-1)/{fps:.8f})*{cycles_per_second:.8f}+{i*0.13:.3f},1.0)'
+        for axis, ex in ((0, f'-700 + 1400 * ({phase})'), (1, f'{lane_y}'), (2, f'{z}')):
             fc = d.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
+        fade = f'max(0,min(1,({phase})/0.07,(1.0-({phase}))/0.07))'
+        for axis in range(3):
+            fc = d.driver_add('scale', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = fade
         d.rotation_euler = (0, 0, -D2R * 90)
     sh.look(res=(1280, 536), spp=4, glare=(0.8, 7, 0.3), fog=((0.06, 0.03, 0.04), 0.35), mist=(200, 1600), exposure=0.1)
     cam = sh.cam(lens=40)
@@ -203,10 +235,10 @@ def build_S07c(sh):
         f = geom.sphere('fire', 0.7, 8, 6, (x, y, 0.7), mat=M.emissive('fire_e', 0xff6a10, 2.2), coll=sh.fxc, scale=(1, 1, 1.4))
         f.visible_shadow = False
         L = bc.point_light('fire_l', sh.lights, (x, y, 1.6), (1.0, 0.5, 0.15), 700, 0.5); L.data.use_shadow = False
-        fx.light_pulse(L, 700, 0.37, i * 0.7, lo=0.6)
+        fx.light_pulse(L, 700, 0.85, i * 0.7, lo=0.6)
         for k in range(3):
-            smoke_puff(sh.fxc, (x, y, 2.0 + k * 3), r=1.2, f=1, dur=400)
-    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 1.0), size=(0.01, 0.03), speed=0.006, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.2)
+            smoke_puff(sh.fxc, (x, y, 2.0 + k * 3), r=1.2, f=1, duration_seconds=8.0)
+    fx.drift(sh.fxc, sh.mt, 'ember', 70, (-12, -4, 0.3, 4, 8, 6.0), size=(0.01, 0.03), speed=0.55, direction='rise', lifetime=7.0, wind=(0.08, 0.025), fade_seconds=0.8, seed=9, mat=M.emissive('ember_m', 0xff8030, 4), sway=0.12)
     look.night(sc, sh.lights, key_power=0.25, accents=[])
     sh.look(res=(1280, 536), spp=4, glare=(0.7, 7, 0.3), fog=((0.08, 0.03, 0.02), 0.4), mist=(10, 300), exposure=0.2)
     cam = sh.cam(lens=35)
@@ -224,9 +256,9 @@ def build_S08(sh):
     nf = sh.nf
     mpath = anim.Path([(0, 70, 0), (0, 10, 0)])
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         p, yaw = mpath.at(3.5 * t)
-        act = quad.gait(t, 3.2, 3.5, 42.0, duty=0.78, lift=0.04, x=0.14 * 42.0)
+        act = quad.gait(t, 3.2, 3.5, 42.0, duty=0.78, lift=0.04, x=0.14 * 42.0, ankle_height=0.55)
         act['neck'] = (0, 0.3, 0.0); act['head'] = (0, 1.0, -0.25)
         mech.pose((p.x, p.y, 0), math.pi, act); mech.rig.key(f)
     for k in range(2):

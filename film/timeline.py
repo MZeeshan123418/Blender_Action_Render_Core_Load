@@ -3,6 +3,11 @@
 import json, os
 
 FPS = 24
+FPS_BASE = 1.0  # effective playback rate is FPS / FPS_BASE
+
+
+def effective_fps():
+    return float(FPS) / float(FPS_BASE)
 HERE = os.path.dirname(os.path.abspath(__file__))
 with open(os.path.join(HERE, 'narration.json'), encoding='utf-8') as _narration_file:
     _MAN = json.load(_narration_file)
@@ -13,16 +18,16 @@ SHOTS = [
     ('S02a', ['n02a'], 1.5, 1.5, 9.5, 1, 'Market alley, gimbal tracking shot; Mira runs through the crowd, rain, neon, steam.'),
     ('S02b', ['n02b'], 1.5, 1.5, 12.0, 1, 'Noodle stall close; cook, customers; tilt up from puddle to a GREEN+ billboard.'),
     ('S03', ['n03'], 1.5, 1.5, 19.0, 1, 'Rooftop 41: Mira climbs out, Pico greets her, she pets him; Nana at the clothesline; city behind.'),
-    ('S04', ['n04'], 1.5, 1.5, 11.0, 1, 'Nana puts the tin around Mira\'s neck; close-up; a seed pressed into soil; sprout.'),
+    ('S04', ['n04'], 1.5, 1.5, 11.0, 1, 'Nana transfers the tin to Mira; hold on the shared hands and Mira’s response.'),
     ('S04b', [], 0, 0, 4.0, 1, 'Close-up: a hand presses a seed into soil; a sprout time-lapses under the grow lamp.'),
     ('S05', ['n05'], 1.0, 1.5, 9.0, 2, 'Looking up the canyon: rain stops, drones cross the moon, every screen turns red: SHELTER.'),
     ('S06', [], 0, 0, 8.0, 2, 'Panic: the crowd runs for the shelter stairs; volunteer helps an old woman; Mira, Nana, Pico swept along.'),
     ('S07', [], 0, 0, 8.0, 2, 'Orbital lances fall; a tower is unmade; shockwave of dust.'),
     ('S07b', [], 0, 0, 5.0, 2, 'Aerial: drone swarm streams over the blacked-out city.'),
     ('S07c', [], 0, 0, 4.0, 2, 'Rooftop 41 burning: embers, scarecrow silhouetted.'),
-    ('S08', ['n06'], 1.5, 1.5, 9.0, 2, 'A siege engine walks the avenue; searchlights; people scatter.'),
+    ('S08', [], 0, 0, 9.0, 2, 'A siege engine walks the avenue; searchlights; people scatter.'),
     ('S08b', [], 0, 0, 5.0, 2, 'High angle: the crowd flows to the shelter entrance under drones and searchlights.'),
-    ('S09a', ['n07'], 1.5, 1.5, 15.0, 2, 'Shelter: dolly along bunks, grow-lamps, lettuce; people sit; teen Mira tends trays; Pico sleeps.'),
+    ('S09a', ['n06', 'n07'], 1.5, 1.5, 15.0, 2, 'Seven-year shelter passage: grow-lamps, lettuce, Mira tending trays and Pico sleeping; show time and age progression.'),
     ('S09b', ['n08'], 1.5, 1.5, 14.0, 2, 'Nana still on a bunk; Mira takes the trowel from her hand; fluorescent flicker.'),
     ('S10', ['n09'], 1.5, 1.5, 12.0, 3, 'The hatch opens; light pours in; adult Mira and old Pico climb out into fog.'),
     ('S11a', ['n10'], 1.5, 1.5, 14.0, 3, 'Ruined avenue in fog and ash; they walk; the dead engine with a sapling in its hand.'),
@@ -60,9 +65,11 @@ def layout():
         nd = sum(_MAN[n]['dur'] for n in narr) + (1.0 if len(narr) > 1 else 0.0)
         d = max(mn, pre + nd + post)
         lines, tt = [], pre
-        for n in narr:
+        for index, n in enumerate(narr):
             lines.append((n, tt, _MAN[n]['dur']))
-            tt += _MAN[n]['dur'] + 1.0
+            tt += _MAN[n]['dur']
+            if index < len(narr) - 1:
+                tt += 1.0
         nfr = int(round(d * FPS))
         out.append((sid, 'shot', t, nfr / FPS, lines, act, desc))
         t += nfr / FPS

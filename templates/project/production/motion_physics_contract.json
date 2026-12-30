@@ -1,0 +1,98 @@
+{
+  "schema_version": "1.0",
+  "project_id": "replace-with-project-id",
+  "status": "design_contract_not_physics_approved",
+  "units": {
+    "distance": "metre",
+    "time": "second",
+    "velocity": "metre_per_second",
+    "acceleration": "metre_per_second_squared",
+    "mass": "kilogram",
+    "frame_rate": "scene.render.fps / scene.render.fps_base"
+  },
+  "coordinate_system": {
+    "up": "+Z",
+    "gravity_m_per_s2": [
+      0,
+      0,
+      -9.81
+    ]
+  },
+  "motion_modes": [
+    "authored_kinematic",
+    "path_kinematic",
+    "character_kinematic",
+    "rigid_body_baked",
+    "cloth_baked",
+    "fluid_baked",
+    "particle_field_bounded",
+    "procedural_growth",
+    "camera_kinematic",
+    "hybrid"
+  ],
+  "domain_policy": {
+    "required_fields": [
+      "domain_id",
+      "bounds_status",
+      "bounds_source",
+      "active_interval_seconds",
+      "entry_exit_definition"
+    ],
+    "boundary_behaviors": [
+      "collide",
+      "deflect",
+      "contain",
+      "fade_before_view_exit",
+      "explicit_exit",
+      "none_by_design"
+    ],
+    "forbidden_defaults": [
+      "unbounded particle wrap",
+      "silent transform teleport",
+      "unknown collision exception",
+      "unexplained endpoint freeze"
+    ]
+  },
+  "physical_profiles": {},
+  "required_approvals": [
+    "domain and boundary review",
+    "solver/cache review when physics is used",
+    "full-speed motion review"
+  ],
+  "render_units": [
+    {
+      "unit_id": "UNIT001",
+      "motion_mode": "authored_kinematic",
+      "current_model": "Document the chosen authored or solver-based motion model and why it fits the intended behavior.",
+      "domain": "Declare the bounded space or conceptual domain in which the entity or phenomenon may operate.",
+      "boundary_policy": "Define contact, entry, exit and exclusion behavior; no implicit wrapping or teleportation is permitted.",
+      "causal_chain": "State the triggering cause, intermediate response and visible consequence that the audience should observe.",
+      "interactions": [
+        "entity A contacts surface B under declared constraints"
+      ],
+      "validation_evidence": [
+        "structural_contract",
+        "world_bounds_probe",
+        "contact_pair_review",
+        "full_speed_playback"
+      ],
+      "status": "design_contract_not_physics_approved",
+      "domain_spec": {
+        "domain_id": "unit001_domain",
+        "bounds_status": "pending_blender_scene_probe",
+        "bounds_source": "Measure evaluated world-space bounds from the built scene; do not invent values.",
+        "world_bounds_m": null,
+        "active_interval_seconds": "Timeline interval converted using effective scene FPS.",
+        "entry_exit_definition": "Define when and how the entity enters and leaves the represented domain.",
+        "permitted_interactions": [
+          "declared interaction only"
+        ],
+        "forbidden_interactions": [
+          "penetration of protected geometry",
+          "unmotivated teleport or wrap"
+        ],
+        "evidence_status": "Authored contract only; measured and visual evidence pending."
+      }
+    }
+  ]
+}

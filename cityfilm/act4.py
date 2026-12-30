@@ -2,7 +2,7 @@
 import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, geom, city, look, sets_aerial as SA, sets_street as SS, sets_roof as SR, heroes, anim, fx, vehicles as V, nature, camera as C, crowd, quad
-from .shot import Shot, bake_walk, bake_still, to_local, prop_attached
+from .shot import Shot, bake_walk, bake_still, to_local, prop_attached, handoff_prop_frame
 from . import materials as M
 D2R = math.pi / 180
 
@@ -20,7 +20,7 @@ def build_S14(sh):
                    color=sh.rng.choice([(0.4, 0.85, 1.0), (1.0, 0.6, 0.3), (1.0, 0.4, 0.7)]), ph=sh.rng.random() * 6)
     _dusk_look(sh, exposure=0.0, fog_amount=0.3, mist=(150, 1400))
     cam = sh.cam(lens=32)
-    C.move(cam, [((90, -620, 300), (0, 60, 150)), ((60, -480, 250), (0, 60, 150)), ((30, -340, 210), (10, 80, 160))], 1, sh.nf, ease=anim.smoother, shake=0.2, freq=0.4, seed=101, lens_keys=[32, 34, 36])
+    C.move(cam, [((90, -620, 300), (0, 60, 150)), ((60, -480, 250), (0, 60, 150)), ((30, -340, 210), (10, 80, 160))], 1, sh.nf, ease=anim.smoother, shake=0.025, freq=0.4, seed=101, lens_keys=[32, 34, 36])
     return sh
 
 
@@ -44,11 +44,12 @@ def build_S14c(sh):
     koi = V.holo_koi(sh.fxc, 0, 0, 200, yaw=0.0, size=14, color=(0.4, 0.85, 1.0), ph=0.0)
     kpath = anim.Path([(-40, 60, 200), (0, 0, 195), (30, -60, 205)])
     for f in range(1, sh.nf + 1, 1):
-        p, yaw = kpath.at(2.5 * (f - 1) / 24.0)
+        p, yaw = kpath.at(2.5 * sh.seconds(f))
         koi.location = p; koi.rotation_euler = (0, 0.12 * math.sin(f * 0.07), yaw)
         koi.keyframe_insert('location', frame=f); koi.keyframe_insert('rotation_euler', frame=f)
     for i in range(12):
-        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), sh.rng.uniform(150, 230), size=1.2, rise=0.08, ph=sh.rng.random())
+        z0 = sh.rng.uniform(150, 230)
+        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(-40, 80), z0, size=1.2, rise=0.55, duration=10.0, ceiling_z=z0 + 7.0, wind=(0.8, -0.25), ph=sh.rng.random())
     _dusk_look(sh, exposure=0.0, fog_amount=0.2, mist=(60, 700))
     cam = sh.cam(lens=50)
     C.move(cam, [((20, -80, 195), (-10, 20, 198)), ((12, -50, 198), (0, -10, 198))], 1, sh.nf, ease=anim.smoother, shake=0.0, seed=103)
@@ -73,7 +74,7 @@ def build_S15(sh):
     nature.tree(sh.coll, rng, 4.6, A['y0'] + 48.0, 3.0, height=5.5, spread=2.2, kind='round', leaf='d', trunk_r=0.2, detail=0)
     kids = [crowd.Hm.Human(sh.ch, f'kid{i}', rng.uniform(1.05, 1.25), age='child', cloth=rng.choice([0xE07A2A, 0x2A7A9A, 0x9A3A6A]), pants=0x3A3A4A, skin=crowd.pick(rng, 'skin'), hair=crowd.pick(rng, 'hair'), style='short', seed=20 + i) for i in range(2)]
     for f in range(1, sh.nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         for i, kid in enumerate(kids):
             x, y = (1.0 - 4.5 + i * 0.8, A['y0'] + 48 - i * 1.2)
             up = 0.9 + 0.08 * math.sin(t * 2.0 + i)
@@ -81,8 +82,8 @@ def build_S15(sh):
             kid.rig.key(f)
     P = SS.people(sc, sh.crowdc, rng, sh.mt, 1, sh.nf, A, n=16, umbrella_p=0.0, vendors=True, both_north=False)
     mira = heroes.mira(sh.ch, 'adult'); yuna = heroes.yuna(sh.ch); tama = heroes.tama(sh.ch)
+    prop_attached(sh, 'pot', yuna, 'hand.R')  # Yuna visibly carries her paper seedling pot
     path = anim.Path([(-2.6, A['y0'] - 4, 0), (-2.4, A['y0'] + 20, 0), (-1.6, A['y0'] + 42, 0)])
-    pot = prop_attached(sh, 'pot', mira, 'hand.L') if False else None
     def mod(f, act, p, yaw):
         act['hands'] = dict(act['hands']); act['hands']['L'] = (-0.22, 0.12, 0.95)
         act['head'] = (0.0, 0.35 * anim.ramp(f, 160, 260) * (1 - anim.ramp(f, 330, 400)), 0)
@@ -96,10 +97,10 @@ def build_S15(sh):
     bake_walk(yuna, 1, sh.nf, ypath, 0.95, start=0.3, act_mod=ymod)
     tpath = anim.Path([(-1.0, A['y0'] - 5.5, 0), (-0.8, A['y0'] + 18, 0), (-0.2, A['y0'] + 40, 0)])
     for f in range(1, sh.nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         s = 0.95 * t
         if s < tpath.total:
-            p, yaw = tpath.at(s)
+            p, yaw = tpath.at(s, end_behavior='exit')
             tama.pose((p.x, p.y, 0), yaw, quad.gait(t, 0.36, 1.35, 0.62, lift=0.03, x=0.07)); tama.rig.key(f)
     _dusk_look(sh, exposure=0.0, fog_amount=0.2, mist=(8, 200))
     cam = sh.cam(lens=32)
@@ -117,7 +118,7 @@ def build_S15b(sh):
     vet = crowd.Hm.Human(sh.ch, 'vet', 1.74, width=1.05, cloth=0x3A4A3A, pants=0x2A2A2A, hair=0x9A9A9A, style='cap', skin=0xC8956E, seed=77)
     nf = sh.nf
     for f in range(1, nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         throw = anim.ramp(f, 30, 44) * (1 - anim.ramp(f, 46, 60)) + anim.ramp(f, 90, 104) * (1 - anim.ramp(f, 106, 120))
         a = anim.sit(t, vet.H, seat_h=0.45)
         a['hands'] = {'R': (0.15 + 0.1 * throw, 0.3 + 0.25 * throw, 0.7 + 0.25 * throw), 'L': (-0.1, 0.25, 0.6)}
@@ -130,9 +131,12 @@ def build_S15b(sh):
                       geom.sphere('bh', 1, 6, 4, (0, 0.06, 0.08), scale=(0.03, 0.03, 0.03), mat=M.flat('sparrow_h', 0x4A3A2A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, 0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc),
                       geom.box('wing', (0.12, 0.05, 0.01), (0, 0, 0.05), rot=(0, -0.4, 0), mat=M.flat('sparrow_w', 0x5A4A3A, 0.8), coll=sh.fxc)])
-        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(frame*0.05 + {i})'), (1, f'{b.location.y:.2f} + 0.1*cos(frame*0.043 + {i * 1.3})'), (2, f'0.05 + 0.06*max(0, sin(frame*0.5 + {i * 0.7}))')):
+        fps = float(sh.sc.render.fps) / float(sh.sc.render.fps_base)
+        for axis, ex in ((0, f'{b.location.x:.2f} + 0.12*sin(((frame-1)/{fps:.8f})*1.2 + {i})'),
+                         (1, f'{b.location.y:.2f} + 0.1*cos(((frame-1)/{fps:.8f})*1.032 + {i * 1.3})'),
+                         (2, f'0.05 + 0.06*max(0, sin(((frame-1)/{fps:.8f})*12.0 + {i * 0.7}))')):
             fc = b.driver_add('location', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = ex
-        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(frame*0.03 + {i})'
+        fc = b.driver_add('rotation_euler', 2); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'sin(((frame-1)/{fps:.8f})*0.72 + {i})'
         birds.append(b)
     _dusk_look(sh, exposure=0.0, fog_amount=0.15, mist=(10, 120))
     cam = sh.cam(lens=50, fstop=2.8)
@@ -152,7 +156,7 @@ def build_S15c(sh):
     tama = heroes.tama(sh.ch)
     nf = sh.nf
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         for i, kid in enumerate(kids):
             a = anim.crouch(t, kid.H, depth=0.7 + 0.1 * math.sin(t * 1.3 + i))
             a['hands'] = {'R': (0.15, 0.35 + 0.05 * math.sin(t * 4 + i), 0.55 + 0.05 * math.cos(t * 4 + i)), 'L': (-0.1, 0.3, 0.6)}
@@ -176,19 +180,16 @@ def build_S16(sh):
     nf = sh.nf
     yp = (cr[0] + 0.2, cr[1] - 0.55, 0.0); yyaw = 0.0
     f_reach0, f_reach1, f_on = 100, 160, 170
-    tin_a = SR.props(sh.ch, sh.mt, 'tin'); tin_b = SR.props(sh.ch, sh.mt, 'tin')
-    for ob, s0 in ((tin_a, 1.0), (tin_b, 0.0)):
-        for f, sv in ((1, s0), (f_on - 1, s0), (f_on, 1.0 - s0)):
-            ob.scale = (sv, sv, sv); ob.keyframe_insert('scale', frame=f)
+    tin = SR.props(sh.ch, sh.mt, 'tin')
     mp = (cr[0] + 0.6, cr[1] - 0.6 - 0.55, 0.0)
     for f in range(1, nf + 1, 1):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         press = anim.ramp(f, 30, 44) * (1 - anim.ramp(f, 46, 60))
         y = anim.crouch(t, yuna.H, depth=0.85)
         y['hands'] = {'R': (0.06, 0.34 + 0.08 * press, 0.58 - 0.05 * press), 'L': (0.22, 0.28, 0.66)}
         y['head'] = (0.55, 0.0, 0.0)
-        look = anim.ramp(f, f_on + 10, f_on + 50)
-        hold = anim.ramp(f, f_on + 40, f_on + 80)
+        look = anim.ramp(f, f_on - 10, f_on + 30)
+        hold = anim.ramp(f, f_on - 12, f_on + 8)
         y['hands'] = {'R': (0.06 + (0.05 - 0.06) * hold, 0.34 + (0.18 - 0.34) * hold, 0.58 + (0.95 - 0.58) * hold), 'L': (0.22 + (-0.05 - 0.22) * hold, 0.28 + (0.18 - 0.28) * hold, 0.66 + (0.95 - 0.66) * hold)}
         y['head'] = (0.55 * (1 - look) + 0.03, 0.0, 0.0)
         y['lean'] = 0.45 * (1 - hold) + 0.05 * hold
@@ -206,10 +207,10 @@ def build_S16(sh):
         tama.pose((cr[0] + 2.4, cr[1] - 0.4, 0), 2.4, dict(body=(0, 0, -0.08), neck=(0, 0.4, -0.2), head=(0, 0.6, -0.6), wag=0.8, wag_t=t,
                                                           paws={'fL': (-0.07, 0.1, 0.02), 'fR': (0.07, 0.1, 0.02 + 0.05 * max(0, math.sin(t * 6))), 'bL': (-0.07, -0.08, 0.02), 'bR': (0.07, -0.08, 0.02)}))
         tama.rig.key(f)
-    tt = (mira.rig.arm.matrix_world @ mira.rig.rest['hand.R'] @ Matrix.Translation((0, mira.rig.len['hand.R'] * 0.6, 0))).translation
-    tin_a.location = tt + Vector((0, -0.02, -0.02)); mira.rig.attach(tin_a, 'hand.R')
-    tc = (yuna.rig.arm.matrix_world @ yuna.rig.rest['chest']).translation
-    tin_b.location = Vector((tc.x, tc.y + 0.06, tc.z + 0.10)); yuna.rig.attach(tin_b, 'chest')
+        transfer = anim.ramp(f, f_on - 12, f_on + 12)
+        handoff_prop_frame(tin, mira.rig, 'hand.R', yuna.rig, 'chest', transfer, f,
+                           source_offset=(0, -0.02, -0.02), target_offset=(0, 0.06, 0.10),
+                           source_anchor='tail', target_anchor='origin')
     _dusk_look(sh, exposure=0.0, fog_amount=0.25, mist=(10, 420))
     cam = sh.cam(lens=45, fstop=2.8)
     C.move(cam, [((cr[0] + 2.4, cr[1] - 3.2, 1.3), (cr[0] + 0.4, cr[1] - 0.6, 0.9)), ((cr[0] + 1.9, cr[1] - 2.7, 1.25), (cr[0] + 0.4, cr[1] - 0.6, 1.0))], 1, nf, ease=anim.smoother, shake=0.005, freq=0.5, seed=131)
@@ -224,7 +225,7 @@ def build_S17(sh):
     ey, eyaw = A['edges']['s']
     sp = (0.8, ey + 0.25); syaw = math.pi
     for f in range(1, nf + 1, 2):
-        t = (f - 1) / 24.0
+        t = sh.seconds(f)
         a = anim.sit(t, mira.H, seat_h=1.1)
         a['hands'] = {'L': (-0.1, 0.25, 1.15), 'R': (0.1, 0.25, 1.15)}
         a['feet'] = {'L': (-0.1, -0.45, -0.6, 0.0), 'R': (0.1, -0.45, -0.6, 0.0)}
@@ -236,9 +237,21 @@ def build_S17(sh):
         y['head'] = (0.05 * math.sin(t * 0.6), 0.2 * math.sin(t * 0.3), 0)
         yuna.pose((sp[0] - 0.5, sp[1], 0), syaw, y); yuna.rig.key(f)
         tama.pose((sp[0] + 1.3, sp[1] + 0.6, 0), 2.5, dict(head=(0, 0.6, -0.2), neck=(0, 0.5, 0.6), wag=0.4, wag_t=t)); tama.rig.key(f)
-    for i in range(40):
-        V.lantern(sh.fxc, sh.rng.uniform(-60, 60), sh.rng.uniform(10, 80), sh.rng.uniform(-60, 60), size=sh.rng.uniform(0.6, 1.2), rise=sh.rng.uniform(0.05, 0.12), ph=sh.rng.random())
-    fx.drift(sh.fxc, sh.mt, 'fly', 60, (-12, -9, 0.3, 12, 10, 4.0), size=(0.012, 0.02), speed=0.002, seed=14, mat=M.emissive('firefly', 0xD8FF70, 12), sway=0.6)
+    # Lanterns launch from the rooftop after the shared look. All spawn above the roof,
+    # rise under a common wind field and fade before leaving the shot's sky domain.
+    for i in range(24):
+        lx = sp[0] + sh.rng.uniform(-7.0, 7.0)
+        ly = sp[1] + sh.rng.uniform(-3.0, 7.0)
+        lz = 2.2 + sh.rng.uniform(0.1, 0.35)
+        launch = 48 + (i % 12) * 2
+        V.lantern(sh.fxc, lx, ly, lz, size=sh.rng.uniform(0.55, 0.9),
+                  rise=sh.rng.uniform(1.1, 1.6), duration=8.0,
+                  ceiling_z=17.0, wind=(0.16, 0.07), response_time=0.9,
+                  launch_frame=launch, ph=sh.rng.random())
+    fx.drift(sh.fxc, sh.mt, 'fly', 36, (-12, -9, 0.3, 12, 10, 4.0),
+             size=(0.012, 0.02), speed=0.04, direction='hover', lifetime=9.0,
+             wind=(0.015, 0.012), fade_seconds=1.1, seed=14,
+             mat=M.emissive('firefly', 0xD8FF70, 12), sway=0.12)
     look.night(sc, sh.lights, key_power=1.6, accents=[((-14, -8, 10), (1.0, 0.25, 0.6), 1400, 10), ((14, 6, 8), (0.2, 0.8, 1.0), 1200, 9)])
     sh.look(res=(1280, 536), spp=4, glare=(0.9, 8, 0.35), fog=((0.03, 0.035, 0.06), 0.3), mist=(10, 900), exposure=0.6)
     cam = sh.cam(lens=35)

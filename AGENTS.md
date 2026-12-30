@@ -6,6 +6,12 @@ This repository is the public rendering/pipeline engine and may also contain exp
 
 Read the root README, this file, `docs/architecture/ASSET_BOUNDARIES.md`, `docs/pipeline/RENDER_FARM.md`, `docs/production/PROJECT_CONTRACT.md` and `docs/qa/VALIDATION.md`. For the existing film, also read `film/screenplay.md`, `film/timeline.py`, `cityfilm/` and its current build/render scripts before changing anything.
 
+## Project independence
+
+Seeds of Ash is an initial project and regression example, not the default creative brief, design language or quality target. Never copy its characters, story, shot IDs, palettes, environments, assets or motion choices into a new project unless explicitly commissioned. Start with the new project's audience promise, evidence/source register, project type, domain rules, format, performance budget and acceptance tests.
+
+The renderer is shared unit-build/chunk-render/verify/assemble infrastructure. The current film and cityfilm directories are project-specific. A new project supplies its own timeline, builder, creative records, asset adapters, simulation/cache plan and tests. Do not call an extension generic until it has a schema, tests and a demonstrated second project. Scientific work validates its numerical model; educational work validates claims and learning outcomes; real-time work validates in its target engine; data work preserves provenance and uncertainty.
+
 ## Working method
 
 1. Inspect repository history, current tree, scripts, workflows, issues and prior run logs.
@@ -38,3 +44,9 @@ For educational/scientific projects, all claims, units, equations, scale models 
 ## Definition of done
 
 A green workflow is not a creative review. Report exactly which tests ran. A visual-quality pass requires inspected frames and/or playback. A release pass requires rights/privacy clearance and director approval. Do not claim end-to-end validation if Blender or visual inspection was unavailable.
+
+
+## Creative contract enforcement
+For this film, `production/creative_contract.json`, `production/shot_cards.json` and `production/continuity.json` are mandatory authored inputs. Every timeline render unit must have exactly one card. Narration IDs must agree with the timeline and narration manifest. Builders must be discoverable for every planned unit. Run `scripts/pipeline/validate_creative.py` and its tests before rendering.
+
+Do not implement a one-time story action with a repeating modulo cycle. Do not leave described hero props unbuilt or unattached. Do not map a narration line over an unrelated visual event. Any time jump requires visible state progression. The city, roof, characters and hero props are subject to the continuity ledger. A passing validator confirms the contract is internally consistent; it cannot approve rendered quality. The current project status remains development_prototype until actual preview playback and human review.

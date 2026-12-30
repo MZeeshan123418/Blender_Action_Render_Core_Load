@@ -4,6 +4,7 @@ import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, geom, anim
 from . import materials as M
+from film import timeline
 
 TAU = math.tau
 D2R = math.pi / 180
@@ -42,7 +43,7 @@ def car(coll, mt, x=0, y=0, z=0, yaw=0.0, color=None, kind='sedan', glow=False, 
 def spin_wheels(root, speed, f0, f1):
     for w in [c for c in root.children if c.name.startswith('wheel')]:
         for f in range(int(f0), int(f1) + 1, 4):
-            w.rotation_euler = (D2R * 90, -speed * (f - f0) / 24.0 / 0.34, 0)
+            w.rotation_euler = (D2R * 90, -speed * ((f - f0) / timeline.effective_fps()) / 0.34, 0)
             w.keyframe_insert('rotation_euler', frame=f)
 
 
@@ -72,7 +73,7 @@ def drone(coll, mt, x=0, y=0, z=0, yaw=0.0, color=None, size=1.0, blink=True):
                           mat=M.flat('rotor', 0x333333, 0.5), coll=coll))
     lt = geom.sphere('dled', 0.04 * size, 5, 3, (0, 0, -0.08 * size), mat=(mt['neon_red'] if color is None else color), coll=coll)
     if blink:
-        fx.blink(lt, 0.5, random.random())
+        fx.blink(lt, 1.25, random.random())
     P.append(lt)
     return _group(coll, 'drone', x, y, z, yaw, P)
 
@@ -129,7 +130,7 @@ def holo_koi(coll, x=0, y=0, z=0, yaw=0.0, size=3.0, color=(0.4, 0.85, 1.0), str
         nt.t.links.new(mx.outputs[0], out.inputs[0])
         m.blend_method = 'BLEND'
     tail = geom.sphere('koi_t', 1, 8, 5, (0, -1.25 * size, 0), scale=(0.5 * size, 0.6 * size, 0.08 * size), mat=m, coll=coll)
-    fx.drv(tail, 'rotation_euler', f'0.35*sin(frame*0.18 + {ph:.2f})', 2)
+    fx.drv(tail, 'rotation_euler', f'0.35*sin(((frame-1)/{timeline.effective_fps():.6f})*4.32 + {ph:.2f})', 2)
     tail.visible_shadow = False
     P = [geom.sphere('koi', 1, 10, 7, (0, 0, 0), scale=(0.35 * size, 1.0 * size, 0.22 * size), mat=m, coll=coll), tail]
     for s in (-1, 1):
@@ -139,29 +140,58 @@ def holo_koi(coll, x=0, y=0, z=0, yaw=0.0, size=3.0, color=(0.4, 0.85, 1.0), str
     return _group(coll, 'koi', x, y, z, yaw, P)
 
 
-def lantern(coll, x, y, z, color=None, size=0.4, rise=0.25, ph=None):
+def lantern(coll, x, y, z, color=None, size=0.4, rise=1.5, ph=None,
+            duration=12.0, ceiling_z=None, wind=(0.12, -0.05), response_time=0.8,
+            launch_frame=1):
+    """Finite buoyant-lantern trajectory in metres/seconds.
+
+    rise is terminal vertical speed (m/s); wind is horizontal velocity (m/s).
+    The object fades before its lifetime/ceiling boundary and never rises forever.
+    This is a deterministic kinematic approximation, not a rigid-body/fluid solve.
+    """
     from . import fx
     m = M.emissive('lantern', 0xffb060, 8) if color is None else color
     ob = geom.box('lantern', (size, size, size * 1.2), (x, y, z), mat=m, coll=coll, pivot='center')
     ob.visible_shadow = False
     ph = random.random() if ph is None else ph
-    fx.drv(ob, 'location', f'{x:.2f} + 0.4*sin(frame*0.01 + {ph:.2f})', 0)
-    fx.drv(ob, 'location', f'{y:.2f} + 0.4*cos(frame*0.013 + {ph:.2f})', 1)
-    fx.drv(ob, 'location', f'{z:.2f} + {rise:.3f}*frame', 2)
+    fps = timeline.effective_fps()
+    life = max(0.25, float(duration))
+    fade = min(1.5, life * 0.18)
+    tau = max(0.05, float(response_time))
+    wx, wy = float(wind[0]), float(wind[1])
+    vz = max(0.0, float(rise))
+    # Exponential approach to terminal rise speed; all terms are in seconds.
+    texpr = f'max(0, (frame-{int(launch_frame)})/{fps:.6f})'
+    zexpr = f'({z:.3f} + {vz:.4f}*({texpr} - {tau:.3f}*(1-exp(-{texpr}/{tau:.3f}))))'
+    if ceiling_z is not None:
+        zexpr = f'min({float(ceiling_z):.3f}, {zexpr})'
+    fx.drv(ob, 'location', f'{x:.3f} + {wx:.4f}*{texpr} + 0.08*sin({texpr}*0.9+{ph:.3f})', 0)
+    fx.drv(ob, 'location', f'{y:.3f} + {wy:.4f}*{texpr} + 0.07*cos({texpr}*0.7+{ph*1.7:.3f})', 1)
+    fx.drv(ob, 'location', zexpr, 2)
+    age = texpr
+    envelope = f'max(0,min(1,{age}/{fade:.4f},({life:.4f}-{age})/{fade:.4f}))'
+    if ceiling_z is not None and vz > 1e-6:
+        # Fade on approach to the declared ceiling, before the position clamps.
+        rise_limit = max(0.1, (float(ceiling_z) - float(z)) / vz)
+        envelope = f'({envelope})*max(0,min(1,({rise_limit:.4f}-{age})/{fade:.4f}))'
+    fx.drv(ob, 'scale', f'{size:.4f}*{envelope}', 0)
+    fx.drv(ob, 'scale', f'{size:.4f}*{envelope}', 1)
+    fx.drv(ob, 'scale', f'{size*1.2:.4f}*{envelope}', 2)
     return ob
 
 
 def move(root, path, speed, f0, f1, offset=0.0, step=1, bank=0.0, pitch=0.0):
     """Keyframe root along path at speed (m/s) with per-frame keys."""
     for f in range(int(f0), int(f1) + 1, step):
-        s = offset + speed * (f - f0) / 24.0
-        p, yaw = path.at(s)
+        t = (f - f0) / timeline.effective_fps()
+        s = offset + speed * t
+        p, yaw = path.at(s, end_behavior='exit')
         root.location = p
-        root.rotation_euler = (pitch, bank * math.sin(f * 0.07), yaw)
+        root.rotation_euler = (pitch, bank * math.sin(t * 1.68), yaw)
         root.keyframe_insert('location', frame=f)
         root.keyframe_insert('rotation_euler', frame=f)
 
 
-def bob(root, x, y, z, amp=0.3, w=0.02, ph=0.0):
+def bob(root, x, y, z, amp=0.3, w=0.48, ph=0.0):
     from . import fx
-    fx.drv(root, 'location', f'{x:.2f} + {amp:.2f}*sin(frame*{w:.4f} + {ph:.2f})', 2)
+    fx.drv(root, 'location', f'{x:.2f} + {amp:.2f}*sin(((frame-1)/{timeline.effective_fps():.6f})*{w:.4f} + {ph:.2f})', 2)

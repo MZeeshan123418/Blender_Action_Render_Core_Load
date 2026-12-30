@@ -46,7 +46,7 @@ on:
         required: false
         default: 60
       samples:
-        description: EEVEE samples (1–128)
+        description: Eevee or Cycles samples (1–128; Workbench keeps engine defaults)
         type: number
         required: false
         default: 4
@@ -89,6 +89,7 @@ jobs:
         env:
           PROJECT_REPOSITORY: ${{ inputs.project_repository }}
           CALLER_REPOSITORY: ${{ github.repository }}
+          CALLER_IS_PRIVATE: ${{ github.event.repository.private }}
           ASSET_MODE: ${{ inputs.asset_mode }}
           ASSET_REPOSITORY: ${{ inputs.asset_repository }}
           ASSET_REF: ${{ inputs.asset_ref }}
@@ -119,6 +120,8 @@ jobs:
           if mode not in {"public_cc0", "private_store"}:
               raise SystemExit("ASSET_MODE must be public_cc0 or private_store")
           if mode == "private_store":
+              if os.environ.get("CALLER_IS_PRIVATE", "").lower() != "true":
+                  raise SystemExit("private_store mode is permitted only when the reusable workflow is called by a private repository")
               if os.environ["ASSET_REPOSITORY"].lower() != os.environ["CALLER_REPOSITORY"].lower():
                   raise SystemExit("private_store assets must be read from the caller repository using its read-only GITHUB_TOKEN")
               from pathlib import PurePosixPath
@@ -422,7 +425,8 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # actions/upload-artifact v7.0.2
         with:
           name: scene-${{ matrix.shot }}
-          path: project/build/shots/${{ matrix.shot }}.blend
+          # Package the complete shot bundle: .blend plus any relative blendcache_*, cloth, fluid or other baked-simulation sidecars.
+          path: project/build/shots/
           retention-days: 3
           if-no-files-found: error
 
@@ -532,10 +536,11 @@ jobs:
             build/frames "$F0" "$F1" --spp "$SAMPLES" --pct "$PERCENT"
           mkdir -p build/chunks
           COUNT=$((F1-F0+1))
+          GOP_SIZE="$(python3 scripts/pipeline/media_contract.py --fps "$FPS")"
           ffmpeg -y -v error -framerate "$FPS" -start_number "$F0" \
             -i "build/frames/${SHOT}_f%04d.png" -frames:v "$COUNT" \
             -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p \
-            -g "$FPS" -keyint_min "$FPS" -sc_threshold 0 \
+            -g "$GOP_SIZE" -keyint_min "$GOP_SIZE" -sc_threshold 0 \
             -x264-params "open-gop=0" "build/chunks/${SHOT}_${F0}_${F1}.mp4"
           ACTUAL="$(ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=nb_read_frames -of default=nokey=1:noprint_wrappers=1 \

@@ -30,7 +30,7 @@ def _street_base(sh, variant='night', people=True, n=22, umb=0.35, run=False, pr
     P = {}
     if people:
         P = SS.people(sc, sh.crowdc, rng, sh.mt, 1, sh.nf, A, n=n, umbrella_p=umb, run=run)
-    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.11, seed=5)
+    fx.rain(sh.fxc, (-12, A['y0'] - 5, 0, 12, A['y0'] + 70, 26), density=0.045, seed=5, scene=sh.sc)
     for i in range(6):
         V.flyer(sh.coll, sh.mt, sh.rng.uniform(-30, 30), sh.rng.uniform(-60, 80), sh.rng.uniform(40, 110), yaw=sh.rng.uniform(-0.3, 0.3), trail=True, size=sh.rng.uniform(1.5, 2.5))
     look.night(sc, sh.lights, key_power=0.9, accents=[((-9, -52, 12), (1.0, 0.25, 0.6), 900, 12), ((9, -40, 12), (0.2, 0.8, 1.0), 700, 10), ((0, -24, 9), (1.0, 0.6, 0.2), 400, 6)])
@@ -72,7 +72,7 @@ def build_S02b(sh):
     # noodle stall: pots with steam, bowls; cook behind, two customers in front; GREEN+ billboard above
     for k in range(3):
         geom.cyl('pot', 0.22, 0.26, 12, loc=(sx - 0.5 + k * 0.5, sy + 0.1, 0.95), mat=sh.mt['metal_lt'], coll=sh.coll)
-        fx.steam(sh.fxc, sx - 0.5 + k * 0.5, sy + 0.1, 1.22, n=4, h=1.6, r0=0.14, speed=0.014, seed=k, alpha=0.16)
+        fx.steam(sh.fxc, sx - 0.5 + k * 0.5, sy + 0.1, 1.22, n=4, h=1.6, r0=0.14, speed=0.32, seed=k, alpha=0.16)
     for k in range(4):
         geom.cyl('bowl', 0.07, 0.05, 10, loc=(sx - 0.8 + k * 0.5, sy - 0.25, 0.95), mat=city.mats()['metal_lt'], coll=sh.coll)
     city.billboard(sh.coll, sh.mt, 'green_ad', side * (6.3), sy + 7.0, 21.0, 13.0, 7.0, facing=-side, screen=sh.mt['screen_b'], text='GREEN+', cjk=False, color=sh.mt['neon_lime'])

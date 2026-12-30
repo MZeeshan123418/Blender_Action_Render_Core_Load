@@ -12,9 +12,10 @@ class Shot:
         shot_row = next((row for row in timeline.layout() if row[0] == sid and row[1] == 'shot'), None)
         if shot_row is None:
             raise KeyError(f"shot {sid!r} is missing from timeline.layout()")
-        self.nf = int(round(shot_row[3] * timeline.FPS))
+        self.nf = int(round(shot_row[3] * timeline.effective_fps()))
         self.sc = bc.empty_scene(sid)
-        self.sc.render.fps = 24
+        self.sc.render.fps = timeline.FPS
+        self.sc.render.fps_base = float(timeline.FPS_BASE)
         self.sc.frame_start, self.sc.frame_end = 1, self.nf
         self.coll = bc.get_coll('SET')
         self.lights = bc.get_coll('LIGHTS')
@@ -33,7 +34,7 @@ class Shot:
         return look.finish(self.sc, **kw)
 
     def seconds(self, f):
-        return (f - 1) / 24.0
+        return (f - 1) / timeline.effective_fps()
 
     def save(self, path):
         self.sc.frame_set(1)
@@ -54,9 +55,9 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
     period = anim.walk_period(speed, ch.H, run)
     out = {}
     for f in range(int(f0), int(f1) + 1, key_every):
-        t = t0 + (f - f0) / 24.0
-        s = start + speed * (f - f0) / 24.0
-        p, yaw = path.at(s)
+        t = t0 + (f - f0) / timeline.effective_fps()
+        s = start + speed * (f - f0) / timeline.effective_fps()
+        p, yaw = path.at(s, end_behavior='error')
         act = anim.gait(t, period, speed, ch.H, width=ch.width, run=run, duty=0.38 if run else 0.62)
         if act_mod:
             act = act_mod(f, act, p, yaw)
@@ -68,7 +69,7 @@ def bake_walk(ch, f0, f1, path, speed, start=0.0, run=False, act_mod=None, key_e
 
 def bake_still(ch, f0, f1, root, yaw, act_fn, key_every=2, yaw_fn=None):
     for f in range(int(f0), int(f1) + 1, key_every):
-        act = act_fn(f, (f - 1) / 24.0)
+        act = act_fn(f, (f - 1) / timeline.effective_fps())
         ch.pose(root, yaw_fn(f) if yaw_fn else yaw, act)
         ch.rig.key(f)
 
@@ -86,6 +87,33 @@ def prop_attached(sh, kind, ch, bone, local_offset=(0, 0, 0)):
     tt = (rig.arm.matrix_world @ rig.rest[bone] @ Matrix.Translation((0, rig.len[bone] * 0.6, 0))).translation
     ob.location = tt + Vector(local_offset)
     rig.attach(ob, bone)
+    return ob
+
+def handoff_prop_frame(ob, source_rig, source_bone, target_rig, target_bone,
+                       alpha, frame, source_offset=(0, 0, 0),
+                       target_offset=(0, 0, 0), source_anchor='tail',
+                       target_anchor='origin'):
+    """Key one prop moving continuously from a giver grip to a receiver anchor.
+
+    Rig matrices are world-space pose matrices. The same object is evaluated on
+    every frame; no scale-zero duplicate or visibility cross-fade is used.
+    Offsets are expressed in each bone's local orientation.
+    """
+    u = max(0.0, min(1.0, float(alpha)))
+    sm = source_rig.posed[source_bone]
+    tm = target_rig.posed[target_bone]
+    sq = sm.to_quaternion()
+    tq = tm.to_quaternion()
+    sp = source_rig.tail(source_bone) if source_anchor == 'tail' else sm.translation.copy()
+    tp = target_rig.tail(target_bone) if target_anchor == 'tail' else tm.translation.copy()
+    sp = sp + (sq @ Vector(source_offset))
+    tp = tp + (tq @ Vector(target_offset))
+    ob.parent = None
+    ob.location = sp.lerp(tp, u)
+    ob.rotation_mode = 'QUATERNION'
+    ob.rotation_quaternion = sq.slerp(tq, u)
+    ob.keyframe_insert(data_path='location', frame=frame)
+    ob.keyframe_insert(data_path='rotation_quaternion', frame=frame)
     return ob
 
 

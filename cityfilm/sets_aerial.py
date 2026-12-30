@@ -4,6 +4,7 @@ import bpy, math, random
 from mathutils import Vector
 from . import bcommon as bc, geom, city, materials as M, vehicles as V, fx, nature
 from . import anim
+from film import timeline
 D2R = math.pi / 180
 
 
@@ -60,12 +61,17 @@ def aerial(sc, coll, lights, rng, mt, variant='night', n=420, radius=900, center
         n = Vector((math.cos(ang), -math.sin(ang), 0))
         base = Vector((center[0], center[1], 0)) + n * off
         ph = rng.random()
-        sp = abs(speed) / 24.0 / span
-        tp = f'fmod(frame*{sp:.6f} + {ph:.3f}, 1.0)' if speed > 0 else f'(1.0 - fmod(frame*{sp:.6f} + {ph:.3f}, 1.0))'
+        cycles_per_second = abs(speed) / span
+        seconds = f'((frame-1)/{float(timeline.effective_fps()):.8f})'
+        tp = f'fmod(({seconds})*{cycles_per_second:.8f} + {ph:.3f}, 1.0)' if speed > 0 else f'(1.0 - fmod(({seconds})*{cycles_per_second:.8f} + {ph:.3f}, 1.0))'
         for axis in (0, 1):
             fc = f.driver_add('location', axis)
             fc.driver.type = 'SCRIPTED'
             fc.driver.expression = f'{base[axis]:.1f} + {d[axis]:.4f} * ({tp} * {span:.0f} - {span * 0.5:.0f})'
+        # The lane wraps only while the flyer is fully hidden at each endpoint.
+        fade = f'max(0,min(1,({tp})/0.07,(1.0-({tp}))/0.07))'
+        for axis in range(3):
+            fc = f.driver_add('scale', axis); fc.driver.type = 'SCRIPTED'; fc.driver.expression = f'{fade}'
         lanes.append(f)
     A['lanes'] = lanes
     return A
