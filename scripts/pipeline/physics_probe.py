@@ -193,10 +193,14 @@ def build_and_bake(args):
     # disable linked-library cache sharing, and save those settings before bake.
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     cache.use_disk_cache = True
-    cache.use_library_path = False
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     if not cache.use_disk_cache:
-        raise RuntimeError("Blender did not retain use_disk_cache after the second save")
+        raise RuntimeError("Blender refused to enable disk cache after the initial project save")
+    print("PHYSICS DISK CACHE ENABLED " + json.dumps({
+        "use_disk_cache": cache.use_disk_cache,
+        "use_library_path": cache.use_library_path,
+        "filepath": cache.filepath,
+        "blend_filepath": bpy.data.filepath,
+    }, sort_keys=True), flush=True)
     scene.frame_set(scene.frame_start)
     bpy.context.view_layer.update()
     result = bpy.ops.ptcache.bake_all(bake=True)
@@ -208,6 +212,11 @@ def build_and_bake(args):
         raise RuntimeError("rigid-body point cache became outdated immediately after baking")
     if cache.is_frame_skip:
         raise RuntimeError("rigid-body cache reports skipped frames")
+    print("PHYSICS CACHE AFTER BAKE " + json.dumps({
+        "is_baked": cache.is_baked, "is_outdated": cache.is_outdated,
+        "use_disk_cache": cache.use_disk_cache, "filepath": cache.filepath,
+        "info": cache.info,
+    }, sort_keys=True), flush=True)
 
     sequential = {}
     for frame in range(scene.frame_start, scene.frame_end + 1):
