@@ -187,11 +187,16 @@ def build_and_bake(args):
     cache.frame_start = scene.frame_start
     cache.frame_end = scene.frame_end
     cache.frame_step = 1
-    # Fresh-process replay requires Blender to persist cache data with the blend file.
-    cache.use_disk_cache = True
 
-    # Save before baking so Blender has a stable project location for cache state.
+    # Blender requires the .blend to exist before Disk Cache can be enabled.
+    # Save once to establish the project path, then enable a local disk cache,
+    # disable linked-library cache sharing, and save those settings before bake.
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    cache.use_disk_cache = True
+    cache.use_library_path = False
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    if not cache.use_disk_cache:
+        raise RuntimeError("Blender did not retain use_disk_cache after the second save")
     scene.frame_set(scene.frame_start)
     bpy.context.view_layer.update()
     result = bpy.ops.ptcache.bake_all(bake=True)
