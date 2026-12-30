@@ -6,12 +6,15 @@ This validates an isolated Blender solver/cache path. It does not certify any fi
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 from pathlib import Path
 
 import bpy
 from mathutils import Vector
+
+faulthandler.enable()
 
 
 def parse_args():
@@ -191,7 +194,14 @@ def build_and_bake(args):
     # Blender requires the .blend to exist before Disk Cache can be enabled.
     # Save once to establish the project path, then enable a local disk cache,
     # disable linked-library cache sharing, and save those settings before bake.
+    print("PHYSICS CACHE SETUP: saving initial blend before enabling disk cache", flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
+    # Reacquire the nested datablock after the save operator. Do not retain a
+    # PointCache RNA reference across an operation that can rebuild ID data.
+    scene = bpy.context.scene
+    world = scene.rigidbody_world
+    cache = world.point_cache
+    print("PHYSICS CACHE SETUP: initial save complete; enabling disk cache", flush=True)
     cache.use_disk_cache = True
     if not cache.use_disk_cache:
         raise RuntimeError("Blender refused to enable disk cache after the initial project save")
@@ -203,7 +213,9 @@ def build_and_bake(args):
     }, sort_keys=True), flush=True)
     scene.frame_set(scene.frame_start)
     bpy.context.view_layer.update()
+    print("PHYSICS CACHE BAKE: starting bake_all", flush=True)
     result = bpy.ops.ptcache.bake_all(bake=True)
+    print("PHYSICS CACHE BAKE: bake_all returned " + str(result), flush=True)
     if "FINISHED" not in result:
         raise RuntimeError(f"rigid-body cache bake failed: {result}")
     if not cache.is_baked:
