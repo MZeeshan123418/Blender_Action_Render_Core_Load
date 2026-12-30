@@ -245,8 +245,11 @@ def build_and_bake(args):
         "settled_on_floor": settled,
         "fresh_process_replay_required": True,
     }
-    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    # Save at the simulation start frame; never serialize the dynamic body at its final evaluated pose.
+    scene.frame_set(scene.frame_start)
+    bpy.context.view_layer.update()
+    bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
     print("PHYSICS BAKE PROBE " + json.dumps({
         "status": report["status"], "cache_baked": cache.is_baked,
         "final_center_z_m": final_z, "frame_count": len(sequential),
