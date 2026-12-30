@@ -145,6 +145,24 @@ class PipelineContractTests(unittest.TestCase):
                 {"models/demo/demo.gltf", "models/demo/demo_lite.glb"},
             )
 
+    def test_asset_manifest_sync_cli_writes_manifest_atomically(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "assets"
+            folder = root / "models" / "demo"
+            folder.mkdir(parents=True)
+            (folder / "demo.glb").write_bytes(b"sample model bytes")
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps([{
+                "type": "models", "id": "demo", "license": "CC0 1.0",
+                "files": [], "source_files": [], "derived_files": []
+            }]), encoding="utf-8")
+            result = self.run_script("sync_asset_manifest.py", "--assets", str(root))
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            updated = json.loads(manifest.read_text(encoding="utf-8"))[0]
+            self.assertEqual(updated["files"], ["models/demo/demo.glb"])
+            self.assertEqual(len(updated["git_blob_sha1"]["models/demo/demo.glb"]), 40)
+            self.assertFalse((root / "manifest.json.part").exists())
+
     def test_asset_manifest_validator_detects_tampered_file(self):
         sys.path.insert(0, str(ROOT / "scripts" / "pipeline"))
         import validate_asset_manifest
