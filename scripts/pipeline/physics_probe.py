@@ -90,6 +90,7 @@ def replay_saved_cache(args):
         "blender_version": bpy.app.version_string,
         "cache_baked_after_reopen": cache.is_baked,
         "cache_outdated_after_reopen": cache.is_outdated,
+        "cache_uses_disk_cache_after_reopen": cache.use_disk_cache,
         "cache_frame_skip": cache.is_frame_skip,
         "cache_frame_start": cache.frame_start,
         "cache_frame_end": cache.frame_end,
@@ -160,7 +161,8 @@ def build_and_bake(args):
     cache.frame_start = scene.frame_start
     cache.frame_end = scene.frame_end
     cache.frame_step = 1
-    cache.use_disk_cache = False
+    # Fresh-process replay requires Blender to persist cache data with the blend file.
+    cache.use_disk_cache = True
 
     # Save before baking so Blender has a stable project location for cache state.
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
@@ -171,6 +173,8 @@ def build_and_bake(args):
         raise RuntimeError(f"rigid-body cache bake failed: {result}")
     if not cache.is_baked:
         raise RuntimeError("rigid-body point cache did not report is_baked=True")
+    if cache.is_outdated:
+        raise RuntimeError("rigid-body point cache became outdated immediately after baking")
     if cache.is_frame_skip:
         raise RuntimeError("rigid-body cache reports skipped frames")
 
@@ -195,6 +199,8 @@ def build_and_bake(args):
             "substeps_per_frame": world.substeps_per_frame,
             "solver_iterations": world.solver_iterations,
             "cache_baked": cache.is_baked,
+            "cache_uses_disk_cache": cache.use_disk_cache,
+            "cache_outdated": cache.is_outdated,
             "cache_frame_start": cache.frame_start,
             "cache_frame_end": cache.frame_end,
             "cache_frame_skip": cache.is_frame_skip,
