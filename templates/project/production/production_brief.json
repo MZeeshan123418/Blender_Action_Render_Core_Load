@@ -1,0 +1,35 @@
+{
+  "schema_version": "1.0",
+  "project_type": "explainer",
+  "intent": "Explain a defined process or idea through visual evidence and a coherent sequence.",
+  "audience": "State who the work serves and what they already know.",
+  "desired_outcome": "State what the audience should understand, feel or be able to do.",
+  "creative_thesis": "State the governing creative idea and why this visual approach is appropriate.",
+  "style_system": {
+    "shape_language": "Describe forms and silhouettes.",
+    "palette": "Define palette and value hierarchy.",
+    "typography": "Define typography and information hierarchy.",
+    "camera_or_view": "Define camera, diagram and data-view rules.",
+    "motion": "Define timing, transitions and behavior.",
+    "materials_and_light": "Define material response and lighting intent."
+  },
+  "constraints": [
+    "Name platform, runtime, dimensions, accessibility and performance limits."
+  ],
+  "anti_patterns": [
+    "Do not add motion or detail that does not improve meaning."
+  ],
+  "approval_gates": [
+    "Research and rights are checked before detailed production.",
+    "A representative vertical slice is reviewed before scaling.",
+    "Final visuals and playback are approved by the director."
+  ],
+  "reference_sources": [
+    {
+      "title": "Primary reference title",
+      "url": "https://www.blender.org/",
+      "relevance": "Replace with a primary source that materially informs this project.",
+      "accessed_at": "YYYY-MM-DD"
+    }
+  ]
+}

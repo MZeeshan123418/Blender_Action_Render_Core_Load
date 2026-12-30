@@ -82,3 +82,10 @@ The optional `creative-review-preview` workflow builds selected render units and
 
 ## Finishing and delivery profile
 The current assembler produces an H.264 review/editorial master from raster frame chunks; it is not an archival high-bit-depth workflow. New projects must state the intended delivery profile and use a separate tested finalizer for OpenEXR/16-bit mezzanine, audio, color metadata, subtitles or non-video deliverables. See [Render Delivery and Color](RENDER_DELIVERY_AND_COLOR.md).
+
+
+## Project validation profiles
+
+`creative_validation_profile` selects the authoring contract. Use `generic_v1` for new work: it requires a researched brief, one render-unit card per renderable timeline item, and a project-specific entity/state ledger without assuming narrative acts, dialogue, characters or hero props. The `seeds_of_ash_narrative_v1` profile preserves this repository example's detailed narrative continuity checks as a regression suite only. The motion contract uses `render_units` for all new work; `shots` is a backwards-compatible alias with no fixed count.
+
+A new project's creative records should begin from `templates/project/`. Replace all sample reference records with primary sources relevant to the commissioned subject before approval.

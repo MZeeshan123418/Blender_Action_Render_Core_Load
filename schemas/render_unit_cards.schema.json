@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Generic render-unit cards",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "units"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "units": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "purpose",
+          "subject_or_system",
+          "action_or_operation",
+          "observable_result",
+          "visual_hierarchy",
+          "layout",
+          "view",
+          "continuity_in",
+          "continuity_out",
+          "acceptance",
+          "failure_modes"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "purpose": {
+            "type": "string",
+            "minLength": 16
+          },
+          "subject_or_system": {
+            "type": "string",
+            "minLength": 16
+          },
+          "action_or_operation": {
+            "type": "string",
+            "minLength": 16
+          },
+          "observable_result": {
+            "type": "string",
+            "minLength": 16
+          },
+          "visual_hierarchy": {
+            "type": "array",
+            "minItems": 3,
+            "maxItems": 3,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 5
+            }
+          },
+          "layout": {
+            "type": "object",
+            "required": [
+              "composition_strategy",
+              "readability_strategy"
+            ],
+            "properties": {
+              "composition_strategy": {
+                "type": "string",
+                "minLength": 8
+              },
+              "readability_strategy": {
+                "type": "string",
+                "minLength": 8
+              }
+            }
+          },
+          "view": {
+            "type": "object",
+            "required": [
+              "view_type",
+              "motivation",
+              "focus_target"
+            ],
+            "properties": {
+              "view_type": {
+                "type": "string"
+              },
+              "motivation": {
+                "type": "string"
+              },
+              "focus_target": {
+                "type": "string"
+              }
+            }
+          },
+          "continuity_in": {
+            "type": "string",
+            "minLength": 16
+          },
+          "continuity_out": {
+            "type": "string",
+            "minLength": 16
+          },
+          "acceptance": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "failure_modes": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "operation_beats": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "at",
+                "operation",
+                "result"
+              ],
+              "properties": {
+                "at": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "operation": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

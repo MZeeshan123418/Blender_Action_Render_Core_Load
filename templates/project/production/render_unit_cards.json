@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.0",
+  "units": [
+    {
+      "unit_id": "UNIT001",
+      "purpose": "State why this render unit exists and what question it answers.",
+      "subject_or_system": "Describe the principal subject, object or system being shown.",
+      "action_or_operation": "Describe the operation, movement or explanatory transformation.",
+      "observable_result": "Describe the result that viewers must be able to observe.",
+      "visual_hierarchy": [
+        "Primary subject or data relation",
+        "Supporting mechanism or evidence",
+        "Context, annotation or orientation"
+      ],
+      "layout": {
+        "composition_strategy": "Explain composition, spatial organization and attention flow.",
+        "readability_strategy": "Explain scale, contrast, label placement and negative-space strategy."
+      },
+      "view": {
+        "view_type": "camera_or_data_view",
+        "motivation": "Explain why this view is the clearest way to understand the subject.",
+        "focus_target": "Name the principal object, relationship or measurement."
+      },
+      "continuity_in": "Describe initial state and any required context from prior units.",
+      "continuity_out": "Describe resulting state and what must carry into the next unit.",
+      "acceptance": [
+        "The principal subject and result are unambiguous.",
+        "No unintended intersections, occlusion or unreadable labels."
+      ],
+      "failure_modes": [
+        "The result cannot be inferred from the image or playback.",
+        "Decorative elements compete with the primary message."
+      ],
+      "operation_beats": [
+        {
+          "at": 0,
+          "operation": "Establish initial state",
+          "result": "The initial state is visible and understandable."
+        },
+        {
+          "at": 1,
+          "operation": "Show the key change",
+          "result": "The resulting state is visible and understandable."
+        }
+      ]
+    }
+  ]
+}

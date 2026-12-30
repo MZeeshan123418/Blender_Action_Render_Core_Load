@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0",
+  "id": "replace-project-id",
+  "title": "Project title",
+  "format": "explainer",
+  "description": "Project-specific description and intent.",
+  "creative_validation_profile": "generic_v1",
+  "frame_rate": 24,
+  "frame_rate_base": 1,
+  "resolution": {
+    "width": 1920,
+    "height": 1080
+  },
+  "aspect_ratio": "16:9",
+  "render_engine": "BLENDER_EEVEE_NEXT",
+  "timeline_module": "project.timeline",
+  "builder": {
+    "kind": "unit",
+    "entrypoint": "scripts/build_unit.py",
+    "cli_contract": "unit-id --out build"
+  },
+  "deliverables": [
+    "Review master",
+    "Source project",
+    "QA evidence"
+  ],
+  "asset_profiles": [
+    "public_cc0",
+    "project_local"
+  ],
+  "quality_gates": [
+    "research",
+    "design",
+    "vertical_slice",
+    "asset_rights",
+    "technical_validation",
+    "visual_review",
+    "delivery_clearance"
+  ],
+  "master": {
+    "width": 1920,
+    "height": 1080,
+    "fit": "contain",
+    "grading": {
+      "contrast": 1,
+      "saturation": 1,
+      "brightness": 0,
+      "grain": 0
+    }
+  },
+  "production_status": "development_prototype",
+  "creative_approval_required": true,
+  "production_documents": {
+    "production_brief": "production/production_brief.json",
+    "render_unit_cards": "production/render_unit_cards.json",
+    "entity_continuity": "production/entity_continuity.json",
+    "motion_physics_contract": "production/motion_physics_contract.json"
+  }
+}

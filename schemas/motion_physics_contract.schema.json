@@ -12,8 +12,7 @@
     "motion_modes",
     "domain_policy",
     "physical_profiles",
-    "required_approvals",
-    "shots"
+    "required_approvals"
   ],
   "properties": {
     "schema_version": {
@@ -397,5 +396,17 @@
       "description": "Legacy alias for render_units; use render_units for new projects."
     }
   },
-  "description": "Project-neutral motion and physics contract. Use render_units for new projects; shots remains a backwards-compatible alias."
+  "description": "Project-neutral motion and physics contract. Use render_units for new projects; shots remains a backwards-compatible alias.",
+  "oneOf": [
+    {
+      "required": [
+        "render_units"
+      ]
+    },
+    {
+      "required": [
+        "shots"
+      ]
+    }
+  ]
 }
