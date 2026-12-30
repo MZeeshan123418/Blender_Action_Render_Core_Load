@@ -10,11 +10,14 @@ This validates the solver/cache toolchain only; it does not approve any project 
 from __future__ import annotations
 
 import argparse
+import faulthandler
 import json
 import math
 from pathlib import Path
 
 import bpy
+
+faulthandler.enable()
 
 
 def parse_args():
@@ -137,7 +140,9 @@ def bake_saved_scene(args):
     # This is a separate Blender process opening a saved .blend. PointCache's
     # disk-cache option explicitly requires the blend file to exist first.
     print("PHYSICS BAKE PROCESS: enabling disk cache on reopened .blend", flush=True)
+    print("PHYSICS CACHE PROPERTY: before use_disk_cache assignment", flush=True)
     cache.use_disk_cache = True
+    print("PHYSICS CACHE PROPERTY: after use_disk_cache assignment", flush=True)
     cache = bpy.context.scene.rigidbody_world.point_cache
     if not cache.use_disk_cache:
         raise RuntimeError("Blender did not enable disk cache on the reopened project")

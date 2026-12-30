@@ -123,10 +123,18 @@ jobs:
             "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python scripts/pipeline/physics_probe.py -- \
             --prepare-only --blend-out build/physics-probe.blend --report build/physics-probe.json
+          set +e
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             "$BLENDER_BIN" --background build/physics-probe.blend --python-exit-code 1 \
             --python scripts/pipeline/physics_probe.py -- \
             --bake-only --report build/physics-probe.json
+          bake_status=$?
+          set -e
+          if [[ "$bake_status" -ne 0 ]]; then
+            echo "Blender rigid-body bake process exited with status $bake_status"
+            if [[ -f /tmp/physics-probe.crash.txt ]]; then cat /tmp/physics-probe.crash.txt; fi
+            exit "$bake_status"
+          fi
           echo "Physics cache files after bake:"
           find build -maxdepth 4 -type f -printf "%p %s bytes\\n" | sort | head -100
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
