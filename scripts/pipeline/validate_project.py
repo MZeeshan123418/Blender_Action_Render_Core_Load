@@ -5,6 +5,15 @@ import argparse, importlib, json, math, re, sys
 from fractions import Fraction
 from pathlib import Path
 
+SUPPORTED_FORMATS = {
+    "narrative_animation", "cartoon", "game_cinematic", "explainer",
+    "documentary_visualization", "scientific_simulation", "motion_graphics", "hybrid",
+    "product_visualization", "architecture_visualization", "real_time_experience",
+    "data_visualization", "scientific_visualization", "technical_visualization",
+    "immersive_experience", "virtual_production", "procedural_world", "advertising",
+    "compositing_vfx",
+}
+
 def validate(project_root: Path) -> list[str]:
     root = project_root.resolve()
     manifest_path = root / "production" / "project.json"
@@ -28,9 +37,7 @@ def validate(project_root: Path) -> list[str]:
         errors.append("id must be a lowercase slug (2–63 characters)")
     if not isinstance(data["title"], str) or not data["title"].strip():
         errors.append("title must be non-empty")
-    allowed = {"narrative_animation", "cartoon", "game_cinematic", "explainer",
-               "documentary_visualization", "scientific_simulation", "motion_graphics", "hybrid"}
-    if data["format"] not in allowed:
+    if data["format"] not in SUPPORTED_FORMATS:
         errors.append(f"unsupported format: {data['format']}")
     if isinstance(data["frame_rate"], bool) or not isinstance(data["frame_rate"], int) or not 1 <= data["frame_rate"] <= 32767:
         errors.append("frame_rate must be an integer numerator between 1 and 32767")

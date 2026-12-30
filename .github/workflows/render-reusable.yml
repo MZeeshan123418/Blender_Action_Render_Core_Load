@@ -46,7 +46,7 @@ on:
         required: false
         default: 60
       samples:
-        description: EEVEE samples (1–128)
+        description: Eevee or Cycles samples (1–128; Workbench keeps engine defaults)
         type: number
         required: false
         default: 4
@@ -535,10 +535,11 @@ jobs:
             build/frames "$F0" "$F1" --spp "$SAMPLES" --pct "$PERCENT"
           mkdir -p build/chunks
           COUNT=$((F1-F0+1))
+          GOP_SIZE="$(python3 scripts/pipeline/media_contract.py --fps "$FPS")"
           ffmpeg -y -v error -framerate "$FPS" -start_number "$F0" \
             -i "build/frames/${SHOT}_f%04d.png" -frames:v "$COUNT" \
             -c:v libx264 -preset medium -crf 12 -pix_fmt yuv420p \
-            -g "$FPS" -keyint_min "$FPS" -sc_threshold 0 \
+            -g "$GOP_SIZE" -keyint_min "$GOP_SIZE" -sc_threshold 0 \
             -x264-params "open-gop=0" "build/chunks/${SHOT}_${F0}_${F1}.mp4"
           ACTUAL="$(ffprobe -v error -count_frames -select_streams v:0 \
             -show_entries stream=nb_read_frames -of default=nokey=1:noprint_wrappers=1 \

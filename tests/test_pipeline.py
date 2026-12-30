@@ -23,6 +23,11 @@ class PipelineContractTests(unittest.TestCase):
             json.dumps({"timeline_module": "demo.timeline"}), encoding="utf-8"
         )
 
+    def test_project_format_validator_matches_schema_catalog(self):
+        from scripts.pipeline.validate_project import SUPPORTED_FORMATS
+        schema = json.loads((ROOT / "schemas" / "project.schema.json").read_text(encoding="utf-8"))
+        self.assertEqual(SUPPORTED_FORMATS, set(schema["properties"]["format"]["enum"]))
+
     def test_project_manifest_validates(self):
         result = self.run_script("validate_project.py", "--project-root", str(ROOT))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
