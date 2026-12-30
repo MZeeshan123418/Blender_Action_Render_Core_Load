@@ -23,6 +23,14 @@ class PipelineContractTests(unittest.TestCase):
             json.dumps({"timeline_module": "demo.timeline"}), encoding="utf-8"
         )
 
+    def test_reusable_scene_artifact_contains_simulation_cache_sidecars(self):
+        workflow = (ROOT / ".github" / "workflows" / "render-reusable.yml").read_text(encoding="utf-8")
+        self.assertIn("path: project/build/shots/", workflow)
+        self.assertNotIn("path: project/build/shots/${{ matrix.shot }}.blend", workflow)
+        farm_docs = (ROOT / "docs" / "pipeline" / "RENDER_FARM.md").read_text(encoding="utf-8")
+        self.assertIn("blendcache_*", farm_docs)
+        self.assertIn("relative paths", farm_docs)
+
     def test_project_format_validator_matches_schema_catalog(self):
         from scripts.pipeline.validate_project import SUPPORTED_FORMATS
         schema = json.loads((ROOT / "schemas" / "project.schema.json").read_text(encoding="utf-8"))
