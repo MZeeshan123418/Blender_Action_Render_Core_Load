@@ -130,9 +130,13 @@ jobs:
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python scripts/pipeline/physics_probe.py -- \
-            --blend-out build/physics-probe.blend --report build/physics-probe.json
+            --prepare-only --blend-out build/physics-probe.blend --report build/physics-probe.json
+          xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
+            "$BLENDER_BIN" --background build/physics-probe.blend --python-exit-code 1 \
+            --python scripts/pipeline/physics_probe.py -- \
+            --bake-only --report build/physics-probe.json
           echo "Physics cache files after bake:"
-          find build -maxdepth 3 -type f -printf "%p %s bytes\\n" | sort | head -100
+          find build -maxdepth 4 -type f -printf "%p %s bytes\\n" | sort | head -100
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             "$BLENDER_BIN" --background build/physics-probe.blend --python-exit-code 1 \
             --python scripts/pipeline/physics_probe.py -- \
