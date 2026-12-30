@@ -98,18 +98,6 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick >/dev/null
 
-      - name: Cache public CC0 asset kit
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
-        with:
-          path: assets
-          key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
-
-      - name: Fetch and validate CC0 assets
-        run: |
-          set -euo pipefail
-          python3 kit/fetch_kit.py --out assets
-          du -sh assets
-
       - name: Cache pinned Blender
         id: blender-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
@@ -120,6 +108,12 @@ jobs:
       - name: Install verified Blender 4.5.18
         if: steps.blender-cache.outputs.cache-hit != 'true'
         run: bash scripts/pipeline/install_blender.sh 4.5.18
+      - name: Persist verified Blender toolchain cache
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: /home/runner/.cache/blender-4.5.18-linux-x64
+          key: creative-review-blender-4.5.18
 
       - name: Run isolated rigid-body bake and replay probe
         run: |
@@ -141,11 +135,29 @@ jobs:
             --replay-only --expected-report build/physics-probe.json \
             --report build/physics-probe-replay.json
 
+      - name: Cache public CC0 asset kit
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: assets
+          key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
+
+      - name: Fetch and validate CC0 assets
+        run: |
+          set -euo pipefail
+          python3 kit/fetch_kit.py --out assets
+          du -sh assets
+
       - name: Optimize cached kit for preview
         run: |
           xvfb-run -a -s "-screen 0 1280x540x24 -noreset +extension GLX +render -ac" \
             "$BLENDER_BIN" --background --factory-startup --python-exit-code 1 \
             --python kit/optimize.py -- --assets assets --max-tris 45000 --max-tex 1024
+
+      - name: Persist prepared public asset cache
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # actions/cache v6.1.0
+        with:
+          path: assets
+          key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
 
       - name: Build and render selected shot samples
         shell: bash
