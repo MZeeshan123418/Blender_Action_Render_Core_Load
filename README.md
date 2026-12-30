@@ -1,6 +1,6 @@
-# Blender Production Renderer — Seeds of Ash
+# Blender Production Renderer — Multi-format Creative Production Core
 
-*The public render engine and an example animated-film project.*
+*Reusable Blender build/render infrastructure with Seeds of Ash retained as an example project and regression fixture.*
 
 This repository currently contains **Seeds of Ash**, a procedural animated short about a rooftop garden, heirloom seeds and a city rebuilding after catastrophe. The film is an initial project and regression example only—not a creative template or quality ceiling; the reusable farm is structured around render units so future projects can include cartoons, game cinematics, explainers, documentary visualization, motion graphics and scientific simulations.
 
@@ -24,6 +24,12 @@ This repository currently contains **Seeds of Ash**, a procedural animated short
 
 The existing film's contract is declared in production/project.json. New projects select their own timeline, builder, creative records, visual language, simulation plan and acceptance tests; see docs/production/PROJECT_CONTRACT.md. Never treat this film as a default art direction.
 
+## Start a new project
+
+Use `templates/project/` as a contract starter—not as a pre-designed story or scene. Copy its `production/` records into the new project, select `creative_validation_profile: generic_v1`, then author a project-specific brief, source register, visual system, render-unit cards, entity/state continuity and motion/physics domains. Implement the project's own `timeline_module` and deterministic builder before dispatch. Every renderable timeline unit must have exactly one matching card, in order. Run `validate_project.py`, `validate_creative.py`, `validate_motion.py` and the unit tests before the first Blender build. The generic validator does not require acts, dialogue, characters or hero props.
+
+The `creative-review-preview` workflow here is a Seeds of Ash regression preview, not a universal project renderer. New projects use `.github/workflows/render-reusable.yml` through a public or private caller workflow, with their own builder entry point and project contract. For non-video deliverables, custom high-bit-depth masters or interactive outputs, add a tested project-specific finalizer rather than treating the H.264 assembler as universal.
+
 ## Repository map
 
 | Path | Responsibility |
@@ -31,18 +37,19 @@ The existing film's contract is declared in production/project.json. New project
 | AGENTS.md | Mandatory implementor/agent operating standards |
 | docs/ | Asset boundaries, render farm, project contract, production and QA standards |
 | production/project.json | Machine-readable Seeds of Ash project manifest |
-| schemas/project.schema.json | Project manifest JSON Schema |
+| schemas/ | Project, motion, brief and render-unit JSON Schemas |
 | film/ | Screenplay, narration and authoritative timeline |
 | cityfilm/ | Procedural scene, character, rig, environment, look, vehicles and asset adaptation |
 | kit/ | Public-safe asset catalog, downloader, optimizer, acquisition policy and manifest schema |
-| scripts/pipeline/ | Project planning, Blender installer, asset sync/QA, chunk verification and final-master QA |
+| scripts/pipeline/ | Project planning, Blender installer, generic/narrative creative validation, asset sync/QA, chunk verification and final-master QA |
 | scripts/build_shot.py | Seeds of Ash-specific scene builder |
 | scripts/render_chunk.py | Frame-range rendering |
 | scripts/post/assemble.py | Chunk validation/assembly, title cards and subtitles |
 | scripts/audio/ | Narration preparation and procedural sound/music tools |
 | .github/workflows/render.yml | Public manual entry point; public-safe assets only |
 | .github/workflows/render-reusable.yml | Reusable worker/assembly pipeline |
-| .github/workflows/quality.yml | Static, project-contract and unit tests |
+| templates/project/ | Project-neutral starter records for new work |
+| .github/workflows/quality.yml | Static, project-contract, public-boundary and unit tests |
 
 ## Run a public render
 

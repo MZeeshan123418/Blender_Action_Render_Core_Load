@@ -99,6 +99,7 @@ jobs:
         with:
           path: assets
           key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
+          save-always: true
 
       - name: Fetch and validate CC0 assets
         run: |
@@ -112,6 +113,7 @@ jobs:
         with:
           path: /home/runner/.cache/blender-4.5.18-linux-x64
           key: creative-review-blender-4.5.18
+          save-always: true
 
       - name: Install verified Blender 4.5.18
         if: steps.blender-cache.outputs.cache-hit != 'true'
