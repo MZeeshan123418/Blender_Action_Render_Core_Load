@@ -115,7 +115,7 @@ jobs:
           path: /home/runner/.cache/blender-4.5.18-linux-x64
           key: creative-review-blender-4.5.18
 
-      - name: Run isolated rigid-body bake and replay probe
+      - name: Run isolated rigid-body bake-to-keyframes and replay probe
         run: |
           set -euo pipefail
           mkdir -p build

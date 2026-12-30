@@ -1,23 +1,19 @@
 #!/usr/bin/env python3
-"""Create, bake and fresh-process replay an isolated Blender rigid-body cache.
+"""Validate a rigid-body sim baked to deterministic animation for render farms.
 
-The three modes deliberately run in separate Blender processes:
-  --prepare-only creates and saves the scene,
-  --bake-only opens that saved scene and writes a persistent point cache,
-  --replay-only reopens and verifies deterministic out-of-order playback.
-This validates the solver/cache toolchain only; it does not approve any project shot.
+Rigid-body simulation is evaluated sequentially once, then Blender's supported
+Bake to Keyframes operator converts the result into frame-addressable transforms.
+A fresh Blender process reopens the .blend and samples frames out of order. This
+avoids dependence on an in-memory rigid-body cache on distributed render workers.
 """
 from __future__ import annotations
 
 import argparse
-import faulthandler
 import json
 import math
 from pathlib import Path
 
 import bpy
-
-faulthandler.enable()
 
 
 def parse_args():
@@ -48,6 +44,17 @@ def add_rigid_body(obj, body_type):
     result = bpy.ops.rigidbody.object_add(type=body_type)
     if "FINISHED" not in result or obj.rigid_body is None:
         raise RuntimeError(f"failed to add {body_type} rigid body to {obj.name}")
+
+
+def remove_rigid_body(obj):
+    if obj.rigid_body is None:
+        return
+    bpy.ops.object.select_all(action="DESELECT")
+    obj.select_set(True)
+    bpy.context.view_layer.objects.active = obj
+    result = bpy.ops.rigidbody.object_remove()
+    if "FINISHED" not in result or obj.rigid_body is not None:
+        raise RuntimeError(f"failed to remove rigid-body settings from {obj.name}")
 
 
 def scene_objects():
@@ -85,7 +92,6 @@ def prepare_scene(args):
     floor = bpy.context.object
     floor.name = "probe_floor"
     move_to_collection(floor, collection)
-    floor.display_type = "WIRE"
     add_rigid_body(floor, "PASSIVE")
     floor.rigid_body.collision_shape = "BOX"
     floor.rigid_body.friction = 0.85
@@ -103,19 +109,15 @@ def prepare_scene(args):
     cube.rigid_body.linear_damping = 0.18
     cube.rigid_body.angular_damping = 0.25
 
-    if scene.rigidbody_world is None:
-        bpy.ops.rigidbody.world_add()
     world = scene.rigidbody_world
+    if world is None:
+        bpy.ops.rigidbody.world_add()
+        world = scene.rigidbody_world
     world.enabled = True
     world.collection = collection
     world.substeps_per_frame = 16
     world.solver_iterations = 30
     world.time_scale = 1.0
-
-    cache = world.point_cache
-    cache.frame_start = scene.frame_start
-    cache.frame_end = scene.frame_end
-    cache.frame_step = 1
 
     bpy.ops.object.select_all(action="DESELECT")
     scene.frame_set(scene.frame_start)
@@ -125,90 +127,105 @@ def prepare_scene(args):
         "blend": str(blend_path),
         "frame_start": scene.frame_start,
         "frame_end": scene.frame_end,
-        "cache_uses_disk_cache_before_bake": bool(cache.use_disk_cache),
+        "motion_bake": "bpy.ops.rigidbody.bake_to_keyframes",
     }, sort_keys=True), flush=True)
 
 
 def bake_saved_scene(args):
     scene, world, floor, cube = scene_objects()
-    cache = world.point_cache
-    if scene.frame_end < scene.frame_start + 47:
-        raise RuntimeError("saved probe frame range is shorter than 48 frames")
-    if cache.frame_start != scene.frame_start or cache.frame_end != scene.frame_end:
-        raise RuntimeError("saved point-cache range does not match the scene timeline")
+    start, end = scene.frame_start, scene.frame_end
 
-    # This is a separate Blender process opening a saved .blend. PointCache's
-    # disk-cache option explicitly requires the blend file to exist first.
-    print("PHYSICS BAKE PROCESS: enabling disk cache on reopened .blend", flush=True)
-    print("PHYSICS CACHE PROPERTY: before use_disk_cache assignment", flush=True)
-    cache.use_disk_cache = True
-    print("PHYSICS CACHE PROPERTY: after use_disk_cache assignment", flush=True)
-    cache = bpy.context.scene.rigidbody_world.point_cache
-    if not cache.use_disk_cache:
-        raise RuntimeError("Blender did not enable disk cache on the reopened project")
-
-    scene.frame_set(scene.frame_start)
-    bpy.context.view_layer.update()
-    if bpy.context.object and bpy.context.object.mode != "OBJECT":
-        bpy.ops.object.mode_set(mode="OBJECT")
-    print("PHYSICS BAKE PROCESS: starting bake_all", flush=True)
-    result = bpy.ops.ptcache.bake_all(bake=True)
-    print("PHYSICS BAKE PROCESS: bake_all returned " + str(result), flush=True)
-    if "FINISHED" not in result:
-        raise RuntimeError(f"rigid-body cache bake failed: {result}")
-
-    scene, world, floor, cube = scene_objects()
-    cache = world.point_cache
-    if not cache.is_baked:
-        raise RuntimeError("rigid-body point cache did not report is_baked=True")
-    if cache.is_outdated:
-        raise RuntimeError("rigid-body point cache became outdated immediately after baking")
-    if cache.is_frame_skip:
-        raise RuntimeError("rigid-body cache reports skipped frames")
-
-    sequential = {}
-    for frame in range(scene.frame_start, scene.frame_end + 1):
+    # Evaluate the physical system sequentially before asking Blender to bake
+    # its rigid-body transforms into ordinary animation data.
+    simulated = {}
+    for frame in range(start, end + 1):
         scene.frame_set(frame)
         bpy.context.view_layer.update()
-        sequential[frame] = tuple(float(v) for v in cube.matrix_world.translation)
+        simulated[frame] = tuple(float(v) for v in cube.matrix_world.translation)
 
-    final_z = sequential[scene.frame_end][2]
+    final_z = simulated[end][2]
     settled = 0.20 <= final_z <= 0.32
-    blend_path = Path(bpy.data.filepath).resolve()
-    scene.frame_set(scene.frame_start)
+    if not settled:
+        raise RuntimeError(
+            f"rigid-body probe did not settle on the floor: center z={final_z:.6f} m"
+        )
+
+    scene.frame_set(start)
     bpy.context.view_layer.update()
+    bpy.ops.object.select_all(action="DESELECT")
+    cube.select_set(True)
+    bpy.context.view_layer.objects.active = cube
+    print("PHYSICS BAKE: invoking Bake to Keyframes", flush=True)
+    result = bpy.ops.rigidbody.bake_to_keyframes(frame_start=start, frame_end=end, step=1)
+    print("PHYSICS BAKE: operator returned " + str(result), flush=True)
+    if "FINISHED" not in result:
+        raise RuntimeError(f"rigidbody.bake_to_keyframes failed: {result}")
+
+    action = cube.animation_data.action if cube.animation_data else None
+    if action is None:
+        raise RuntimeError("Bake to Keyframes did not create an animation action")
+    z_curve = next(
+        (fc for fc in action.fcurves if fc.data_path == "location" and fc.array_index == 2),
+        None,
+    )
+    if z_curve is None or len(z_curve.keyframe_points) < (end - start + 1):
+        raise RuntimeError("rigid-body transform bake did not produce a full-frame Z curve")
+
+    # Linear segments preserve the sampled solver trajectory between integer frames.
+    for curve in action.fcurves:
+        for point in curve.keyframe_points:
+            point.interpolation = "LINEAR"
+
+    # Remove solver membership only after the simulation has been baked. The
+    # saved scene must now be a deterministic keyframed asset, not a live solver.
+    remove_rigid_body(cube)
+    remove_rigid_body(floor)
+
+    baked = {}
+    for frame in range(start, end + 1):
+        scene.frame_set(frame)
+        bpy.context.view_layer.update()
+        baked[frame] = tuple(float(v) for v in cube.matrix_world.translation)
+
+    max_bake_error = max(
+        math.dist(simulated[frame], baked[frame]) for frame in range(start, end + 1)
+    )
+    if max_bake_error > 1e-4:
+        raise RuntimeError(
+            f"baked keyframes diverge from the rigid-body solver by {max_bake_error:.8f} m"
+        )
+
+    scene.frame_set(start)
+    bpy.context.view_layer.update()
+    blend_path = Path(bpy.data.filepath).resolve()
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_path))
 
     report = {
-        "status": "solver_bake_pass_pending_fresh_process_replay" if settled else "solver_probe_failed",
-        "scope": "isolated rigid-body smoke test; fresh-process replay is a separate mandatory step",
+        "status": "rigid_body_bake_to_keyframes_pass",
+        "scope": "isolated rigid-body contact simulation baked to transform keys for deterministic render chunks",
         "blender_version": bpy.app.version_string,
         "frame_rate": scene.render.fps,
         "fps_base": scene.render.fps_base,
         "gravity_m_s2": list(scene.gravity),
-        "rigid_body_world": {
-            "enabled": world.enabled,
-            "collection": world.collection.name if world.collection else None,
+        "solver": {
             "substeps_per_frame": world.substeps_per_frame,
             "solver_iterations": world.solver_iterations,
-            "cache_baked": bool(cache.is_baked),
-            "cache_uses_disk_cache": bool(cache.use_disk_cache),
-            "cache_outdated": bool(cache.is_outdated),
-            "cache_frame_start": cache.frame_start,
-            "cache_frame_end": cache.frame_end,
-            "cache_frame_skip": bool(cache.is_frame_skip),
-            "cache_info": cache.info,
-            "cache_filepath": cache.filepath,
+            "time_scale": world.time_scale,
+            "dynamic_mass_kg": 1.0,
+            "collision_shape": "BOX",
         },
-        "objects": [
-            {"name": floor.name, "type": floor.rigid_body.type, "shape": floor.rigid_body.collision_shape},
-            {"name": cube.name, "type": cube.rigid_body.type, "shape": cube.rigid_body.collision_shape,
-             "mass_kg": cube.rigid_body.mass},
-        ],
-        "sampled_positions_m": {str(k): list(v) for k, v in sequential.items()
-                                 if k in {1, 8, 16, 24, 32, 48, 72, scene.frame_end}},
-        "frame_positions_m": {str(k): list(v) for k, v in sequential.items()},
-        "final_center_z_m": final_z,
+        "bake": {
+            "method": "bpy.ops.rigidbody.bake_to_keyframes",
+            "frame_start": start,
+            "frame_end": end,
+            "keyframes_per_location_axis": len(z_curve.keyframe_points),
+            "rigid_body_components_removed_after_bake": True,
+            "max_solver_to_keyframe_error_m": max_bake_error,
+        },
+        "sampled_positions_m": {str(k): list(v) for k, v in baked.items()
+                                 if k in {1, 8, 16, 24, 32, 48, 72, end}},
+        "frame_positions_m": {str(k): list(v) for k, v in baked.items()},
+        "final_center_z_m": baked[end][2],
         "settled_on_floor": settled,
         "fresh_process_replay_required": True,
     }
@@ -217,57 +234,38 @@ def bake_saved_scene(args):
     report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("PHYSICS BAKE REPORT " + json.dumps({
         "status": report["status"],
-        "cache_baked": cache.is_baked,
-        "cache_outdated": cache.is_outdated,
-        "cache_uses_disk_cache": cache.use_disk_cache,
-        "cache_info": cache.info,
-        "final_center_z_m": final_z,
-        "frame_count": len(sequential),
+        "max_solver_to_keyframe_error_m": max_bake_error,
+        "final_center_z_m": baked[end][2],
+        "keyframes_per_location_axis": len(z_curve.keyframe_points),
     }, sort_keys=True), flush=True)
-    if not settled:
-        raise SystemExit(2)
 
 
-def replay_saved_cache(args):
-    scene, world, floor, cube = scene_objects()
-    cache = world.point_cache
-    cache_folder = Path(bpy.path.abspath("//")) / ("blendcache_" + Path(bpy.data.filepath).stem)
-    diagnostics = {
-        "cache_is_baked": bool(cache.is_baked),
-        "cache_is_outdated": bool(cache.is_outdated),
-        "cache_is_frame_skip": bool(cache.is_frame_skip),
-        "cache_info": str(cache.info),
-        "cache_filepath": str(cache.filepath),
-        "cache_use_disk_cache": bool(cache.use_disk_cache),
-        "cache_frame_start": int(cache.frame_start),
-        "cache_frame_end": int(cache.frame_end),
-        "blend_filepath": bpy.data.filepath,
-        "cache_folder": str(cache_folder),
-        "cache_folder_exists": cache_folder.is_dir(),
-        "cache_folder_files": (
-            sorted(path.name for path in cache_folder.iterdir() if path.is_file())[:20]
-            if cache_folder.is_dir() else []
-        ),
-    }
-    print("PHYSICS CACHE REOPEN DIAGNOSTICS " + json.dumps(diagnostics, sort_keys=True), flush=True)
-    if not cache.is_baked:
-        raise RuntimeError("fresh Blender process did not find a baked rigid-body cache")
-    if cache.is_outdated:
-        raise RuntimeError("saved rigid-body cache is marked outdated: " + json.dumps(diagnostics, sort_keys=True))
-    if cache.is_frame_skip:
-        raise RuntimeError("saved rigid-body cache reports skipped frames")
-    if not cache.use_disk_cache:
-        raise RuntimeError("saved rigid-body cache is not configured for disk storage")
-    if not diagnostics["cache_folder_exists"] or not diagnostics["cache_folder_files"]:
-        raise RuntimeError("baked cache directory is missing or empty")
+def replay_saved_bake(args):
+    scene = bpy.context.scene
+    cube = bpy.data.objects.get("probe_drop_cube")
+    floor = bpy.data.objects.get("probe_floor")
+    if cube is None or floor is None:
+        raise RuntimeError("saved bake file is missing probe objects")
+    if cube.rigid_body is not None or floor.rigid_body is not None:
+        raise RuntimeError("saved bake still contains live rigid-body components")
+    action = cube.animation_data.action if cube.animation_data else None
+    if action is None:
+        raise RuntimeError("fresh Blender process did not find the baked transform action")
 
     expected = json.loads(Path(args.expected_report).read_text(encoding="utf-8"))
     expected_positions = expected.get("frame_positions_m", {})
     if not expected_positions:
         raise RuntimeError("first-pass report contains no per-frame reference positions")
     frames = sorted(int(frame) for frame in expected_positions)
-    if cache.frame_start != scene.frame_start or cache.frame_end != scene.frame_end:
-        raise RuntimeError("saved cache range does not match the reopened scene range")
+    if frames != list(range(scene.frame_start, scene.frame_end + 1)):
+        raise RuntimeError("saved bake report does not cover every timeline frame")
+
+    z_curve = next(
+        (fc for fc in action.fcurves if fc.data_path == "location" and fc.array_index == 2),
+        None,
+    )
+    if z_curve is None or len(z_curve.keyframe_points) < len(frames):
+        raise RuntimeError("fresh process did not load the full-frame transform animation")
 
     count = len(frames)
     replay_order = sorted(frames, key=lambda frame: ((frame * 37) % count, -frame))
@@ -278,22 +276,18 @@ def replay_saved_cache(args):
         bpy.context.view_layer.update()
         actual = tuple(float(v) for v in cube.matrix_world.translation)
         reference = tuple(float(v) for v in expected_positions[str(frame)])
-        error = math.sqrt(sum((actual[i] - reference[i]) ** 2 for i in range(3)))
+        error = math.dist(actual, reference)
         max_error = max(max_error, error)
         if frame in {scene.frame_start, scene.frame_end, scene.frame_end // 2}:
             sample_positions[str(frame)] = list(actual)
 
     deterministic = max_error <= 1e-5
     report = {
-        "status": "fresh_process_replay_pass" if deterministic else "fresh_process_replay_failed",
-        "scope": "reopened .blend and baked rigid-body cache; isolated solver test, not film-shot approval",
+        "status": "fresh_process_keyframe_replay_pass" if deterministic else "fresh_process_keyframe_replay_failed",
+        "scope": "reopened .blend with rigid-body transforms baked to frame-addressable keyframes",
         "blender_version": bpy.app.version_string,
-        "cache_baked_after_reopen": bool(cache.is_baked),
-        "cache_outdated_after_reopen": bool(cache.is_outdated),
-        "cache_uses_disk_cache_after_reopen": bool(cache.use_disk_cache),
-        "cache_frame_skip": bool(cache.is_frame_skip),
-        "cache_frame_start": cache.frame_start,
-        "cache_frame_end": cache.frame_end,
+        "live_rigid_body_components_after_reopen": False,
+        "action_name": action.name,
         "frames_checked_out_of_order": len(frames),
         "replay_max_error_m": max_error,
         "sample_positions_m": sample_positions,
@@ -301,7 +295,7 @@ def replay_saved_cache(args):
     output = Path(args.report).resolve()
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    print("PHYSICS FRESH-PROCESS REPLAY " + json.dumps(report, sort_keys=True), flush=True)
+    print("PHYSICS FRESH-PROCESS KEYFRAME REPLAY " + json.dumps(report, sort_keys=True), flush=True)
     if not deterministic:
         raise SystemExit(2)
 
@@ -313,7 +307,7 @@ def main():
     elif args.bake_only:
         bake_saved_scene(args)
     elif args.replay_only:
-        replay_saved_cache(args)
+        replay_saved_bake(args)
     else:
         raise SystemExit("Select --prepare-only, --bake-only or --replay-only")
 
