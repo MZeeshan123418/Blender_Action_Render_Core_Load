@@ -2,7 +2,7 @@
 import bpy, math
 from mathutils import Vector
 from . import bcommon as bc, geom, city, look, sets_roof as SR, heroes, anim, fx, nature, camera as C
-from .shot import Shot, bake_walk, bake_still, to_local, prop_attached
+from .shot import Shot, bake_walk, bake_still, to_local, prop_attached, handoff_prop_frame
 from .rig import UP, fwd, rgt
 from . import materials as M
 D2R = math.pi / 180
