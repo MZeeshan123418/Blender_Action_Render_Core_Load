@@ -5,7 +5,7 @@
   "format": "narrative_animation",
   "description": "A procedural animated short film about seeds, memory and a city growing back.",
   "frame_rate": 24,
-  "frame_rate_base": 1.0,
+  "frame_rate_base": 1,
   "resolution": {
     "width": 1280,
     "height": 536
@@ -54,10 +54,10 @@
   ],
   "master": {
     "grading": {
-      "contrast": 1.0,
-      "saturation": 1.0,
-      "brightness": 0.0,
-      "grain": 0.0
+      "contrast": 1,
+      "saturation": 1,
+      "brightness": 0,
+      "grain": 0
     },
     "width": 1920,
     "height": 1080,
@@ -72,5 +72,6 @@
     "shot_cards": "production/shot_cards.json",
     "continuity_ledger": "production/continuity.json",
     "motion_physics_contract": "production/motion_physics_contract.json"
-  }
+  },
+  "creative_validation_profile": "seeds_of_ash_narrative_v1"
 }

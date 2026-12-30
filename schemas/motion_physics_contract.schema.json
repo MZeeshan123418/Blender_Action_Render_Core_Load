@@ -52,12 +52,12 @@
         "type": "string"
       }
     },
-    "shots": {
+    "render_units": {
       "type": "array",
-      "minItems": 30,
-      "maxItems": 30,
+      "minItems": 1,
       "items": {
         "type": "object",
+        "additionalProperties": false,
         "required": [
           "unit_id",
           "motion_mode",
@@ -67,46 +67,335 @@
           "causal_chain",
           "interactions",
           "validation_evidence",
-          "status"
+          "status",
+          "domain_spec"
         ],
         "properties": {
           "unit_id": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
           },
           "motion_mode": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "authored_kinematic",
+              "path_kinematic",
+              "character_kinematic",
+              "rigid_body_baked",
+              "cloth_baked",
+              "fluid_baked",
+              "particle_field_bounded",
+              "procedural_growth",
+              "camera_kinematic",
+              "hybrid"
+            ]
           },
           "current_model": {
-            "type": "string"
+            "type": "string",
+            "minLength": 24
           },
           "domain": {
-            "type": "string"
+            "type": "string",
+            "minLength": 8
           },
           "boundary_policy": {
-            "type": "string"
+            "type": "string",
+            "minLength": 8
           },
           "causal_chain": {
-            "type": "string"
+            "type": "string",
+            "minLength": 8
           },
           "interactions": {
             "type": "array",
             "minItems": 1,
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 6
             }
           },
           "validation_evidence": {
             "type": "array",
             "minItems": 1,
             "items": {
-              "type": "string"
+              "type": "string",
+              "minLength": 6
             }
           },
           "status": {
-            "type": "string"
+            "type": "string",
+            "enum": [
+              "design_contract_not_physics_approved",
+              "design_contract_added_visual_and_solver_verification_pending",
+              "solver_evidence_pending_visual_review"
+            ]
+          },
+          "domain_spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain_id",
+              "bounds_status",
+              "bounds_source",
+              "world_bounds_m",
+              "active_interval_seconds",
+              "entry_exit_definition",
+              "permitted_interactions",
+              "forbidden_interactions",
+              "evidence_status"
+            ],
+            "properties": {
+              "domain_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bounds_status": {
+                "enum": [
+                  "pending_blender_scene_probe",
+                  "measured_from_scene_probe",
+                  "not_applicable"
+                ]
+              },
+              "bounds_source": {
+                "type": "string",
+                "minLength": 8
+              },
+              "world_bounds_m": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "max": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "active_interval_seconds": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entry_exit_definition": {
+                "type": "string",
+                "minLength": 8
+              },
+              "permitted_interactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "forbidden_interactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "evidence_status": {
+                "type": "string",
+                "minLength": 8
+              }
+            }
           }
         }
       }
+    },
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "unit_id",
+          "motion_mode",
+          "current_model",
+          "domain",
+          "boundary_policy",
+          "causal_chain",
+          "interactions",
+          "validation_evidence",
+          "status",
+          "domain_spec"
+        ],
+        "properties": {
+          "unit_id": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"
+          },
+          "motion_mode": {
+            "type": "string",
+            "enum": [
+              "authored_kinematic",
+              "path_kinematic",
+              "character_kinematic",
+              "rigid_body_baked",
+              "cloth_baked",
+              "fluid_baked",
+              "particle_field_bounded",
+              "procedural_growth",
+              "camera_kinematic",
+              "hybrid"
+            ]
+          },
+          "current_model": {
+            "type": "string",
+            "minLength": 24
+          },
+          "domain": {
+            "type": "string",
+            "minLength": 8
+          },
+          "boundary_policy": {
+            "type": "string",
+            "minLength": 8
+          },
+          "causal_chain": {
+            "type": "string",
+            "minLength": 8
+          },
+          "interactions": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "validation_evidence": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "minLength": 6
+            }
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "design_contract_not_physics_approved",
+              "design_contract_added_visual_and_solver_verification_pending",
+              "solver_evidence_pending_visual_review"
+            ]
+          },
+          "domain_spec": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain_id",
+              "bounds_status",
+              "bounds_source",
+              "world_bounds_m",
+              "active_interval_seconds",
+              "entry_exit_definition",
+              "permitted_interactions",
+              "forbidden_interactions",
+              "evidence_status"
+            ],
+            "properties": {
+              "domain_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bounds_status": {
+                "enum": [
+                  "pending_blender_scene_probe",
+                  "measured_from_scene_probe",
+                  "not_applicable"
+                ]
+              },
+              "bounds_source": {
+                "type": "string",
+                "minLength": 8
+              },
+              "world_bounds_m": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "additionalProperties": false,
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  },
+                  "max": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": {
+                      "type": "number"
+                    }
+                  }
+                }
+              },
+              "active_interval_seconds": {
+                "type": "string",
+                "minLength": 1
+              },
+              "entry_exit_definition": {
+                "type": "string",
+                "minLength": 8
+              },
+              "permitted_interactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "forbidden_interactions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 3
+                }
+              },
+              "evidence_status": {
+                "type": "string",
+                "minLength": 8
+              }
+            }
+          }
+        }
+      },
+      "deprecated": true,
+      "description": "Legacy alias for render_units; use render_units for new projects."
     }
-  }
+  },
+  "description": "Project-neutral motion and physics contract. Use render_units for new projects; shots remains a backwards-compatible alias."
 }

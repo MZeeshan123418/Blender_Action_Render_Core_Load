@@ -37,7 +37,18 @@
         "documentary_visualization",
         "scientific_simulation",
         "motion_graphics",
-        "hybrid"
+        "hybrid",
+        "product_visualization",
+        "architecture_visualization",
+        "real_time_experience",
+        "data_visualization",
+        "scientific_visualization",
+        "technical_visualization",
+        "immersive_experience",
+        "virtual_production",
+        "procedural_world",
+        "advertising",
+        "compositing_vfx"
       ]
     },
     "description": {
@@ -225,9 +236,6 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "creative_contract",
-        "shot_cards",
-        "continuity_ledger",
         "motion_physics_contract"
       ],
       "properties": {
@@ -246,8 +254,36 @@
         "motion_physics_contract": {
           "type": "string",
           "minLength": 1
+        },
+        "production_brief": {
+          "type": "string",
+          "minLength": 1
+        },
+        "render_unit_cards": {
+          "type": "string",
+          "minLength": 1
+        },
+        "entity_continuity": {
+          "type": "string",
+          "minLength": 1
         }
-      }
+      },
+      "anyOf": [
+        {
+          "required": [
+            "creative_contract",
+            "shot_cards",
+            "continuity_ledger"
+          ]
+        },
+        {
+          "required": [
+            "production_brief",
+            "render_unit_cards",
+            "entity_continuity"
+          ]
+        }
+      ]
     },
     "frame_rate_base": {
       "type": "number",
@@ -255,6 +291,14 @@
       "maximum": 1000000,
       "default": 1,
       "description": "Blender frame-rate base; effective playback rate is frame_rate / frame_rate_base."
+    },
+    "creative_validation_profile": {
+      "type": "string",
+      "enum": [
+        "seeds_of_ash_narrative_v1",
+        "generic_v1"
+      ],
+      "description": "Select the generic production contract or the Seeds of Ash narrative regression profile."
     }
   }
 }

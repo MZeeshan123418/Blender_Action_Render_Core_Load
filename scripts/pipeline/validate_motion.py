@@ -16,9 +16,9 @@ from typing import Any
 
 
 KNOWN_MODES = {
-    "authored_kinematic", "path_kinematic", "rigid_body_baked",
-    "cloth_baked", "fluid_baked", "particle_field_bounded",
-    "procedural_growth", "camera_kinematic", "hybrid",
+    "authored_kinematic", "path_kinematic", "character_kinematic",
+    "rigid_body_baked", "cloth_baked", "fluid_baked",
+    "particle_field_bounded", "procedural_growth", "camera_kinematic", "hybrid",
 }
 REQUIRED_SHOT_FIELDS = (
     "unit_id", "motion_mode", "current_model", "domain",
@@ -48,32 +48,36 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
     if coords.get("up") != "+Z" or coords.get("gravity_m_per_s2") != [0, 0, -9.81]:
         errors.append("coordinate system must declare +Z up and the baseline -9.81 m/s^2 gravity")
     modes = set(contract.get("motion_modes", []))
-    if not KNOWN_MODES.issubset(modes):
-        errors.append(f"motion_modes missing supported modes: {sorted(KNOWN_MODES - modes)}")
+    if not modes:
+        errors.append("motion_modes must declare at least one supported mode")
+    unknown_modes = modes - KNOWN_MODES
+    if unknown_modes:
+        errors.append(f"motion_modes contains unsupported declarations: {sorted(unknown_modes)}")
     domain_policy = contract.get("domain_policy", {})
     for field in ("required_fields", "boundary_behaviors", "forbidden_defaults"):
         if not isinstance(domain_policy.get(field), list) or not domain_policy[field]:
             errors.append(f"domain_policy.{field} must be a non-empty list")
     profiles = contract.get("physical_profiles", {})
-    for name in ("rigid_debris", "mech", "rain", "smoke", "cloth", "particles", "lantern", "characters", "vehicles"):
-        if name not in profiles:
-            errors.append(f"physical_profiles missing {name}")
+    if not isinstance(profiles, dict):
+        errors.append("physical_profiles must be an object keyed by project-specific physical profiles")
 
-    shots = contract.get("shots")
-    if not isinstance(shots, list):
-        return errors + ["motion contract shots must be an array"]
-    shot_ids = [str(item.get("unit_id", "")) for item in shots if isinstance(item, dict)]
-    if len(shot_ids) != len(shots):
-        errors.append("every motion shot record must be an object with unit_id")
-    if len(set(shot_ids)) != len(shot_ids):
-        errors.append("motion shot unit IDs must be unique")
-    if shot_ids != render_ids:
+    if "render_units" in contract and "shots" in contract:
+        return errors + ["declare render_units or legacy shots, not both"]
+    units = contract.get("render_units", contract.get("shots"))
+    if not isinstance(units, list) or not units:
+        return errors + ["motion contract render_units (or legacy shots) must be a non-empty array"]
+    unit_ids = [str(item.get("unit_id", "")) for item in units if isinstance(item, dict)]
+    if len(unit_ids) != len(units):
+        errors.append("every motion render-unit record must be an object with unit_id")
+    if len(set(unit_ids)) != len(unit_ids):
+        errors.append("motion render-unit IDs must be unique")
+    if unit_ids != render_ids:
         errors.append(
-            "motion shot coverage/order mismatch: "
-            f"missing={sorted(set(render_ids) - set(shot_ids))}, "
-            f"extra={sorted(set(shot_ids) - set(render_ids))}"
+            "motion render-unit coverage/order mismatch: "
+            f"missing={sorted(set(render_ids) - set(unit_ids))}, "
+            f"extra={sorted(set(unit_ids) - set(render_ids))}"
         )
-    for item in shots:
+    for item in units:
         if not isinstance(item, dict):
             continue
         uid = item.get("unit_id", "<unknown>")
@@ -107,13 +111,15 @@ def validate_contract_data(contract: dict[str, Any], render_ids: list[str]) -> l
             errors.append(f"{uid}: domain_spec.permitted_interactions must be non-empty")
         if not isinstance(spec.get("forbidden_interactions"), list) or not spec["forbidden_interactions"]:
             errors.append(f"{uid}: domain_spec.forbidden_interactions must be non-empty")
-        if item.get("status") != "design_contract_added_visual_and_solver_verification_pending":
-            errors.append(f"{uid}: status must remain pending until Blender and human review evidence exists")
+        if item.get("status") not in {"design_contract_not_physics_approved", "design_contract_added_visual_and_solver_verification_pending", "solver_evidence_pending_visual_review"}:
+            errors.append(f"{uid}: status must remain unapproved until Blender and human review evidence exists")
     return errors
 
 
-def validate_source(root: Path) -> list[str]:
+def validate_source(root: Path, project: dict[str, Any] | None = None) -> list[str]:
     errors: list[str] = []
+    if project and project.get("creative_validation_profile") == "generic_v1":
+        return errors
     cityfilm = root / "cityfilm"
     if not cityfilm.is_dir():
         return ["cityfilm source directory is missing"]
@@ -137,8 +143,8 @@ def validate_source(root: Path) -> list[str]:
             errors.append("anim.Path must default to end_behavior='error'; hold/exit/loop must be explicit")
         if "s < 0.0 or s > self.total" not in anim_text:
             errors.append("anim.Path must reject samples outside [0, total] while accepting the exact endpoint")
-    if "interpolation='centripetal'" not in anim_text or "self.n_segments = len(self.pts) if self.loop else len(self.pts) - 1" not in anim_text:
-        errors.append("anim.Path must arc-length sample smooth paths and include the closing segment for loops")
+        if "interpolation='centripetal'" not in anim_text or "self.n_segments = len(self.pts) if self.loop else len(self.pts) - 1" not in anim_text:
+            errors.append("anim.Path must arc-length sample smooth paths and include the closing segment for loops")
     fx_path = cityfilm / "fx.py"
     if fx_path.is_file():
         fx_text = fx_path.read_text(encoding="utf-8")
@@ -171,7 +177,7 @@ def validate(root: Path) -> list[str]:
         kinds = {"shot", "unit", "segment", "simulation", "scene"}
         render_ids = [str(row[0]) for row in rows if len(row) > 1 and row[1] in kinds]
         errors = validate_contract_data(contract, render_ids)
-        errors.extend(validate_source(root))
+        errors.extend(validate_source(root, project))
         return errors
     except (OSError, KeyError, TypeError, ValueError, ImportError, SyntaxError, json.JSONDecodeError) as exc:
         return [f"cannot load motion/physics contract: {exc}"]
@@ -188,7 +194,8 @@ def main() -> int:
         return 2
     project_root = Path(args.project_root).resolve()
     data = json.loads((project_root / "production/motion_physics_contract.json").read_text(encoding="utf-8"))
-    print(f"MOTION CONTRACT OK: {len(data['shots'])} render units, domains, boundaries and causal chains")
+    records = data.get("render_units", data.get("shots", []))
+    print(f"MOTION CONTRACT OK: {len(records)} render units, domains, boundaries and causal chains")
     print("NOTE: source/contract validation is not solver verification or visual approval.")
     return 0
 

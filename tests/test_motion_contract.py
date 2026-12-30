@@ -65,6 +65,27 @@ class MotionContractTests(unittest.TestCase):
         self.assertIn("if not self.loop and s >= self.total", source)
         self.assertNotIn("s < 0.0 or s >= self.total", source)
 
+    def test_generic_contract_can_have_one_render_unit(self):
+        contract = load_contract()
+        contract["render_units"] = [copy.deepcopy(contract["shots"][0])]
+        contract["render_units"][0]["unit_id"] = "LESSON001"
+        contract.pop("shots")
+        self.assertEqual(validate_motion.validate_contract_data(contract, ["LESSON001"]), [])
+
+    def test_generic_contract_accepts_variable_render_unit_count(self):
+        contract = load_contract()
+        contract["render_units"] = copy.deepcopy(contract["shots"][:2])
+        contract["render_units"][0]["unit_id"] = "UNIT001"
+        contract["render_units"][1]["unit_id"] = "UNIT002"
+        contract.pop("shots")
+        self.assertEqual(validate_motion.validate_contract_data(contract, ["UNIT001", "UNIT002"]), [])
+
+    def test_contract_rejects_both_unit_keys(self):
+        contract = load_contract()
+        contract["render_units"] = copy.deepcopy(contract["shots"])
+        errors = validate_motion.validate_contract_data(contract, render_ids())
+        self.assertTrue(any("not both" in error for error in errors))
+
     def test_path_default_is_fail_fast(self):
         anim = (ROOT / "cityfilm/anim.py").read_text(encoding="utf-8")
         self.assertIn("end_behavior='error'", anim)

@@ -306,6 +306,13 @@ def validate(project_root: Path) -> list[str]:
     root = project_root.resolve()
     try:
         project = _json(root, "production/project.json")
+        profile = project.get("creative_validation_profile", "seeds_of_ash_narrative_v1")
+        if profile == "generic_v1":
+            sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from validate_production_contract import validate as validate_generic
+            return validate_generic(root)
+        if profile != "seeds_of_ash_narrative_v1":
+            return [f"unknown creative_validation_profile: {profile!r}"]
         paths = project.get("production_documents", {})
         contract = _json(root, paths["creative_contract"])
         cards = _json(root, paths["shot_cards"])
