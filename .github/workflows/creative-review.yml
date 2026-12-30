@@ -103,7 +103,6 @@ jobs:
         with:
           path: assets
           key: creative-review-kit-${{ hashFiles('kit/manifest.json') }}
-          save-always: true
 
       - name: Fetch and validate CC0 assets
         run: |
