@@ -12,7 +12,7 @@ kit/fetch_kit.py    md5-verified downloader (Poly Haven API + CDN), resumable, p
 kit/optimize.py     scans -> film-scale _lite.glb (decimate + capped textures)
 kit/LICENSES.md     licenses and sources
 assets/hdri/<id>/   environment maps (.hdr, 2k-4k)
-assets/textures/<id>/  PBR sets: diffuse.jpg, nor.jpg (OpenGL), rough.jpg, ao.jpg
+assets/textures/<id>/  PBR sets: diffuse.jpg, nor.jpg (OpenGL), rough.jpg, ao.jpg, height.jpg (when upstream provides a displacement map)
 assets/models/<id>/   raw scan (.gltf + textures + .bin) and optimized <id>_lite.glb
 assets/manifest.json  fetched-asset records (md5, size, license)
 ```
@@ -24,7 +24,9 @@ assets/manifest.json  fetched-asset records (md5, size, license)
   (industrial_sunset 4k, grasslands_sunset).
 - **PBR textures** — asphalt_01 (streets), concrete (floor/wall/debris for ruins, shelters, lobbies),
   brown/dark planks (roofs, crates, decks), bark, bi_stretch fabric (tarps, canopies),
-  corrugated iron, metal plate, rusting metal (mechs), gravel, worn tiles.
+  corrugated iron, metal plate, rusting metal (mechs), gravel, worn tiles;
+  terrain detail at 1k with height maps (rock_face_03, dark_rock_02, rocks_ground_04, sandy_gravel_02,
+  snow_02, ganges_river_pebbles) for slope-weighted detail over satellite colour.
 - **Natural models** — island & quiver trees, fir saplings, dead trunks, shrubs (searsia),
   weeds (dandelion, celandine), dry branches, boulders and coast rocks — each with an
   optimized `_lite.glb` (≤45k tris, ≤1k textures).

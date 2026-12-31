@@ -27,7 +27,7 @@ UA = (
     "Blender-Designer-Kit/2.0 "
     "(https://github.com/MZeeshan123418/Blender-Store; asset pipeline)"
 )
-TEX_MAPS = {"diffuse": "Diffuse", "nor": "nor_gl", "rough": "Rough", "ao": "AO"}
+TEX_MAPS = {"diffuse": "Diffuse", "nor": "nor_gl", "rough": "Rough", "ao": "AO", "height": "Displacement"}
 
 
 def file_digest(path: Path, algorithm: str = "md5") -> str:
