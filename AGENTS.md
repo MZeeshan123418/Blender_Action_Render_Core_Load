@@ -34,12 +34,27 @@ For educational/scientific projects, all claims, units, equations, scale models 
 - Never commit or download private Blender-Store assets into this repo.
 - Before using or committing public kit assets, run `kit/fetch_kit.py`, then `scripts/pipeline/sync_asset_manifest.py --assets assets` and `scripts/pipeline/validate_asset_manifest.py --assets assets --catalog kit/manifest.json`. Run the Blender optimizer where required, then sync and validate hashes again. Never ship an asset directory with an untracked file or stale manifest.
 - Never place private PATs or store tokens in public repository secrets.
-- Public workflows are public-safe only. Private runs originate from the private caller workflow and use the caller's read-only token to retrieve private assets.
+- Public workflows are public-safe only. Private runs originate from the private caller workflow and use the caller's read-only token to retrieve private assets — with the single exception below.
 - Treat all rendered media as potentially confidential until explicitly cleared.
 - Do not add private file names, manifests, IDs, notes, screenshots or paths to issues/PRs.
 - No tokens, signed URLs, auth headers, .git directories, caches or source asset bundles in artifacts.
 - Use `persist-credentials: false`, least-privilege permissions, pinned action SHAs, data validation, bounded matrices and restricted artifact retention.
 - Do not use `pull_request_target` to run untrusted code with secrets or private assets.
+
+### Director-authorized temporary render bundles (from 2027-01-01)
+
+The director has authorized rendering a private project through this public repository's Actions with the
+project material placed here only for the duration of a render and removed afterwards. Until the director
+withdraws that authorization, the only permitted form is:
+
+- one temporary branch `render-tmp/<project>-<date>` carrying a single generated commit: the minimal render
+  bundle (project scene code, builder and media contract, scene data, and the records its validators require)
+  on top of `main` — never narration, research, claim ledgers, production documents, indexes or tokens;
+- the dispatch, the branch, its commits and the run ids recorded in the project's decision log;
+- results downloaded and verified first; then the run's artifacts deleted and the branch removed; nothing from
+  the bundle is merged to `main` or kept in `production/` here;
+- store tokens and PATs still never go into this repository's secrets; private asset-store material that is not
+  cleared for even temporary publication continues to go through the private caller only.
 
 ## Definition of done
 
