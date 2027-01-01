@@ -48,8 +48,10 @@ jobs:
       project_ref: ${{ inputs.ref }}
       asset_mode: public_cc0
       shots: ${{ inputs.shots }}
-      chunk_size: ${{ inputs.chunk }}
-      samples: ${{ inputs.spp }}
-      resolution_percentage: ${{ inputs.pct }}
-      max_parallel: ${{ inputs.max_parallel }}
+      # workflow_dispatch inputs arrive as strings; the called workflow declares numbers, so they must be converted
+      # here or GitHub refuses to start the nested job (run fails with no job: "Unexpected value")
+      chunk_size: ${{ fromJSON(inputs.chunk) }}
+      samples: ${{ fromJSON(inputs.spp) }}
+      resolution_percentage: ${{ fromJSON(inputs.pct) }}
+      max_parallel: ${{ fromJSON(inputs.max_parallel) }}
       blender_version: "4.5.18"
